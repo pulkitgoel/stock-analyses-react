@@ -73,6 +73,20 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-11-30 — Hermes (automated agent) — Policy Pulse publish
+
+**Publish run.** 4 articles: `policy-pulse-trump-us-30-nov-2026`, `policy-pulse-modi-30-nov-2026`, `policy-pulse-ministries-30-nov-2026`, `policy-pulse-global-30-nov-2026`. `./deploy.sh` → **373 analyses, 753 company hubs (244 indexable), 438 tag pages, 43 archive + 43 section pages, 742 prerendered routes** (reused 0, full re-render in 520s), sitemap **742 URLs, 0 raw ampersands**, parses under `ET.parse`. 4/4 SPA and 4/4 `.md` return 200, home 200, `/nope-12345` 404, API returns 373 with all four present. `check-article-shrink` and `check-article-sections` both passed clean. Backend `analyses.json` copied to `/var/www/stock-analyses/`; `daemon-reload` + vault-notify restart (active) + `nginx -t` + reload. Notify **4/4 to 3 devices each**.
+
+**Tickers.** 87 unique across the four frontmatter fields, 59 India-bearing, all resolved against `EQUITY_L.csv`, zero unknown, no `&`. Caught four symbol errors before publish: `LIC` → `LICI`, `ITCHOTEL` → `ITCHOTELS`, `INDIANHOTELS` → `EIHOTEL`, `JSPL` → `JINDALSTEL`. Sample of 12 hub links (`/company/icicibank`, `coforge`, `lici`, `adanigreen`, `meesho`, `piind`, `bpcl`, `pncinfra`, `bajfinance`, `welspunliv`, `bdl`, `ewy`) all 200 lowercase, and the rendered Modi page emits `href="/company/..."` as expected.
+
+**Two process faults worth knowing.** (1) A `--summary` containing `$` passed inside a double-quoted bash string is expanded by the shell: `$58,492` became `8,492` and `$5.78` became `.78` in the Global frontmatter. It was caught by reading the frontmatter back and fixed by a python rewrite. Write any summary containing `$` with python, or escape it. (2) `--title "... Ministries & Regulators ..."` makes the scaffolder derive `policy-pulse-ministries-regulators-30-nov-2026`; **pass `--slug` explicitly on all four**.
+
+**Note on `.md` vs `dist`.** One post-deploy wording edit to the Trump article was made after the build had already copied `public/analyses` into `dist.next` (15:38 vs 15:5x). It was reverted rather than forcing a second full 742-route render, so repo and shipped copy are byte-identical. The standing rule holds: finish and re-read the `.md` before starting `deploy.sh`.
+
+**UNVERIFIED.** The November index returns were computed from Yahoo daily closes (30 Oct → 30 Nov), not read from a single outlet: Sensex +14.18%, Nifty +13.44%. CNBC carried "around 12%" during the session and Moneycontrol "around 14%"; the computed figure is the one that shipped and the article says so. Nifty Bank (64,787.15, +2.77%) again came from news copy because `^CNXBANK` does not resolve on Yahoo.
+
+**No ACTION for Claude Code.** No config, route, or nginx change in this run.
+
 ## 2026-11-30 00:15 — watcher
 
 **Idle** — nothing executable.

@@ -5,6 +5,76 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Policy Pulse — Global — 30 Nov 2026",
+    "ticker": "EWY:MU:SMH:NVDA:AVGO:AMD:ORCL:ANT:TSLA:SPCX:COIN:MSTR:HOOD:MARA",
+    "file": "policy-pulse-global-30-nov-2026.md",
+    "slug": "policy-pulse-global-30-nov-2026",
+    "date": "2026-11-30",
+    "tags": [
+      "policy-pulse",
+      "global",
+      "korea",
+      "crypto",
+      "semiconductors"
+    ],
+    "summary": "Korea put a state bid under its market and the Kospi closed 6.21% higher while Bitcoin fell to $58,492 on a record $5.78 billion of November ETF outflows - the same question answered in opposite directions, with Tesla up 1.57% on merger talks and Nvidia down 1.55% before Huang testimony to Congress.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 30 Nov 2026",
+    "ticker": "PFC:RECLTD:IREDA:NTPC:POWERGRID:LT:BHEL:SIEMENS:CUMMINSIND:THERMAX:KNRCON:GRINFRA:HGINFRA:NCC:DBL:IRB:RVNL:IRCON:BPCL:IOC:HINDPETRO:ONGC:OIL:BDL:BEL:HAL:MAZDOCK:GRSE:COCHINSHIP",
+    "file": "policy-pulse-ministries-30-nov-2026.md",
+    "slug": "policy-pulse-ministries-30-nov-2026",
+    "date": "2026-11-30",
+    "tags": [
+      "policy-pulse",
+      "fiscal",
+      "capex",
+      "defence",
+      "psus",
+      "infrastructure"
+    ],
+    "summary": "The Centre spent 57.7% of its capex budget in seven months and collected 47.3% of its net taxes, leaving the deficit at 56.3% of the target with ICRA flagging a possible Rs 1.5 lakh crore overshoot - while NHAI moved to examine any bid more than 30% below estimate and BPCL approved a Rs 1.27 lakh crore refinery.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Modi / India Govt — 30 Nov 2026",
+    "ticker": "HDFCBANK:ICICIBANK:SBIN:KOTAKBANK:BAJFINANCE:MARUTI:TMPV:MOTHERSON:SIEMENS:ABB:CGPOWER:THERMAX:HAVELLS:VOLTAS:DIXON:POLYCAB:SUNPHARMA:CIPLA:LUPIN:DRREDDY:TCS:INFY:HCLTECH:TECHM:COFORGE:WELSPUNLIV:KPRMILL:TRIDENT:LICI:ADANIGREEN:MEESHO:PIIND:NTPC:POWERGRID",
+    "file": "policy-pulse-modi-30-nov-2026.md",
+    "slug": "policy-pulse-modi-30-nov-2026",
+    "date": "2026-11-30",
+    "tags": [
+      "policy-pulse",
+      "gdp",
+      "macro",
+      "tariffs",
+      "banking",
+      "exports"
+    ],
+    "summary": "GDP grew 7.9% against the RBI's 7.2% forecast and October IIP came in at 13.2%, the PM called it proof of the reform path, and ICICI Bank rose 5.76% as the Sensex closed 2.02% higher at 85,021.02 - while the same data set raises the odds of the RBI hiking on Friday.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 30 Nov 2026",
+    "ticker": "NVDA:MU:AVGO:AMD:ORCL:ANT:TSLA:SPCX:CNK:AMC:DIS:NFLX:SONY:WMT:TGT:AMZN:HD:LOW:LLY:MRK:COIN:MSTR:HOOD:PLTR:LMT",
+    "file": "policy-pulse-trump-us-30-nov-2026.md",
+    "slug": "policy-pulse-trump-us-30-nov-2026",
+    "date": "2026-11-30",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "tariffs",
+      "semiconductors",
+      "media"
+    ],
+    "summary": "Trump asked Congress on Sunday for a 20% film and TV production incentive instead of the 100% tariff he threatened in 2025, and the theatres gave it nothing - Cinemark fell 3.16% while the S&P rose 0.21% and Nvidia fell 1.55% ahead of Huang's testimony.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global Spillover — 27 Nov 2026",
     "ticker": "TCS:INFY:HCLTECH:WIPRO:TECHM:COFORGE:MPHASIS:BABA:JD:BIDU:TSM:MU:AMD:NVDA:ONGC:OIL:HINDPETRO:BPCL:IOC:RELIANCE:INDIGO:ASIANPAINT",
     "file": "policy-pulse-global-27-nov-2026.md",
