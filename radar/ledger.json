@@ -203,6 +203,38 @@
    "outcome": null,
    "verdict": "already analysed",
    "analysed_on": "2026-11-24"
+  },
+  {
+   "code": "ACE",
+   "name": "Action Construction Equipment Ltd.",
+   "band": "small",
+   "industry": "Capital Goods",
+   "gates": 6,
+   "added": "2026-11-30",
+   "price_at_add": 1325.7,
+   "status": "analysed",
+   "thesis": "",
+   "kill_criteria": "",
+   "review_on": "2027-11-30",
+   "slug": "radar/ace",
+   "outcome": null,
+   "verdict": "WATCH - record Q2 (rev from ops +19.1%, operating margin 15.1%, core PBT +30.1% ex one-off and other income), 31.6% ROCE and Rs 1,419 Cr net cash, but 33.3x normalised / 47.7x core P/E vs a 7.26% G-sec, RSI 76.7 and 19.6-20.9% delivery on the two biggest volume days; 25-point score 20.0 with breakout confirmation the only caution that matters",
+   "analysed_on": "2026-11-30"
+  },
+  {
+   "code": "PETRONET",
+   "name": "Petronet LNG Ltd.",
+   "band": "mid",
+   "industry": "Oil Gas & Consumable Fuels",
+   "gates": 5,
+   "added": "2026-11-30",
+   "price_at_add": 322.35,
+   "status": "queued",
+   "thesis": "",
+   "kill_criteria": "",
+   "review_on": "2027-11-30",
+   "slug": null,
+   "outcome": null
   }
  ]
 }
