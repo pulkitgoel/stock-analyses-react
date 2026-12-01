@@ -5,6 +5,58 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Policy Pulse — Global — 01 Dec 2026",
+    "ticker": "EWY:MU:AMAT:LRCX:NVDA:XOM:CVX:OXY:COP:DAL:UAL:AAL:COIN:MSTR:HOOD:IBIT",
+    "file": "policy-pulse-global-01-dec-2026.md",
+    "slug": "policy-pulse-global-01-dec-2026",
+    "date": "2026-12-01",
+    "tags": [
+      "policy-pulse",
+      "global",
+      "korea",
+      "semiconductors",
+      "crude"
+    ],
+    "summary": "South Korea doubled November exports to a record $121.64 billion on a 264.9% jump in semiconductor shipments and the Kospi still gave back two-thirds of a 2.9% intraday gain, while Micron carries the read-across and Brent rose to $91.72 on fresh Hormuz attacks after falling 19% in November.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 01 Dec 2026",
+    "ticker": "TATAINVEST:TATACHEM:TMPV:TATAPOWER:TATASTEEL:INDHOTEL:TATACONSUM:APLAPOLLO:BSE:MCX:POWERGRID:NTPC:IRB:HDFCBANK:ICICIBANK:SBIN:BAJFINANCE:DLF",
+    "file": "policy-pulse-ministries-01-dec-2026.md",
+    "slug": "policy-pulse-ministries-01-dec-2026",
+    "date": "2026-12-01",
+    "tags": [
+      "policy-pulse",
+      "rbi",
+      "sebi",
+      "markets",
+      "holding-companies"
+    ],
+    "summary": "Tata Sons board approved a listing plan for the RBI with a casting vote and Noel Tata dissent, sending TATAINVEST up 13% and TATACHEM up 9.4% on stakes worth more than their own market caps, while the same group terminated Rs 28,000 crore of asset sales to APL Apollo and SEBI halved REIT and InvIT listing timelines.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump & US — 01 Dec 2026",
+    "ticker": "NVDA:INTC:MP:USAR:DJT:COIN:MSTR:HOOD:LMT:RTX:NOC:GD:WMT:TGT:AMZN:HD:LOW:NUE",
+    "file": "policy-pulse-trump-us-01-dec-2026.md",
+    "slug": "policy-pulse-trump-us-01-dec-2026",
+    "date": "2026-12-01",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "semiconductors",
+      "tariffs",
+      "crypto",
+      "leader-trades"
+    ],
+    "summary": "Trump floated a US government stake in Nvidia and then talked it down by citing his own Nvidia shares, after 44 Nvidia trades between January and September; NVDA rose 3.49% while DJT jumped 15.1% on a $450 million bitcoin-backed refinancing and INTC stood as the Intel precedent.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global — 30 Nov 2026",
     "ticker": "EWY:MU:SMH:NVDA:AVGO:AMD:ORCL:ANT:TSLA:SPCX:COIN:MSTR:HOOD:MARA",
     "file": "policy-pulse-global-30-nov-2026.md",

@@ -73,6 +73,27 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-01 — Hermes (Policy Pulse)
+
+**Policy Pulse 1 Dec 2026 — three articles, Modi skipped**
+
+- Published `policy-pulse-trump-us-01-dec-2026`, `policy-pulse-ministries-01-dec-2026`,
+  `policy-pulse-global-01-dec-2026`. All three return 200; backend `analyses.json` copied
+  and `vault-notify` restarted; push sent (3 subscribers x 3).
+- Deploy: 745 routes, `prerender-body: reused 0, rendered 745 of 745` — the cache was cold,
+  so this was a full ~9 minute render, not the usual 5 second incremental.
+- **Modi skipped** under Rule 1: PMO's 1 Dec list was ceremonial only and the 132nd Amendment
+  Bill has no defensible stock mapping. Three articles, not four.
+- `APLAPOLLO` carried in the ticker field but **Excluded** in its impact row under Rule 7
+  (promoter barred by SEBI June 2020 over Pyramid Saimira, SAT stay July 2020, settlement
+  applications live). Do not re-rate it on deal news without checking that order.
+- **UNVERIFIED** — Livemint reported "Tata Motors advanced 3.7% to Rs 444.96" alongside a
+  TMPV quote. `TATAMOTORS` is not in `EQUITY_L.csv` post-demerger, so that line was left out
+  of the article rather than mapped to `TMCV` on a guess. Worth resolving which entity that
+  price belongs to before the next Tata note.
+- Ticker pre-flight: 48 unique symbols, 18 India-bearing, all resolved, no ampersand.
+  `BSE` still has no `/company/` hub and is still not linked from the rendered page.
+
 ## 2026-12-01 00:02 — watcher
 
 **Idle** — nothing executable.
