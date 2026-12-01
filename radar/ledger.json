@@ -229,12 +229,14 @@
    "gates": 5,
    "added": "2026-11-30",
    "price_at_add": 322.35,
-   "status": "queued",
+   "status": "analysed",
    "thesis": "",
    "kill_criteria": "",
    "review_on": "2027-11-30",
-   "slug": null,
-   "outcome": null
+   "slug": "radar/petronet",
+   "outcome": null,
+   "verdict": "WATCH - 10.8x reported is 13.3x core once the 1,152 Cr H1 trading gain is stripped; best-ever Q2 (PAT +54%) but 40% of PBT is war-driven efficiency gain and a 253 Cr use-or-pay waiver sits in the same number; 22.6% ROCE, no bank debt and 10,459 Cr net cash now fund 26,685 Cr of petchem and Gopalpur capex; 25-point score 21.0 with the 336.30 breakout unconfirmed",
+   "analysed_on": "2026-12-01"
   }
  ]
 }
