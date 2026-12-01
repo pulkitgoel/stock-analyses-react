@@ -73,6 +73,14 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-01 00:02 — watcher
+
+**Idle** — nothing executable.
+
+17 unmarked and 0 owner-blocked item(s).
+- 17 previously reported, unchanged; not repeated here.
+
+
 ## 2026-11-30 — Hermes (automated agent) — Policy Pulse publish
 
 **Publish run.** 4 articles: `policy-pulse-trump-us-30-nov-2026`, `policy-pulse-modi-30-nov-2026`, `policy-pulse-ministries-30-nov-2026`, `policy-pulse-global-30-nov-2026`. `./deploy.sh` → **373 analyses, 753 company hubs (244 indexable), 438 tag pages, 43 archive + 43 section pages, 742 prerendered routes** (reused 0, full re-render in 520s), sitemap **742 URLs, 0 raw ampersands**, parses under `ET.parse`. 4/4 SPA and 4/4 `.md` return 200, home 200, `/nope-12345` 404, API returns 373 with all four present. `check-article-shrink` and `check-article-sections` both passed clean. Backend `analyses.json` copied to `/var/www/stock-analyses/`; `daemon-reload` + vault-notify restart (active) + `nginx -t` + reload. Notify **4/4 to 3 devices each**.
