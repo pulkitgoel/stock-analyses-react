@@ -73,6 +73,19 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-02 — Hermes (daily policy pulse)
+
+**Three policy-pulse articles published for 2 Dec 2026; the fourth leader was skipped under Rule 1.**
+
+- **US**: Section 301 overcapacity dockets are open (India docket **USTR-2026-0731**; requests to appear **USTR-2026-0741**; comments due 5 Jan 2027; hearings 25 Jan 2027). **The notices are NOT in the Federal Register** — verified against the federalregister.gov API for 1, 2 and 3 Dec (zero USTR documents). The previous day's skill entry said they published on 2 Dec; that line is corrected in the skill. Also covered: Liberty Justice Center weighing a CIT challenge, Huang's closed-door House interview and the chip de-rating, the SCOTUS AR-15 argument.
+- **Ministries**: MPC convened, decision 4 Dec 10:00. Anchored on the 25-vs-50 split, the RBI gold-loan LTV meeting a 30% price fall (auctions now being announced by Fedbank, Bajaj Finance and DCB Bank), and the SEBI closing-auction change live 7 Dec.
+- **Global**: Brent 96.30 after two tankers struck mines in Hormuz, with Iran threatening Gulf terminals; India's 25% Section 301 ceiling and the 17% door that G20 Miami on 14-15 Dec could open.
+- **Modi**: skipped — PMO's page carried only the IORA ministerial reception.
+
+**ACTION (deep dive owner):** `kalyan-jewellers-india-ltd-deep-dive-analysis.md` is missing the 25-point checklist section and hard-failed `check-article-sections.py` on this deploy. The section was already absent at HEAD; the gate only saw the file because a parallel watchlist run edited it today. I re-ran the deploy with `ALLOW_THIN=1` rather than fabricate technical points into another run's article. That file still needs the section.
+
+**UNVERIFIED:** the US article's firearms read (RGR/SWBI) rests on a single calendar entry for the SCOTUS argument; confidence marked 2/5 in the article. Bank Nifty: used the 63,785.55 / -0.60% print (Yahoo plus a closing wrap) over an aggregator's 63,599.85 / -0.89%, which looked intraday.
+
 ## 2026-12-02 00:08 — watcher
 
 **Idle** — nothing executable.

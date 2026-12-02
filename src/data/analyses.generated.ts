@@ -5,6 +5,70 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Kalyan Jewellers India Ltd — Deep Dive Analysis",
+    "ticker": "KALYANKJIL",
+    "file": "kalyan-jewellers-india-ltd-deep-dive-analysis.md",
+    "slug": "kalyan-jewellers-india-ltd-deep-dive-analysis",
+    "date": "2026-12-02",
+    "tags": [
+      "deep-dive",
+      "jewellery",
+      "consumer-durables"
+    ],
+    "summary": "Kalyan Jewellers delivered exceptional FY26 with PAT of ₹1,350 Cr (+89% YoY), aggressive store expansion (129 new showrooms), Candere turning profitable, and management targeting zero non-GML debt in FY27. However, the stock has rallied 46% in 4 sessions with delivery % collapsing from 35% to 13%, RSI at 80+, and FIIs reducing stake from 29.65% to 14.55% over 3 years. Citi targets ₹750 while technicals flash overbought warnings. Verdict: CAUTION.",
+    "market": "india",
+    "model": "deepseek-chat"
+  },
+  {
+    "title": "Policy Pulse — Global — 02 Dec 2026",
+    "ticker": "ONGC:OIL:HINDPETRO:BPCL:IOC:INDIGO:ASIANPAINT:SUNPHARMA:DRREDDY:CIPLA:TATASTEEL:JSWSTEEL:WAAREEENER",
+    "file": "policy-pulse-global-02-dec-2026.md",
+    "slug": "policy-pulse-global-02-dec-2026",
+    "date": "2026-12-02",
+    "tags": [
+      "policy-pulse",
+      "crude",
+      "tariffs",
+      "exports"
+    ],
+    "summary": "Brent at 96.30 after two tankers struck mines in Hormuz sent ONGC higher and IndiGo down 3%, while India's Section 301 ceiling of 25% carries a 17% door that a G20 deal on 14-15 December could open for SUNPHARMA and TATASTEEL.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 02 Dec 2026",
+    "ticker": "HDFCBANK:ICICIBANK:AXISBANK:KOTAKBANK:SBIN:BAJFINANCE:MUTHOOTFIN:MANAPPURAM:DCBBANK:DLF:GODREJPROP:BSE:ANGELONE:MOTILALOFS:CDSL:CAMS",
+    "file": "policy-pulse-ministries-02-dec-2026.md",
+    "slug": "policy-pulse-ministries-02-dec-2026",
+    "date": "2026-12-02",
+    "tags": [
+      "policy-pulse",
+      "rbi",
+      "sebi",
+      "banks",
+      "gold-loans"
+    ],
+    "summary": "The MPC began its meeting with four of five outside economists calling for 50bp, banks led the rate-sensitive selling, gold lenders started auctioning collateral after a 30% price fall, and SEBI re-times the closing price from Monday 7 December.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 02 Dec 2026",
+    "ticker": "NVDA:MRVL:CRDO:ALAB:AMD:MU:AVGO:INTC:NUE:STLD:CLF:FSLR:WMT:TGT:HD:BA:RGR:SWBI",
+    "file": "policy-pulse-trump-us-02-dec-2026.md",
+    "slug": "policy-pulse-trump-us-02-dec-2026",
+    "date": "2026-12-02",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "tariffs",
+      "ai-chips"
+    ],
+    "summary": "The 14 Section 301 notices are still pre-publication text while comment dockets run to 5 January, and the chip trade broke on Huang's closed-door hearing rather than a duty: NVDA gave back Tuesday's 2.7% gain while MRVL fell 7% on a record quarter.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global — 01 Dec 2026",
     "ticker": "EWY:MU:AMAT:LRCX:NVDA:XOM:CVX:OXY:COP:DAL:UAL:AAL:COIN:MSTR:HOOD:IBIT",
     "file": "policy-pulse-global-01-dec-2026.md",
@@ -5678,21 +5742,6 @@ export const ANALYSES: Analysis[] = [
     ],
     "summary": "Trump primetime address July 16 + Section 122 tariff expiry July 24 + pharma onshoring deadline July 31 create 9-day policy window — XOM, LLY, BA positioned for key outcomes.",
     "market": "global",
-    "model": "deepseek-chat"
-  },
-  {
-    "title": "Kalyan Jewellers India Ltd — Deep Dive Analysis",
-    "ticker": "KALYANKJIL",
-    "file": "kalyan-jewellers-india-ltd-deep-dive-analysis.md",
-    "slug": "kalyan-jewellers-india-ltd-deep-dive-analysis",
-    "date": "2026-07-14",
-    "tags": [
-      "deep-dive",
-      "jewellery",
-      "consumer-durables"
-    ],
-    "summary": "Kalyan Jewellers delivered exceptional FY26 with PAT of ₹1,350 Cr (+89% YoY), aggressive store expansion (129 new showrooms), Candere turning profitable, and management targeting zero non-GML debt in FY27. However, the stock has rallied 46% in 4 sessions with delivery % collapsing from 35% to 13%, RSI at 80+, and FIIs reducing stake from 29.65% to 14.55% over 3 years. Citi targets ₹750 while technicals flash overbought warnings. Verdict: CAUTION.",
-    "market": "india",
     "model": "deepseek-chat"
   },
   {

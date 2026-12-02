@@ -1,17 +1,41 @@
 ---
 title: "Kalyan Jewellers India Ltd — Deep Dive Analysis"
 ticker: "KALYANKJIL"
-date: "2026-07-14"
+date: "2026-12-02"
 tags: ["deep-dive", "jewellery", "consumer-durables"]
 summary: "Kalyan Jewellers delivered exceptional FY26 with PAT of ₹1,350 Cr (+89% YoY), aggressive store expansion (129 new showrooms), Candere turning profitable, and management targeting zero non-GML debt in FY27. However, the stock has rallied 46% in 4 sessions with delivery % collapsing from 35% to 13%, RSI at 80+, and FIIs reducing stake from 29.65% to 14.55% over 3 years. Citi targets ₹750 while technicals flash overbought warnings. Verdict: CAUTION."
 model: "deepseek-chat"
 watchlist: true
-priceAtAnalysis: 526
-support: 450
-resistance: 535
-supports: [380, 410, 450]
-resistances: [535, 618]
-verdict: "CAUTION"
+priceAtAnalysis: 704
+support: 637
+resistance: 729
+supports: [601, 567]
+resistances: [729, 760]
+verdict: "ACCUMULATE ON DIPS"
+---
+## **Update — 2 December 2026**
+
+The July call was CAUTION at ₹526. Two things have changed enough to restate it.
+
+**Q2 FY27 came in strong.** Revenue ₹10,323 Cr, **+32% YoY**; net profit **₹427 Cr, +64%**; EBITDA ₹644 Cr against ₹497 Cr. H1 profit is up 48% to ₹776 Cr. India revenue ₹9,007 Cr with India PAT **+62%**. Same-store sales ran above 20%, and management reiterated guidance of ~10% SSG and at least 25% revenue growth, adding that the first 40 days of Q3 showed good volume growth through Navratri and Dhanteras.
+
+**The balance sheet improved.** The company is now **debt-free on non-GML debt**, with half of its collateral released — one land parcel sold for ₹87 Cr and another ₹16 Cr expected next quarter.
+
+**FIIs bought the quarter.** Foreign holding rose from 17.4% to **20.4%**, an inflow of roughly **₹2,187 Cr** — the reversal of the three-year decline this article originally flagged.
+
+**Where the stock is now:** ₹704, **3.5% below its 52-week high of ₹729**, P/E 45x against an industry average of 67x. It ran 41% in nine sessions after results, is 17% above EMA50 and 34% above EMA200, with RSI at 66.6.
+
+**Revised stance — ACCUMULATE ON DIPS, not at market.** The earnings are delivered and the multiple is below the sector, but the entry is extended. Watchlist levels have moved with the price: support at the EMA20 near **₹637**, then **₹601** and **₹567**; resistance at the 52-week high of **₹729**, then **₹760**. Buy in tranches rather than a single block.
+
+The original July analysis follows unchanged.
+
+## Sources
+
+- Q2 FY27 results and management commentary: Business Standard, 22 Oct 2026; Kalyan Jewellers earnings call, 11 Nov 2026
+- Price, EMA and RSI levels: computed from NSE daily closes to 1 Dec 2026 via the NSE MCP feed
+- FII holding change: Screener shareholding pattern, Jun to Sep 2026 quarter
+- Valuation and 52-week range: NSE close data, 1 Dec 2026
+
 ---
 ## **Kalyan Jewellers India Ltd. (KALYANKJIL) — Deep Dive Analysis**
 
