@@ -1,6 +1,55 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 03 Dec 2026",
+      "ticker": "ONGC:OIL:HINDPETRO:BPCL:IOC:RELIANCE:GAIL:PETRONET:INDIGO:ASIANPAINT:BHEL:CGPOWER:TCS:XOM:CVX:DAL:UAL:CCL",
+      "file": "policy-pulse-global-03-dec-2026.md",
+      "slug": "policy-pulse-global-03-dec-2026",
+      "date": "2026-12-03",
+      "tags": [
+        "policy-pulse",
+        "crude",
+        "energy",
+        "asia"
+      ],
+      "summary": "Brent lost its three-day rally to a 3.3 million barrel US crude build, KOSPI closed up 3.17% on power equipment rather than chips, and TCS and Infosys led a 0.77% fall in Nifty IT as the AI-cryptography scare crossed borders.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 03 Dec 2026",
+      "ticker": "BEML:BEL:MAZDOCK:DATAPATTNS:SOLARINDS:BSE:ANGELONE:MOTILALOFS:HDFCBANK:SBIN:BAJFINANCE:MUTHOOTFIN:DCBBANK:NTPC:POWERGRID:CGPOWER:KEC:DIXON:DRREDDY:WELSPUNLIV",
+      "file": "policy-pulse-ministries-03-dec-2026.md",
+      "slug": "policy-pulse-ministries-03-dec-2026",
+      "date": "2026-12-03",
+      "tags": [
+        "policy-pulse",
+        "defence",
+        "trade",
+        "sebi",
+        "power"
+      ],
+      "summary": "The Rs 767.54 crore BEML mine-burier order left BEML down 0.29% while BEL and Mazagon Dock rose, BSE added 2.74% on SEBI's approval for MSCI India derivatives, and DCB Bank fell 8.6% as gold-loan stress reached the tape a day before the RBI decision.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 03 Dec 2026",
+      "ticker": "PANW:CRWD:NET:NVDA:AMD:MU:MSTR:COIN:PWR:ETN:HUBB:CEG:VST:WMB:EQIX:NEE:GE:ORCL:MSFT",
+      "file": "policy-pulse-trump-us-03-dec-2026.md",
+      "slug": "policy-pulse-trump-us-03-dec-2026",
+      "date": "2026-12-03",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "permitting",
+        "ai-chips"
+      ],
+      "summary": "Trump signed the BAAJA permitting bill and Seoul's power-equipment complex moved 20% before New York opened, while a White House cryptography statement re-rated PANW, CRWD and NET by double digits and Bitcoin fell 13%.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Kalyan Jewellers India Ltd — Deep Dive Analysis",
       "ticker": "KALYANKJIL",
       "file": "kalyan-jewellers-india-ltd-deep-dive-analysis.md",

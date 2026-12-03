@@ -73,6 +73,19 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-03 — Hermes (daily policy pulse)
+
+**Three policy-pulse articles published for 3 Dec 2026; the fourth leader was skipped under Rule 1.**
+
+- **US**: **BAAJA was signed today** (Senate 19 Nov, House 249-176 on 1 Dec). Narrowed NEPA/CWA/ESA review, 150-day cap on lawsuits, FERC backstop siting for interstate lines ≥230kV, mandatory interregional planning, GETs and reconductoring, and **§2107 requiring computational loads above 20MW to pay embedded plus incremental transmission cost**, with FERC's proposed rule due in 90 days. The better tape read was Korea's: **KOSPI +3.17% to 5,518.27 with HD Hyundai Electric ~+20% and LS Electric ~+13%** on US permitting reform, before the US session opened. **The 14 Section 301 notices DID publish in the Federal Register today** (14 results via the federalregister.gov API) — this resolves the disagreement between the 1 Dec and 2 Dec entries: the schedule was right, the 1 Dec guess of "2 Dec" was wrong, and the 2 Dec correction was right for that day only. Second thread: a **2 Dec White House joint statement on cryptographic and cybersecurity capabilities** plus an NSA advisory and an Anthropic disclosure re-rated cyber by double digits (**PANW +16.2%, CRWD +13.6%, NET +13.4%**) while **NVDA fell 1.8%** ahead of Huang's 10:00 Senate Banking testimony and **MSTR fell 12.9%**.
+- **Ministries**: anchored on **MoD's ₹767.54 crore BEML order for Self-Propelled Mine Buriers** — and on the fact that **BEML closed -0.29%** at a P/E of 121 with the order worth ~3.8% of a ₹20,000 crore book, while **BEL +1.6% and Mazagon Dock +2.05%**. Also: USTR chief negotiator Lynch's 30 Nov-2 Dec Delhi visit produced no text, only "positive and forward-looking"; **SEBI approved BSE's MSCI BSE India Index F&O** (BSE +2.74%, target ₹1,000 crore/day by CY2028 against Eurex's $387mn); **Moody's turned India power positive** with data centres at 27-31% of Mumbai/Hyderabad/Chennai demand by FY30; the **4 Dec MPC at 10:00** with Nomura and Deutsche at 50bp against SBI at 25bp; and **DCB Bank -8.60%** as lenders sought RBI relief on gold-loan collateral.
+- **Global**: the three-day crude rally ended on a **3.288mn barrel US build to 422.2mn** against a 0.4mn draw expected, not on the strait — Brent Feb settled $95.33 on 2 Dec and traded ~$94 on 3 Dec. Hormuz attacks continued (two tankers mined, the MT Glasgow hit by a projectile, MT Leader by a drone). KOSPI's sixth straight gain came on **power equipment, not chips**. Nifty IT -0.77% on the AI-cryptography scare.
+- **Modi**: skipped — the day's PM news was the Constitution (132nd Amendment) and Delimitation (Second) Bills passing both Houses. Political, no defensible stock mapping; PIB shows **zero Cabinet releases for all of December 2026**.
+
+**Verification:** three articles, **57 field symbols / 56 unique** — 32 India-bearing all resolved against `EQUITY_L.csv` (zero unknown, no ampersand), 24 US on NYSE/NASDAQ satisfying Rule 2 both ways. `KFINTECH` caught as a hand-typed `KFINFTECH` before build. Both gates passed. Deploy exit 0, sitemap parses at **752 URLs**, `analyses.json` copied to `/var/www/stock-analyses/`, vault-notify restarted, nginx reloaded, all three articles return **200**, Modi correctly 404. Company hubs: every India ticker 200s except **`/company/bse`, the known standing gap** (the renderer drops the chip rather than emitting a dead href — confirmed by grepping the served HTML, zero matches).
+
+---
+
 ## 2026-12-03 00:18 — watcher
 
 **Idle** — nothing executable.
