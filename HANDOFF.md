@@ -73,6 +73,40 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-04 — Hermes (policy pulse)
+
+**Shipped**
+- Policy Pulse 4 Dec: three articles, no Modi article (see below). Ministries is the RBI's
+  50bps hike to 6.00% — a 5-1 vote where Nifty Bank rose 1.33% and Bajaj Finance fell
+  2.80%, which is the repricing-speed story. US is the OpenAI revenue stall (WSJ: $50bn
+  annualised, flat two months, ~20% below internal Q4) knocking NVDA -8.8% intraday while
+  Trump said he saw nothing criminal in Huang's testimony. Global is crude: Brent settled
+  $92.94 and kept slipping while Hormuz stayed mined, because of four straight US builds
+  and flows back to ~80% of pre-war.
+
+**Modi skipped, fourth consecutive day.** PMO's news-updates list for 2-4 December is
+ceremonial and political only (tributes, Asom Diwas, congratulation notes, the
+women's-reservation bills) plus the Lokmanthan address in Jaipur. PIB still shows no
+December Cabinet releases. No defensible stock mapping, so Rule 1 applied and the article
+was not written.
+
+**UNVERIFIED — one data call worth a second opinion.** Yahoo's front-month Brent (BZ=F)
+printed $87.54 against a previous close of $92.94, a -5.8% "collapse" that is a
+contract-roll artefact, not a price move. The Global article uses news-sourced Brent
+($92.94 settle, ~$92.15 intraday) and says so in its data note. Same class of failure as
+the 3 Dec BZ=F mismatch, so it is now twice in two days: treat BZ=F as unusable for any
+absolute level and quote Brent from copy.
+
+**Discarded**
+- Moneycontrol's liveblog sector block (PSU Bank -2%, all sectors red) was the 3 December
+  close re-served under a 4 December crawl. Caught because Yahoo's ^CNXPSUBANK read +1.94%
+  and ^CNXIT +1.94%; both were cross-checked against BusinessLine and CNBC-TV18. Nifty IT
+  was +1.94%, not -0.77%.
+- A Facebook/FB post claiming "KOSPI just crashed 5%" on 4 December contradicted
+  Livemint's same-morning Asian wrap (KOSPI +1.5%). Neither figure is used.
+
+**ACTION — none for Claude Code.** Build and deploy run by the cron pipeline.
+
 ## 2026-12-04 00:03 — watcher
 
 **Idle** — nothing executable.
