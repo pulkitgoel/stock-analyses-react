@@ -36,7 +36,7 @@ The Journal reported late Thursday that OpenAI ended November with about $50 bil
 
 The limit of the inference deserves stating. This is one company over two months. A customer switching to a rival produces the same flat number with no fall in aggregate AI demand, and OpenAI has not announced cuts to its infrastructure plans. But the whole complex has been priced on the assumption that the frontier labs can fund the buildout from their own revenue, and one of the two largest just demonstrated that it cannot yet.
 
-By 10:30 a.m. ET the S&P 500 was 7,315.75, down 1.22 per cent from Thursday's 7,405.98. The Nasdaq Composite was 24,168.04, down 2.44 per cent. The Dow was 51,177.56, up four points — the index with the least AI exposure and the most industrial and financial weight was flat while the growth index lost two and a half points. By early afternoon Bloomberg had the S&P at -1.4 per cent and the Nasdaq 100 at -2.7 per cent, so the session was still deteriorating when this was written.
+By 10:30 a.m. ET the S&P 500 was 7,315.75, down 1.22 per cent from Thursday's 7,405.98. The Nasdaq Composite was 24,168.04, down 2.44 per cent. The Dow was 51,177.56, up 21 points — the index with the least AI exposure and the most industrial and financial weight was flat while the growth index lost two and a half points. By early afternoon Bloomberg had the S&P at -1.4 per cent and the Nasdaq 100 at -2.7 per cent, so the session was still deteriorating when this was written.
 
 ## The payrolls print arrived into that, and cut the other way
 
