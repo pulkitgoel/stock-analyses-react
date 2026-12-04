@@ -1,6 +1,57 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 04 Dec 2026",
+      "ticker": "HINDPETRO:IOC:BPCL:ONGC:INDIGO:ASIANPAINT:BERGEPAINT:MRPL:XOM:CVX:OXY:SLB:DAL:UAL:LUV",
+      "file": "policy-pulse-global-04-dec-2026.md",
+      "slug": "policy-pulse-global-04-dec-2026",
+      "date": "2026-12-04",
+      "tags": [
+        "policy-pulse",
+        "crude",
+        "energy",
+        "airlines",
+        "hormuz"
+      ],
+      "summary": "Brent settled $92.94 and kept falling while Hormuz stayed mined: a fourth straight US inventory build and flows back to 80% of pre-war levels stripped the war premium, and every 2027 forecast now describes a surplus. HINDPETRO, IOC and INDIGO gain; ONGC barely moved.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 04 Dec 2026",
+      "ticker": "HDFCBANK:ICICIBANK:SBIN:AXISBANK:KOTAKBANK:BANKBARODA:PNB:BAJFINANCE:BAJAJFINSV:CHOLAFIN:MUTHOOTFIN:ULTRACEMCO:MARUTI:DLF:HCLTECH:TECHM:INFY",
+      "file": "policy-pulse-ministries-04-dec-2026.md",
+      "slug": "policy-pulse-ministries-04-dec-2026",
+      "date": "2026-12-04",
+      "tags": [
+        "policy-pulse",
+        "rbi",
+        "banking",
+        "rates",
+        "capital-markets"
+      ],
+      "summary": "The RBI's 5-1 vote for a 50bps hike to 6.00% lifted Nifty Bank 1.33% and Bank of Baroda 4.39% while Bajaj Finance fell 2.80%: the lender reprices first, the borrower does not. Plus five capital-market measures, four of which are still consultation drafts.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 04 Dec 2026",
+      "ticker": "NVDA:AMD:AVGO:ARM:MU:INTC:TSM:QCOM:MSFT:AMZN:GOOGL:META:AAPL:ORCL:COIN:MSTR:DJT:HOOD",
+      "file": "policy-pulse-trump-us-04-dec-2026.md",
+      "slug": "policy-pulse-trump-us-04-dec-2026",
+      "date": "2026-12-04",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "ai-capex",
+        "leader-trades",
+        "crypto"
+      ],
+      "summary": "Trump said he saw nothing criminal in Jensen Huang's testimony and Nvidia fell 8.77% anyway, on a WSJ report that OpenAI's revenue stalled at $50bn annualised; his disclosed accounts hold up to $58mn of NVDA and he has floated a government stake.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 03 Dec 2026",
       "ticker": "ONGC:OIL:HINDPETRO:BPCL:IOC:RELIANCE:GAIL:PETRONET:INDIGO:ASIANPAINT:BHEL:CGPOWER:TCS:XOM:CVX:DAL:UAL:CCL",
       "file": "policy-pulse-global-03-dec-2026.md",
