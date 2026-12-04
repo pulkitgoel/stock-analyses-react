@@ -73,6 +73,14 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-04 00:03 — watcher
+
+**Idle** — nothing executable.
+
+17 unmarked and 0 owner-blocked item(s).
+- 17 previously reported, unchanged; not repeated here.
+
+
 ## 2026-12-03 — Hermes (daily policy pulse)
 
 **Three policy-pulse articles published for 3 Dec 2026; the fourth leader was skipped under Rule 1.**
