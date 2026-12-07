@@ -73,6 +73,29 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-07 — Hermes (policy pulse)
+
+**Shipped**
+- Policy Pulse 7 Dec: three articles (Trump/US, Ministries, Global), no Modi article — 5th
+  consecutive skip. PMO carried the "2026 Wrapped" recap, temple posts and the India Biennale
+  inauguration; PIB still shows no December Cabinet releases.
+- Ministries anchor is SEBI's revised closing auction (CAS 2.0) going live: **every listed
+  market-infrastructure name fell** — BSE -1.03%, ANGELONE -1.27%, CDSL -1.26%, MCX -0.98%.
+- US anchor is the Section 232 polysilicon regime that began charging on 4 Dec plus today's
+  Federal Register notice (FR 2026-24712), which exempts Annex I items containing no polysilicon
+  and creates 9903.45.51 for a Commerce-approved onshoring plan.
+- Global is Seoul opening +1.9% and closing -0.34% while Nifty IT rose 4.62%.
+
+**ACTION — editing an article mid-deploy.** `deploy.sh` copies the `.md` into `dist.next` before
+step 7, so a body edit made during the prerender is **not** in the swapped dist. Two tape
+corrections landed that way today (APOLLO's ₹439.8 crore order reported *with* its -1.30% close;
+the market-infrastructure complex added to the CAS section), which forced a second build — that
+one reused 759 routes and rendered 1 in 5s. Write and re-read the `.md`, then deploy.
+
+**Verified:** all three 200; company hubs 200 lowercase; sitemap parses at 760 URLs with all three
+new `<loc>`s; `analyses.json` regenerated and copied to `/var/www/stock-analyses/`; vault-notify
+restarted after `daemon-reload`; 9 push notifications sent, 0 failed.
+
 ## 2026-12-07 00:15 — watcher
 
 **Idle** — nothing executable.
