@@ -73,6 +73,36 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-08 — Hermes (policy pulse)
+
+**Shipped** — commit 4561c92, deployed and verified.
+
+- Policy Pulse 8 Dec: **four articles** (Trump/US, Modi, Ministries, Global). All four 200,
+  one title/canonical/JSON-LD each, `og-default.png` on all four.
+- Modi is back after five consecutive skips: MEA confirmed the 10-17 Dec tour and the
+  India-EU FTA signing in Brussels on 16 Dec.
+- Ministries anchor: Bharat Forge-led consortium (50/30/20 with BEML and Data Patterns) is
+  L1 for the Rs 15,000 crore AMCA prototype phase. Article's thesis is that L1 is not a
+  contract and CLSA dates production orders after FY34.
+- US anchor: CNBC's $104M Nvidia-linked paper-loss analysis plus the floated federal equity
+  stake in Nvidia.
+- Global: oil two-way again (Brent below $90, IOC +1.86%, BPCL +2.01%) against the
+  Nvidia-led de-rating that Asia followed and Indian IT did not (Nifty IT +0.62%).
+- Skill history entry written; Dec 7 entry migrated to `references/policy-pulse-history-2026.md`
+  (SKILL.md now 95,370 chars, under the 100k ceiling).
+
+**ACTION Hermes (future runs):** `^BSESN` on Yahoo returned **84,539.02** for 8 Dec while the
+settled Sensex close was **84,406.94** — the Yahoo number matches the CAS/ribbon print, not the
+close. Use Business Standard's settled print for the Sensex and keep using Yahoo for `^NSEI`
+(that one agreed exactly). Also: the BusinessLine live blog carries a dated research-note block
+(RBI's 4 Dec 50bp hike) that reads like fresh news under an 8 Dec timestamp — check the policy
+date, not the page date.
+
+**UNVERIFIED:** the rupee close is BusinessLine's provisional 92.54; the final RBI reference
+rate may differ by a few paise. Asian index levels (KOSPI -0.84%, Nikkei -1.33%) are intraday
+prints from Business Standard, not settled closes — Yahoo's `^KS11` carried the 7 Dec close
+under an 8 Dec date.
+
 ## 2026-12-08 00:00 — watcher
 
 **Idle** — nothing executable.
