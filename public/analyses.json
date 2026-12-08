@@ -1,6 +1,128 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global Spillover — 08 Dec 2026",
+      "ticker": "NVDA:AMD:MU:MSFT:TCS:INFY:HCLTECH:RELIANCE:IOC:BPCL:HINDPETRO:ONGC:INDIGO",
+      "file": "policy-pulse-global-08-dec-2026.md",
+      "slug": "policy-pulse-global-08-dec-2026",
+      "date": "2026-12-08",
+      "tags": [
+        "policy-pulse",
+        "global",
+        "crude",
+        "semiconductors",
+        "it-services"
+      ],
+      "summary": "Brent fell below $90 to a two-week low and the Indian refiners delivered it in one session — IOC +1.86%, BPCL +2.01% — while the Nvidia de-rating knocked Asia's chip complex and left India's IT index up 0.62%: HCLTECH rose 2.84% after opening 1.57% lower, TCS closed green, and NVDA is still 30% off its peak.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 08 Dec 2026",
+      "ticker": "BHARATFORG:BEML:DATAPATTNS:BEL:HAL:LT:MAZDOCK:SOLARINDS:POLYMED:BSE:ANGELONE:CAMS",
+      "file": "policy-pulse-ministries-08-dec-2026.md",
+      "slug": "policy-pulse-ministries-08-dec-2026",
+      "date": "2026-12-08",
+      "tags": [
+        "policy-pulse",
+        "defence",
+        "amca",
+        "pli",
+        "medical-devices",
+        "sebi"
+      ],
+      "summary": "Bharat Forge, BEML and Data Patterns won the ₹15,000 crore AMCA prototype bid and the market paid for it in one session, but production orders start after FY34: BHARATFORG took 6.8%, DATAPATTNS hit its circuit, BEL fell 2.8%, and POLYMED dropped 2.6% on the day its own PLI scheme was expanded.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 08 Dec 2026",
+      "ticker": "KPRMILL:WELSPUNLIV:TRIDENT:ARVIND:PAGEIND:UBL:RADICO",
+      "file": "policy-pulse-modi-08-dec-2026.md",
+      "slug": "policy-pulse-modi-08-dec-2026",
+      "date": "2026-12-08",
+      "tags": [
+        "policy-pulse",
+        "trade",
+        "india-eu-fta",
+        "textiles",
+        "exports"
+      ],
+      "summary": "The India-EU free trade agreement is signed in Brussels on 16 December and zeroes duties on up to 10% of the price of $33 billion of labour-intensive exports, but only from entry into force around March 2027: KPRMILL and WELSPUNLIV gain the margin, UBL and RADICO face a bulk-Scotch precedent that decides whether the duty cut is real.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 08 Dec 2026",
+      "ticker": "NVDA:MU:GOOGL:ORCL:DELL:CRWV:INTC:AMD:MSFT:TSLA",
+      "file": "policy-pulse-trump-us-08-dec-2026.md",
+      "slug": "policy-pulse-trump-us-08-dec-2026",
+      "date": "2026-12-08",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "leader-trades",
+        "disclosures",
+        "nvidia"
+      ],
+      "summary": "The president's portfolio was up to $104 million underwater on Nvidia-linked stocks before he pressed the board to reinstate its chief executive, and he now says he is open to the government taking a stake in the same company: NVDA and MU carry the conflict, MSFT is where the rotation went.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Global — 07 Dec 2026",
+      "ticker": "TCS:INFY:HCLTECH:TECHM:COFORGE:IOC:BPCL:HINDPETRO:MRPL:ONGC:OIL:INDIGO:DRREDDY:SUNPHARMA:CIPLA:WELSPUNLIV:KPRMILL:DIXON",
+      "file": "policy-pulse-global-07-dec-2026.md",
+      "slug": "policy-pulse-global-07-dec-2026",
+      "date": "2026-12-07",
+      "tags": [
+        "policy-pulse",
+        "crude",
+        "energy",
+        "ai-rotation",
+        "tariffs"
+      ],
+      "summary": "Seoul opened up 1.9% and closed down 0.34% while Nifty IT rose 4.62%: TCS, INFY and HCLTECH are the hedge against AI capex because they sell hours, not accelerators. Brent rose 1.8% to about $93 as tanker attacks moved from Hormuz to the Fujairah bypass.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 07 Dec 2026",
+      "ticker": "BSE:ANGELONE:MOTILALOFS:CDSL:MCX:MUTHOOTFIN:MANAPPURAM:IIFL:FIVESTAR:APOLLO:HAL:BEL:BDL:ASTRAMICRO:DATAPATTNS:MAZDOCK:BEML:SOLARINDS",
+      "file": "policy-pulse-ministries-07-dec-2026.md",
+      "slug": "policy-pulse-ministries-07-dec-2026",
+      "date": "2026-12-07",
+      "tags": [
+        "policy-pulse",
+        "sebi",
+        "capital-markets",
+        "gold-loans",
+        "defence",
+        "ipo"
+      ],
+      "summary": "SEBI's revised closing auction went live and the exchange that gains from it, BSE, fell 1.03%: a close of 84,478.13 is not revenue. RBI and Sitharaman told gold lenders to stop auctioning, MUTHOOTFIN and MANAPPURAM carry the credit risk, and HAL, BEL and APOLLO got a 2029 target.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 07 Dec 2026",
+      "ticker": "FSLR:NXT:ARRY:ENPH:RUN:NDAQ:ICE:CBOE:HOOD:JPM:BAC:DHI:LEN:NVDA:MU:TSLA",
+      "file": "policy-pulse-trump-us-07-dec-2026.md",
+      "slug": "policy-pulse-trump-us-07-dec-2026",
+      "date": "2026-12-07",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "tariffs",
+        "solar",
+        "fed",
+        "market-structure"
+      ],
+      "summary": "The Section 232 solar floor started charging importers on 4 December and today's Federal Register notice exempted everything containing no polysilicon: FSLR gains a $0.38/watt module floor, ENPH and RUN pay for it. Trump told the Fed there is no inflation two days before Warsh hikes.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 04 Dec 2026",
       "ticker": "HINDPETRO:IOC:BPCL:ONGC:INDIGO:ASIANPAINT:BERGEPAINT:MRPL:XOM:CVX:OXY:SLB:DAL:UAL:LUV",
       "file": "policy-pulse-global-04-dec-2026.md",
