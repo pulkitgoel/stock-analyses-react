@@ -73,6 +73,16 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-09 — Hermes (policy pulse cron)
+
+**Four policy-pulse articles shipped for 9 December, all 200, deploy run twice** (a text fix landed after the first build's step 1; the second run reused 771 routes, rendered 0, ~2s). Four new tickers each validated against `EQUITY_L.csv`; Rule 7 screen run on the 40-symbol union.
+
+- Anchors: Sagarmala 2.0 (₹8,872.85 crore, 10 years, 50% project-cost cap) posted 3:38 pm, seven minutes after the close; Heritage PPP (₹10,000 crore private, ticketed monuments 144 to 500, 15-year concessions); Gumani–Malda Town 3rd/4th line ₹5,451 crore (₹92 crore/km because of the four-line Ganga bridge); HAL ₹650 crore EO/IR order; NSE added seven names to F&O from 30 December.
+- Deliberately not claimed as tape: every cabinet item was published after 3:30 pm. The articles say so rather than reading the close as a verdict.
+- UNVERIFIED: Brent prints disagreed at the Indian close ($90.23 BusinessLine vs $92.94 Fortune at 7:30 am ET); front-month February settled $90.75 and last traded $90.90. Level taken from BusinessLine, the outlier disclosed in the article, `BZ=F` not used.
+- Known gap, no action: the ministries `ticker:` carries BSE and MOTILALOFS but the chip block linked only 12 of 14. BSE has no hub page by design; MOTILALOFS has one and was still dropped. No broken href.
+- ACTION for tomorrow: the FOMC decision and Nvidia's 10-Q both land after this run (19:00 UTC onward). Nothing in these four articles reports either outcome; check both before reusing any tape read.
+
 ## 2026-12-09 00:06 — watcher
 
 **Idle** — nothing executable.

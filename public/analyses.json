@@ -1,6 +1,77 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global Spillover — 09 Dec 2026",
+      "ticker": "NVDA:AVGO:MSFT:TCS:INFY:HCLTECH:IOC:BPCL:HINDPETRO:INDIGO:ONGC",
+      "file": "policy-pulse-global-09-dec-2026.md",
+      "slug": "policy-pulse-global-09-dec-2026",
+      "date": "2026-12-09",
+      "tags": [
+        "policy-pulse",
+        "global",
+        "fed",
+        "semiconductors",
+        "it-services",
+        "crude"
+      ],
+      "summary": "Nvidia's delayed 10-Q and the Federal Reserve's rate decision both land after this is published, and today's tape was positioning for them: Asian chip markets fell about 1 per cent while Nifty IT rose 1.41 per cent with HCLTECH up 3.19 per cent, and Brent at $90.23 produced no third day of gains for the Indian refiners.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 09 Dec 2026",
+      "ticker": "INDHOTEL:CHALET:EIHOTEL:LEMONTREE:IRCTC:ITDC:RVNL:IRCON:RITES:NCC:HAL:BSE:ANGELONE:MOTILALOFS",
+      "file": "policy-pulse-ministries-09-dec-2026.md",
+      "slug": "policy-pulse-ministries-09-dec-2026",
+      "date": "2026-12-09",
+      "tags": [
+        "policy-pulse",
+        "tourism",
+        "heritage",
+        "railways",
+        "defence",
+        "sebi"
+      ],
+      "summary": "A heritage PPP policy that promises ₹10,000 crore of private capital and takes ticketed monuments from 144 to 500, a ₹5,451 crore rail doubling that is really a bridge over the Ganga, and a ₹650 crore HAL sensor order all cleared after the 3:30 pm close: INDHOTEL and EIHOTEL are at 12-month highs going in, HAL fell 1.22 per cent on its own order, and NSE added seven stocks to F&O from 30 December.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 09 Dec 2026",
+      "ticker": "ADANIPORTS:JSWINFRA:GESHIP:SCI:GRSE:COCHINSHIP:CONCOR",
+      "file": "policy-pulse-modi-09-dec-2026.md",
+      "slug": "policy-pulse-modi-09-dec-2026",
+      "date": "2026-12-09",
+      "tags": [
+        "policy-pulse",
+        "ports",
+        "sagarmala",
+        "shipping",
+        "maritime"
+      ],
+      "summary": "The Cabinet cleared Sagarmala 2.0 — ₹8,872.85 crore over ten years, capped at half of each project's cost — at 3:38 pm, after the close, so nothing on today's tape is a verdict on it: GESHIP closed 4.21 per cent higher at a 12-month high and ADANIPORTS made one too, both before the decision was public.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 09 Dec 2026",
+      "ticker": "META:CRWD:DJT:NVDA:AAPL:HOOD:F:GM:FSLR",
+      "file": "policy-pulse-trump-us-09-dec-2026.md",
+      "slug": "policy-pulse-trump-us-09-dec-2026",
+      "date": "2026-12-09",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "leader-trades",
+        "congress",
+        "disclosures",
+        "tariffs"
+      ],
+      "summary": "The House votes today on a bill that would stop the president buying individual stocks, while this month's filings show the book already holds up to $25 million of META and roughly 30,000 trades since January 2025, and a $3 billion paper loss on DJT and the World Liberty token: META is down 0.96 per cent, CRWD 3.93 per cent, and DJT trades at $3.48.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global Spillover — 08 Dec 2026",
       "ticker": "NVDA:AMD:MU:MSFT:TCS:INFY:HCLTECH:RELIANCE:IOC:BPCL:HINDPETRO:ONGC:INDIGO",
       "file": "policy-pulse-global-08-dec-2026.md",
