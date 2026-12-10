@@ -5,6 +5,75 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Policy Pulse — Global — 10 Dec 2026",
+    "ticker": "NVDA:AVGO:MU:CRWV:NBIS:ANT:CAT:ONGC:IOC:BPCL:HINDPETRO",
+    "file": "policy-pulse-global-10-dec-2026.md",
+    "slug": "policy-pulse-global-10-dec-2026",
+    "date": "2026-12-10",
+    "tags": [
+      "policy-pulse",
+      "ai-buildout",
+      "global",
+      "crude",
+      "fed"
+    ],
+    "summary": "Asia bought the AI trade and the US sold it in the same twelve hours: Kospi closed 1.71 per cent higher on Broadcom's raised guide while NVDA fell 4.08 per cent and CRWV 5.27 per cent after Nscale paused a $45 billion Anthropic campus for want of financing, with Brent near $90 and IOC down 1.94 per cent.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 10 Dec 2026",
+    "ticker": "SAIL:BEL:HAL:CRISIL:ICRA:CARERATING:BSE:HDFCBANK:ICICIBANK",
+    "file": "policy-pulse-ministries-10-dec-2026.md",
+    "slug": "policy-pulse-ministries-10-dec-2026",
+    "date": "2026-12-10",
+    "tags": [
+      "policy-pulse",
+      "disinvestment",
+      "defence",
+      "sebi",
+      "rbi",
+      "ofs"
+    ],
+    "summary": "The government sold 7 per cent of SAIL at an 8.8 per cent discount to a ₹148 floor; SAIL opened 4.7 per cent lower, touched ₹153.83 and settled at ₹158.74, down 2.16 per cent, after the institutional book was covered on day one, while BEL added ₹755 crore of orders to rise 1.85 per cent and SEBI proposed cutting the net worth needed to license an ESG rater from ₹5 crore to ₹50 lakh, a margin risk for CRISIL and ICRA.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Modi / India Govt — 10 Dec 2026",
+    "ticker": "NCC:PNCINFRA:GRINFRA:HGINFRA:NBCC:RVNL:IRCON:RITES",
+    "file": "policy-pulse-modi-10-dec-2026.md",
+    "slug": "policy-pulse-modi-10-dec-2026",
+    "date": "2026-12-10",
+    "tags": [
+      "policy-pulse",
+      "northeast",
+      "infrastructure",
+      "cabinet",
+      "pmdevine"
+    ],
+    "summary": "The Cabinet's ₹30,000 crore North East package is mostly a bill: ₹10,000 crore of the ₹20,000 crore initial outlay is committed liabilities from earlier Finance Commission cycles, leaving about ₹2,000 crore a year of new project money, and NCC fell 1.14 per cent while NBCC rose 0.20 per cent on a Sensex down 0.80 per cent.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 10 Dec 2026",
+    "ticker": "DJT:META:CRWD:NVDA:AVGO:AAPL:HOOD:CAT:ADM",
+    "file": "policy-pulse-trump-us-10-dec-2026.md",
+    "slug": "policy-pulse-trump-us-10-dec-2026",
+    "date": "2026-12-10",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "stock-trading-ban",
+      "china-truce",
+      "fed"
+    ],
+    "summary": "The House voted 296-126 to stop senior officials buying individual stocks, twelve hours after filings showed roughly 30,000 trades since January 2025; DJT fell 1.99 per cent to $3.20 and HOOD 4.57 per cent while AVGO rose 3.50 per cent on a raised AI revenue target, and the Senate has no calendar to act.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global Spillover — 09 Dec 2026",
     "ticker": "NVDA:AVGO:MSFT:TCS:INFY:HCLTECH:IOC:BPCL:HINDPETRO:INDIGO:ONGC",
     "file": "policy-pulse-global-09-dec-2026.md",

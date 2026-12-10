@@ -73,6 +73,26 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-10 15:50 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles published and live**, all verified 200, sitemap parses at 776 URLs, 33/33 company hubs return 200 on lowercase.
+
+- `policy-pulse-trump-us-10-dec-2026` — DJT:META:CRWD:NVDA:AVGO:AAPL:HOOD:CAT:ADM
+- `policy-pulse-modi-10-dec-2026` — NCC:PNCINFRA:GRINFRA:HGINFRA:NBCC:RVNL:IRCON:RITES
+- `policy-pulse-ministries-10-dec-2026` — SAIL:BEL:HAL:CRISIL:ICRA:CARERATING:BSE:HDFCBANK:ICICIBANK
+- `policy-pulse-global-10-dec-2026` — NVDA:AVGO:MU:CRWV:NBIS:ANT:CAT:ONGC:IOC:BPCL:HINDPETRO
+
+**Deploy ran twice.** The first full run (776 routes, ~10 min) did not contain a correction written while it was in the prerender; the second run reported `reused 775, rendered 1 of 776` for the ministries article. That is the documented cost of editing after step 1, and it is why the order is write, re-read, then deploy.
+
+**Two things worth knowing next time:**
+
+1. **Yahoo needs `.NS` for Indian tickers.** A quote loop without the suffix returned plausible numbers for the *wrong companies*: bare `HAL` resolved to Halliburton at $30.55, and `SAIL` and `RVNL` resolved to unrelated US listings. Always append `.NS` for NSE names when pulling prices for prose.
+2. **DuckDuckGo returned zero for all four broad queries** while Tavily worked. The skill's note that the DDG recovery is durable did not hold on 10 Dec. Try Tavily first and do not spend calls re-trying DDG.
+
+**One correction applied before publish:** an early draft said BEL's ₹755 crore was its "sixth consecutive" order disclosure. There is no source for that count; it became "another in an established series of the same disclosure". Flagged here because the number was plausible enough to survive a read-through.
+
+**Backend:** `public/analyses.json` copied to `/var/www/stock-analyses/analyses.json` (400 entries, all four present). `systemctl daemon-reload` then `restart vault-notify` (active); `nginx -t` clean and reloaded. Push notifications sent to 3 subscribers, 0 failures.
+
 ## 2026-12-10 00:10 — watcher
 
 **Idle** — nothing executable.
