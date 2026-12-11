@@ -21,6 +21,76 @@ export const ANALYSES: Analysis[] = [
     "model": "deepseek-v4-flash"
   },
   {
+    "title": "Policy Pulse — Global — 11 Dec 2026",
+    "ticker": "IOC:BPCL:HINDPETRO:ONGC:INDIGO:ASIANPAINT:TCS:INFY:HCLTECH:XOM:CVX:DAL:UAL",
+    "file": "policy-pulse-global-11-dec-2026.md",
+    "slug": "policy-pulse-global-11-dec-2026",
+    "date": "2026-12-11",
+    "tags": [
+      "policy-pulse",
+      "oil",
+      "iran",
+      "ai-rout",
+      "h1b"
+    ],
+    "summary": "Netanyahu's government ended and the US House voted to pull American forces out of the Iran war, taking Brent down 5.85 per cent to $84.90 and sending BPCL up 3.11 per cent and HPCL 2.26 per cent while ONGC fell 0.95 per cent; on the same day the US published an H-1B prevailing-wage rule raising thresholds 20.79 to 33.39 per cent for new filings from 9 February 2027, and TCS, Infosys and HCL Tech were the only large Indian names that fell.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 11 Dec 2026",
+    "ticker": "RELIANCE:ONGC:BAJFINANCE:CHOLAFIN:SHRIRAMFIN:MUTHOOTFIN:MANAPPURAM:IIFL:PFC:RECLTD:ANGELONE:MOTILALOFS:BHARTIARTL:BSE",
+    "file": "policy-pulse-ministries-11-dec-2026.md",
+    "slug": "policy-pulse-ministries-11-dec-2026",
+    "date": "2026-12-11",
+    "tags": [
+      "policy-pulse",
+      "rbi",
+      "nbfc",
+      "oil-gas",
+      "sebi",
+      "telecom"
+    ],
+    "summary": "Reliance will pay ₹16,371 crore in two instalments to close the KG-D6 gas migration dispute, and the stock rose 0.46 per cent while ONGC fell 0.95 per cent because the money goes to the government, not to the company whose field was drained; the RBI separately proposed looking through NBFC ownership layers at a 25 per cent threshold, which is a rule about who may own a lender rather than what it may lend.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Modi / India Govt — 11 Dec 2026",
+    "ticker": "WELSPUNLIV:TRIDENT:KPRMILL:GOKEX:ARVIND:TITAN:SULA:MARUTI:TMPV:HAL:BEL",
+    "file": "policy-pulse-modi-11-dec-2026.md",
+    "slug": "policy-pulse-modi-11-dec-2026",
+    "date": "2026-12-11",
+    "tags": [
+      "policy-pulse",
+      "india-eu-fta",
+      "textiles",
+      "exports",
+      "defence"
+    ],
+    "summary": "The India-EU free trade agreement is signed in Brussels on 16 December, five days after the Prime Minister's stop in Prague and a day after he lands in Ottawa, and the export pack that benefits from it fell anyway: Trident 4.27 per cent, Welspun Living 2.56 per cent, Arvind 2.35 per cent, because the deal was concluded in January and the stocks were already up 8 to 31 per cent in a month.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 11 Dec 2026",
+    "ticker": "NVDA:AVGO:META:CRWD:DJT:XOM:CVX:OXY:DAL:UAL:CCL:LMT:RTX",
+    "file": "policy-pulse-trump-us-11-dec-2026.md",
+    "slug": "policy-pulse-trump-us-11-dec-2026",
+    "date": "2026-12-11",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "leader-trades",
+      "iran",
+      "tariffs",
+      "oil"
+    ],
+    "summary": "Trump's accounts traded as much as $97 million of Nvidia between January 2025 and September 2026 while he held between $13 million and $62 million of the stock, and Nvidia closed Thursday at $125.57, down 47 per cent from its high; Greer went to the Financial Times to defend the 25 per cent India proposal, and the House voted 213-208 to end the Iran war, sending XOM down 5.4 per cent and UAL up 11 per cent.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global — 10 Dec 2026",
     "ticker": "NVDA:AVGO:MU:CRWV:NBIS:ANT:CAT:ONGC:IOC:BPCL:HINDPETRO",
     "file": "policy-pulse-global-10-dec-2026.md",

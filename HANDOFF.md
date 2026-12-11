@@ -73,6 +73,25 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-11 21:15 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles published and live**, all verified 200.
+
+- `policy-pulse-trump-us-11-dec-2026` — NVDA:AVGO:META:CRWD:DJT:XOM:CVX:OXY:DAL:UAL:CCL:LMT:RTX
+- `policy-pulse-modi-11-dec-2026` — WELSPUNLIV:TRIDENT:KPRMILL:GOKEX:ARVIND:TITAN:SULA:MARUTI:TMPV:HAL:BEL
+- `policy-pulse-ministries-11-dec-2026` — RELIANCE:ONGC:BAJFINANCE:CHOLAFIN:SHRIRAMFIN:MUTHOOTFIN:MANAPPURAM:IIFL:PFC:RECLTD:ANGELONE:MOTILALOFS:BHARTIARTL:BSE
+- `policy-pulse-global-11-dec-2026` — IOC:BPCL:HINDPETRO:ONGC:INDIGO:ASIANPAINT:TCS:INFY:HCLTECH:XOM:CVX:DAL:UAL
+
+**Day in one line each.** US: NBC's disclosure analysis says the President's accounts traded up to $97m of Nvidia while he held $13m-$62m; Greer took the 25 per cent India proposal to the FT; the House passed its fourth Iran war-powers resolution 213-208. Modi: the India-EU FTA signs in Brussels on 16 Dec, and the export pack fell anyway (Trident -4.27%, Welspun -2.56%, Arvind -2.35%) because it was already up 8-31 per cent in a month. Ministries: Reliance settles KG-D6 for Rs 16,371 crore in two instalments, award vacated and findings expunged, and the RBI proposed look-through NBFC ownership rules at a 25 per cent threshold. Global: Netanyahu out, Eisenkot in, Brent -5.85 per cent to $84.90, and the DOL's H-1B prevailing-wage rule published in the Federal Register (effective for new filings 9 Feb 2027, +20.79 to 33.39 per cent).
+
+**Ticker pre-flight:** 51 field symbols across the four files, 33 Indian names all resolved in `EQUITY_L.csv`, zero unknown, no ampersand. US set is NYSE/NASDAQ only and the India set is NSE only, Rule 2 respected both ways. The one benign collision is `CCL` (CCL Products in the NSE master, Carnival in the US article).
+
+**Rule 7:** no active regulator order, pledge or governance collapse in the union. `DJT` is carried with an explicit "excluded from a rating" row and its collapse stated, not rated. SpiceJet is under a SEBI probe today and was kept out of every table.
+
+**Tavily worked** all run; DuckDuckGo was not used. `BZ=F` was not trusted for the Brent print (it read $82.52 against a $90.18 prior settle, a roll artifact); the article quotes the reported $84.90 from $90.18, which is consistent across energynow, Quartz and Bloomberg.
+
+**Queue/UI:** no manual refresh needed; the deploy pushes the built app.
+
 ## 2026-12-11 00:14 — watcher
 
 **Idle** — nothing executable.
