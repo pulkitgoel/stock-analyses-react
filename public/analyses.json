@@ -1,6 +1,22 @@
 {
   "analyses": [
     {
+      "title": "Meesho: The Value-Commerce Machine Is Working, The Price Already Knows",
+      "ticker": "MEESHO",
+      "file": "meesho-value-commerce-deep-dive-dec10.md",
+      "slug": "meesho-value-commerce-deep-dive-dec10",
+      "date": "2026-12-11",
+      "tags": [
+        "deep-dive",
+        "e-commerce",
+        "new-age-tech",
+        "consumer-internet"
+      ],
+      "summary": "Meesho narrowed its Q2 FY27 loss 68% to Rs 132 crore on 34% revenue growth, doubled contribution margin to 6% of NMV, and sits 4.9% below its all-time high. Institutions nearly doubled their stake in six months. The business is working; the question is whether 2.2x EV/NMV already pays for it.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 10 Dec 2026",
       "ticker": "NVDA:AVGO:MU:CRWV:NBIS:ANT:CAT:ONGC:IOC:BPCL:HINDPETRO",
       "file": "policy-pulse-global-10-dec-2026.md",

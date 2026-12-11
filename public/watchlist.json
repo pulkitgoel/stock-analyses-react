@@ -1,6 +1,26 @@
 {
   "watchlist": [
     {
+      "slug": "meesho-value-commerce-deep-dive-dec10",
+      "ticker": "MEESHO",
+      "title": "Meesho: The Value-Commerce Machine Is Working, The Price Already Knows",
+      "date": "2026-12-11",
+      "yahooSymbol": "MEESHO.NS",
+      "priceAtAnalysis": 264.75,
+      "support": 251,
+      "resistance": 278.45,
+      "supports": [
+        251,
+        244,
+        226.72
+      ],
+      "resistances": [
+        278.45,
+        286.21
+      ],
+      "verdict": "WAIT FOR DIP"
+    },
+    {
       "slug": "kalyan-jewellers-india-ltd-deep-dive-analysis",
       "ticker": "KALYANKJIL",
       "title": "Kalyan Jewellers India Ltd — Deep Dive Analysis",
