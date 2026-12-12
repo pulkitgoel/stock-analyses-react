@@ -62,6 +62,29 @@ _live_cache = {}
 LIVE_TTL = 10.0
 
 
+def depth_summary(depth):
+    """Best bid/ask, spread and book imbalance from a five-level book."""
+    depth = depth or {}
+    bids = [b for b in (depth.get('buy') or []) if (b.get('qty') or 0) > 0]
+    asks = [s for s in (depth.get('sell') or []) if (s.get('qty') or 0) > 0]
+    best_bid = bids[0]['price'] if bids else None
+    best_ask = asks[0]['price'] if asks else None
+    spread = round(best_ask - best_bid, 2) if (best_bid and best_ask) else None
+    mid = round((best_ask + best_bid) / 2, 2) if (best_bid and best_ask) else None
+    bid_qty = sum(b['qty'] for b in bids)
+    ask_qty = sum(s['qty'] for s in asks)
+    return {
+        'best_bid': best_bid, 'best_ask': best_ask,
+        'spread': spread,
+        'spread_pct': round(spread / mid * 100, 3) if (spread and mid) else None,
+        'mid': mid,
+        'bid_qty': bid_qty, 'ask_qty': ask_qty,
+        'imbalance': (round((bid_qty - ask_qty) / (bid_qty + ask_qty), 3)
+                      if (bid_qty + ask_qty) else None),
+        'depth_available': bool(bids or asks),
+    }
+
+
 def live_quote(symbol):
     """Best available quote: NSE's own numbers, plus Kite's depth when present."""
     nse = nse_live(symbol)
@@ -822,6 +845,34 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/depth/SYMBOL — five-level book with spread and imbalance
+        if path.startswith('/api/depth/'):
+            sym = path[len('/api/depth/'):].strip('/').split('/')[0].upper()
+            if not sym:
+                self._json_response(400, {'error': 'pass a symbol: /api/depth/RELIANCE'})
+                return
+            q = kite_live(sym)
+            if not q:
+                self._json_response(503, {'error': 'broker unavailable or no token',
+                                          'symbol': sym,
+                                          'action': 'renew the token at the Azure Function /api/login'})
+                return
+            book = depth_summary(q.get('depth'))
+            bids = [b for b in ((q.get('depth') or {}).get('buy') or []) if (b.get('qty') or 0) > 0]
+            asks = [s for s in ((q.get('depth') or {}).get('sell') or []) if (s.get('qty') or 0) > 0]
+            payload = dict(book)
+            payload.update({
+                'symbol': sym,
+                'last': q.get('last'),
+                'bid': bids, 'ask': asks,
+                'as_of': q.get('as_of'),
+                'source': q.get('source'),
+                'note': ('Book is empty outside trading hours; Kite returns the last '
+                         'snapshot with zeroed levels.'),
+            })
+            self._json_response(200, payload)
             return
 
         # GET /api/live/SYMBOL  and  /api/live?symbols=A,B

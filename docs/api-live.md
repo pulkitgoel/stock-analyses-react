@@ -55,6 +55,37 @@ carries it is blocked from this network and the data itself is licensed. An
 order cannot be priced off a book we cannot see, which is why execution remains
 paper-only.
 
+## Depth endpoint
+
+`GET /api/depth/RELIANCE` — the book on its own, with the derived numbers a
+trigger actually needs:
+
+```json
+{
+  "symbol": "RELIANCE",
+  "last": 1284.7,
+  "best_bid": 1284.5, "best_ask": 1284.8,
+  "spread": 0.3, "spread_pct": 0.023, "mid": 1284.65,
+  "bid_qty": 1500, "ask_qty": 1200,
+  "imbalance": 0.111,
+  "depth_available": true,
+  "bid": [{"price": 1284.5, "qty": 1000, "orders": 3}, "..."],
+  "ask": [{"price": 1284.8, "qty": 800, "orders": 4}, "..."],
+  "as_of": "...", "source": "Kite Connect via Azure Function"
+}
+```
+
+- **spread / spread_pct / mid** — the cost of crossing, relative to the mid
+- **imbalance** — (bid qty − ask qty) / total, positive when buyers are stacked
+- **depth_available** — true only when at least one level carries quantity, so an
+  after-hours zeroed book never reads as a live market
+
+Verified on a synthetic five-level book: bid 1284.50 × 1000 and 1284.40 × 500
+against ask 1284.80 × 800 and 1284.90 × 400 returns spread 0.30, mid 1284.65,
+spread 0.023% of mid, imbalance +0.111. Empty and zeroed books return nulls and
+`depth_available: false`. **Live-market verification is pending a trading
+session** — Saturday, the book is empty by definition.
+
 ## Depth, now that Azure holds the broker key
 
 A small Azure Function (`kite-data-auedd3deb5abe8d3.westus3-01.azurewebsites.net`)
