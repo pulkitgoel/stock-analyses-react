@@ -322,8 +322,8 @@ def nse_announcements(symbol, limit=25, days=None):
     for i in items:
         i.pop("_when", None)
     total = len(items)
-    return {"symbol": sym, "total": total, "count": len(items[:max(1, min(limit, 200))]),
-            "source": source, "announcements": items[:max(1, min(limit, 200))]}
+    return {"symbol": sym, "total": total, "count": len(items),
+            "source": source, "items": items}
 
 
 def parse_action(purpose, mcp_factor=None):
@@ -1278,11 +1278,25 @@ class Handler(BaseHTTPRequestHandler):
                 limit = int((qs.get('limit') or ['25'])[0])
             except ValueError:
                 limit = 25
-            doc = nse_announcements(sym, limit, (qs.get('days') or [None])[0])
-            if not doc['count']:
+            try:
+                offset = int((qs.get('offset') or ['0'])[0])
+            except ValueError:
+                offset = 0
+            limit = max(1, min(limit, 1000))
+            doc = nse_announcements(sym, 1000, (qs.get('days') or [None])[0])
+            if not doc['total']:
                 self._json_response(404, {'error': 'no announcements found', 'symbol': sym})
                 return
-            self._json_response(200, doc)
+            window = doc['items'][offset:offset + limit]
+            self._json_response(200, {
+                'symbol': sym,
+                'total': doc['total'],
+                'offset': offset,
+                'count': len(window),
+                'has_more': offset + len(window) < doc['total'],
+                'source': doc['source'],
+                'announcements': window,
+            })
             return
 
         # GET /api/actions/SYMBOL — corporate actions, mainboard and SME
