@@ -2,9 +2,11 @@
 
 Public, read-only, served from `/mnt/disk2/ohlcv/indices.db`.
 
-**Source: NSE's official index close file**, `ind_close_all_<DDMMYYYY>.csv` — one
-row per published index per session, with OHLC, points and percent change,
-volume, turnover, and valuation. 169-173 indices per day.
+**Source: NSE's own MCP endpoints, queried live — no crawl, no storage.**
+`get_index_snapshot` returns every published index for a date (153 rows with
+OHLC, points and percent change, volume, turnover, P/E, P/B and dividend yield);
+`get_index_history` returns one index month by month, 12 months per call. A
+partial local store remains only as a fallback when the MCP is unreachable.
 
 Not Yahoo. The toolkit's swing scan wants `NIFTY_50.json` from Kite candles and
 its Yahoo fallback mis-reads the index symbol; this file is what should be fed to
@@ -57,12 +59,13 @@ Labels: **uptrend** (above both), **correction** (below 50, above 200),
 
 ## Coverage and refresh
 
-- Backfilled from **2022-01-03**
-- One CSV per session, roughly 170 indices
-- Weekdays at **19:00 IST** (cron `1fe3d40226e4`, script-only), re-reading three
-  sessions so a missed run self-heals
-- Non-trading days serve the previous session's file; rows key on (name, date),
-  so a holiday never duplicates
+- **Nothing needs to be stored.** `/api/indices` and `/api/index/<name>` query NSE
+  on every request; responses carry `source` so you can see which path answered.
+- A partial local cache (2022-2024, 11 MB) is kept for the case where NSE's MCP is
+  down; it is never the primary answer.
+- A nightly job (`1fe3d40226e4`) refreshes that cache. It is a fallback, not a
+  requirement — deleting the database and disabling the job would not change any
+  response while NSE is up.
 
 ## What this is for
 

@@ -214,6 +214,78 @@ def nse_live(symbol):
         return None
 
 
+def mcp_index_snapshot(date=None):
+    """All index closes for a session, straight from NSE's MCP."""
+    import urllib.request as _ur
+    args = {"date": date} if date else {}
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": "get_index_snapshot", "arguments": args}}).encode()
+    req = _ur.Request("https://mcp.nseindia.in/bhavcopy/cm/mcp", data=body, headers={
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream"})
+    try:
+        with _ur.urlopen(req, timeout=30) as resp:
+            doc = json.loads(resp.read())
+        payload = json.loads((doc.get("result", {}).get("content") or [{}])[0].get("text", ""))
+    except Exception as exc:                                  # noqa: BLE001
+        log.warning("mcp_index_snapshot failed: %s", exc)
+        return None, []
+    rows = [{
+        "name": b.get("indexName"), "open": b.get("open"), "high": b.get("high"),
+        "low": b.get("low"), "close": b.get("close"),
+        "points_change": b.get("pointsChange"), "change_pct": b.get("pctChange"),
+        "volume": b.get("volume"), "turnover_cr": b.get("turnoverCr"),
+        "pe": b.get("pe"), "pb": b.get("pb"), "div_yield": b.get("divYield"),
+    } for b in (payload.get("indices") or [])]
+    return payload.get("date"), rows
+
+
+def mcp_index_history(name, months=12, max_chunks=5):
+    """Index history straight from NSE's MCP, 12 months per call.
+
+    No local storage needed: NSE serves the history, paginated by end date.
+    Returns bars oldest-first, or [] if the endpoint is unreachable.
+    """
+    import urllib.request as _ur
+    url = "https://mcp.nseindia.in/bhavcopy/cm/mcp"
+    end = None
+    collected = []
+    for _ in range(max_chunks):
+        args = {"indexName": name, "months": min(12, months)}
+        if end:
+            args["endDate"] = end
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                           "params": {"name": "get_index_history", "arguments": args}}).encode()
+        req = _ur.Request(url, data=body, headers={
+            "Content-Type": "application/json",
+            "Accept": "application/json, text/event-stream"})
+        try:
+            with _ur.urlopen(req, timeout=30) as resp:
+                doc = json.loads(resp.read())
+            text = (doc.get("result", {}).get("content") or [{}])[0].get("text", "")
+            payload = json.loads(text)
+        except Exception as exc:                              # noqa: BLE001
+            log.warning("mcp_index_history %s failed: %s", name, exc)
+            break
+        chunk = payload.get("data") or []
+        collected = chunk + collected
+        months -= 12
+        end = payload.get("next_end_date")
+        if months <= 0 or not end or not chunk:
+            break
+    out = []
+    for b in collected:
+        out.append({
+            "date": b.get("date") or b.get("indexDate"),
+            "open": b.get("open"), "high": b.get("high"), "low": b.get("low"),
+            "close": b.get("close"), "points_change": b.get("pointsChange"),
+            "change_pct": b.get("pctChange"), "volume": b.get("volume"),
+            "turnover_cr": b.get("turnoverCr"), "pe": b.get("pe"),
+            "pb": b.get("pb"), "div_yield": b.get("divYield"),
+        })
+    return sorted([b for b in out if b.get("date")], key=lambda b: b["date"])
+
+
 def index_snapshot(date=None):
     """Latest (or specified) close for every published index."""
     import sqlite3 as _sq
@@ -265,11 +337,26 @@ def index_history(name, start=None, end=None, limit=500):
 
 
 def regime(history):
-    """Where the index sits against its 50- and 200-day averages."""
-    closes = [b["close"] for b in history if b.get("close") is not None]
+    """Where the index sits against its 50- and 200-day averages.
+
+    A gap-free window is required: 200 sessions must span no more than 320
+    calendar days. Without that check a partially backfilled store produces a
+    confident but wrong average.
+    """
+    rows = [b for b in history if b.get("close") is not None]
+    closes = [b["close"] for b in rows]
     if len(closes) < 200:
         return {"available": False, "bars": len(closes),
                 "note": "needs 200 sessions for a regime call"}
+    try:
+        import datetime as _dt
+        span = (_dt.date.fromisoformat(rows[-1]["date"])
+                - _dt.date.fromisoformat(rows[-200]["date"])).days
+    except (KeyError, ValueError):
+        span = None
+    if span is None or span > 320:
+        return {"available": False, "bars": len(closes), "span_days": span,
+                "note": "history has gaps; backfill incomplete, so the averages would be wrong"}
     last = closes[-1]
     sma50 = sum(closes[-50:]) / 50
     sma200 = sum(closes[-200:]) / 200
@@ -927,14 +1014,19 @@ class Handler(BaseHTTPRequestHandler):
         #     /api/indices?regime=1              add the Nifty 50 regime block
         if path == '/api/indices':
             qs = parse_qs(urlparse(self.path).query)
-            day, rows = index_snapshot((qs.get('date') or [None])[0])
+            wanted = (qs.get('date') or [None])[0]
+            day, rows = mcp_index_snapshot(wanted)
+            source = 'NSE MCP get_index_snapshot (live query)'
             if not rows:
-                self._json_response(503, {'error': 'index store not built yet'})
+                day, rows = index_snapshot(wanted)
+                source = 'local store (MCP unreachable)'
+            if not rows:
+                self._json_response(503, {'error': 'index data unavailable'})
                 return
             payload = {
                 'date': day,
                 'count': len(rows),
-                'source': 'NSE ind_close_all (official index close file)',
+                'source': source,
                 'indices': rows,
             }
             if (qs.get('regime') or ['0'])[0] in ('1', 'true', 'yes'):
@@ -954,14 +1046,27 @@ class Handler(BaseHTTPRequestHandler):
                 limit = int((qs.get('limit') or ['500'])[0])
             except ValueError:
                 limit = 500
-            bars = index_history(raw, (qs.get('from') or [None])[0],
-                                 (qs.get('to') or [None])[0], max(1, min(limit, 3000)))
+            months = 12
+            if qs.get('months'):
+                try:
+                    months = max(1, min(int(qs['months'][0]), 60))
+                except ValueError:
+                    months = 12
+            # Served live from NSE's MCP so nothing has to be stored; the local
+            # file store is the fallback when the endpoint is unreachable.
+            bars = mcp_index_history(raw, months)
+            source = 'NSE MCP get_index_history (live query)'
+            if not bars:
+                bars = index_history(raw, (qs.get('from') or [None])[0],
+                                     (qs.get('to') or [None])[0], max(1, min(limit, 3000)))
+                source = 'local store (MCP unreachable)'
             if not bars:
                 self._json_response(404, {'error': 'unknown index or no data', 'index': raw})
                 return
+            bars = bars[-max(1, min(limit, 3000)):]
             self._json_response(200, {
                 'index': raw,
-                'source': 'NSE ind_close_all (official index close file)',
+                'source': source,
                 'from': bars[0]['date'], 'to': bars[-1]['date'],
                 'count': len(bars),
                 'regime': regime(bars),
