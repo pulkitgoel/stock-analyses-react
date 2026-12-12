@@ -43,11 +43,41 @@ about the provenance of an adjustment.
 SME example, where the raw feed answers:
 
 ```json
-{"ex_date": "18-Sep-2026", "type": null,
+{"ex_date": "18-Sep-2026", "record_date": "18-Sep-2026",
+ "type": "SPLIT",
  "purpose": "FACE VALUE SPLIT (SUB-DIVISION) - FROM RS 10/- PER SHARE TO RS 2/- PER SHARE",
- "adjustment_factor": null, "record_date": "18-Sep-2026", "face_value": "2",
+ "adjustment_factor": 0.2, "price_factor": 0.2, "volume_factor": 5.0,
+ "parsed": true,
+ "detail": {"ratio": "5:1", "old_face_value": 10.0, "new_face_value": 2.0},
+ "derived": true, "face_value": "2",
  "source": "NSE raw corporate actions (sme index) via stealth fetch"}
 ```
+
+## Normalised fields
+
+Every action now carries the two numbers a price series needs, derived from the
+purpose text when the exchange does not supply them:
+
+| Field | Meaning |
+|---|---|
+| `type` | `SPLIT`, `BONUS`, `CONSOLIDATION`, `DIVIDEND`, `RIGHTS`, `BUYBACK`, `DEMERGER`, `AGM`, `OTHER` |
+| `price_factor` | multiply historical prices on or before `ex_date` by this |
+| `volume_factor` | multiply historical volumes by this (the inverse) |
+| `parsed` / `detail` | whether the ratio was extracted, and what it was |
+| `derived` | true when we computed the factor rather than reading it from NSE |
+
+Worked examples, both verified:
+
+- **Split 10 → 2** (Oriana): `price_factor 0.2`, `volume_factor 5.0`, ratio `5:1`
+- **Bonus 1:1** (Reliance, 2017 and 2024): `price_factor 0.5`, `volume_factor 2.0`
+- **Dividend**: `price_factor 1.0` — no price restatement, only a total-return adjustment
+
+## record_date is nullable
+
+The MCP does not return a record date — every Reliance action came back with
+`record_date: null`, even though the actions themselves are complete. The raw NSE
+feed does carry `recDate`, which is why the SME path shows one. Consumers must
+treat the field as optional and key off `ex_date`, which is present in both paths.
 
 ## Using it correctly
 

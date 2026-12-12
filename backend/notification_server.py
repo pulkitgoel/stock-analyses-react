@@ -270,6 +270,73 @@ def _obscura(url, timeout=90):
     return body
 
 
+def parse_action(purpose, mcp_factor=None):
+    """Turn an NSE purpose string into a structured, usable action.
+
+    Every consumer needs the same two numbers: how to restate historical prices
+    and how to restate historical volume. NSE gives a free-text purpose for SME
+    names and sometimes an adjustment factor for the mainboard; this derives both
+    and keeps the raw text alongside.
+    """
+    import re as _re
+    text = (purpose or "").strip()
+    low = text.lower()
+    kind, price_factor, detail = "OTHER", None, {}
+
+    split = _re.search(r"(?:split|sub-?division)[^0-9]*(?:from\s*)?(?:rs\.?|₹)?\s*([\d.]+)"
+                       r".*?(?:to)\s*(?:rs\.?|₹)?\s*([\d.]+)", low)
+    if split:
+        old, new = float(split.group(1)), float(split.group(2))
+        if old > 0 and new > 0:
+            kind = "SPLIT"
+            price_factor = round(new / old, 6)
+            detail = {"ratio": "%g:%g" % (old / new, 1), "old_face_value": old,
+                      "new_face_value": new}
+    if kind == "OTHER" and "consolidation" in low:
+        m = _re.search(r"from\s*(?:rs\.?|₹)?\s*([\d.]+)\s*(?:/-)?\s*to\s*(?:rs\.?|₹)?\s*([\d.]+)", low)
+        if m:
+            old, new = float(m.group(1)), float(m.group(2))
+            if old > 0:
+                kind = "CONSOLIDATION"
+                price_factor = round(new / old, 6)
+                detail = {"ratio": "%g:%g" % (new / old, 1), "old_face_value": old,
+                          "new_face_value": new}
+    if kind == "OTHER" and "bonus" in low:
+        b = _re.search(r"(\d+)\s*:\s*(\d+)", low)
+        if b:
+            new_shares, held = float(b.group(1)), float(b.group(2))
+            if new_shares + held > 0:
+                kind = "BONUS"
+                price_factor = round(held / (new_shares + held), 6)
+                detail = {"ratio": "%g:%g" % (new_shares, held)}
+    if kind == "OTHER" and "dividend" in low:
+        kind = "DIVIDEND"
+        price_factor = 1.0
+        d = _re.search(r"(?:rs\.?|₹)\s*([\d.]+)\s*per\s*share", low)
+        if d:
+            detail = {"dividend_per_share": float(d.group(1))}
+    if kind == "OTHER" and "rights" in low:
+        kind = "RIGHTS"
+    if kind == "OTHER" and ("buyback" in low or "buy back" in low):
+        kind = "BUYBACK"
+    if kind == "OTHER" and "demerger" in low:
+        kind = "DEMERGER"
+    if kind == "OTHER" and "annual general meeting" in low:
+        kind = "AGM"
+
+    factor = mcp_factor if mcp_factor is not None else price_factor
+    if factor is None:
+        factor = 1.0
+    return {
+        "type": kind,
+        "price_factor": factor,
+        "volume_factor": (round(1 / factor, 6) if factor else 1.0),
+        "parsed": bool(detail),
+        "detail": detail,
+        "derived": mcp_factor is None and price_factor is not None,
+    }
+
+
 def corporate_actions(symbol, start="2015-01-01", end=None):
     """Corporate actions for one symbol: MCP first, NSE's raw feed for SMEs.
 
@@ -293,12 +360,18 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
             doc = json.loads(resp.read())
         payload = json.loads((doc.get("result", {}).get("content") or [{}])[0].get("text", ""))
         for a in payload.get("actions") or []:
+            parsed = parse_action(a.get("purpose"), a.get("adjustmentFactor"))
             out.append({
                 "ex_date": a.get("exDate"),
-                "type": a.get("actionType"),
-                "purpose": a.get("purpose"),
-                "adjustment_factor": a.get("adjustmentFactor"),
                 "record_date": a.get("recDate"),
+                "type": a.get("actionType") or parsed["type"],
+                "purpose": a.get("purpose"),
+                "adjustment_factor": parsed["price_factor"],
+                "price_factor": parsed["price_factor"],
+                "volume_factor": parsed["volume_factor"],
+                "parsed": parsed["parsed"],
+                "detail": parsed["detail"],
+                "derived": parsed["derived"],
                 "face_value": a.get("faceVal"),
                 "source": "NSE MCP get_corporate_actions",
             })
@@ -319,12 +392,18 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
             except ValueError:
                 continue
             for a in rows:
+                parsed = parse_action(a.get("subject"))
                 out.append({
                     "ex_date": a.get("exDate"),
-                    "type": None,
-                    "purpose": a.get("subject"),
-                    "adjustment_factor": None,
                     "record_date": a.get("recDate"),
+                    "type": parsed["type"],
+                    "purpose": a.get("subject"),
+                    "adjustment_factor": parsed["price_factor"],
+                    "price_factor": parsed["price_factor"],
+                    "volume_factor": parsed["volume_factor"],
+                    "parsed": parsed["parsed"],
+                    "detail": parsed["detail"],
+                    "derived": parsed["derived"],
                     "face_value": a.get("faceVal"),
                     "source": "NSE raw corporate actions (%s index) via stealth fetch" % idx,
                 })
