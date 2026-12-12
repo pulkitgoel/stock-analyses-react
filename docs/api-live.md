@@ -55,8 +55,19 @@ carries it is blocked from this network and the data itself is licensed. An
 order cannot be priced off a book we cannot see, which is why execution remains
 paper-only.
 
-## Why not the broker
+## Depth, now that Azure holds the broker key
 
-Kite Connect would give true ticks and depth, but its token is unscoped: it
-carries order placement and portfolio read rights. That access was offered,
-considered, and declined. Nothing in this stack holds a broker credential.
+A small Azure Function (`kite-data-auedd3deb5abe8d3.westus3-01.azurewebsites.net`)
+holds the Zerodha credentials and exposes four data endpoints behind an
+`X-Api-Key` header. This server knows only that key; the API secret and the daily
+access token never leave Azure.
+
+`/api/live` merges the two sources: **NSE's quote for price, volume and 52-week
+range, plus Kite's five-level book for depth.** When the book is empty — outside
+session hours, or before the token is renewed — `depth_available` is `false`,
+and the quote falls back to NSE alone rather than failing.
+
+`depth` carries five bid and five ask levels with price, quantity and order
+count. That is the only part of this endpoint that needs the broker, and it is
+why the Azure split exists: the credential lives where it can be audited and
+revoked, and this machine never holds it.

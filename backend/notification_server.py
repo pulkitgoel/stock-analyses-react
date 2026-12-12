@@ -62,6 +62,65 @@ _live_cache = {}
 LIVE_TTL = 10.0
 
 
+def live_quote(symbol):
+    """Best available quote: NSE's own numbers, plus Kite's depth when present."""
+    nse = nse_live(symbol)
+    kite = kite_live(symbol)
+    if nse and kite:
+        nse['depth'] = kite.get('depth')
+        nse['depth_available'] = kite.get('depth_available')
+        nse['buy_qty'] = kite.get('buy_qty')
+        nse['sell_qty'] = kite.get('sell_qty')
+        nse['kite_as_of'] = kite.get('as_of')
+        nse['source'] = 'NSE quote + Kite depth (Azure Function)'
+        return nse
+    return nse or kite
+
+
+def kite_live(symbol, timeout=8):
+    """Live quote with depth from the Azure Kite broker, or None.
+
+    The Function holds the Zerodha credentials; this server only knows a
+    market-data key. Falls back to NSE when the token has expired or the
+    Function is unreachable, so /api/live never goes dark.
+    """
+    base = settings_store.get('kite.func_url')
+    key = settings_store.get('kite.func_key')
+    if not base or not key:
+        return None
+    import urllib.request as _ur
+    import urllib.parse as _up
+    url = base.rstrip('/') + '/api/quote?symbols=' + _up.quote(symbol.upper())
+    req = _ur.Request(url, headers={'X-Api-Key': key})
+    try:
+        with _ur.urlopen(req, timeout=timeout) as resp:
+            doc = json.loads(resp.read())
+        q = (doc.get('quotes') or {}).get(symbol.upper())
+        if not q or q.get('last') is None:
+            return None
+        depth = q.get('depth') or {}
+        return {
+            'symbol': symbol.upper(),
+            'last': q.get('last'),
+            'change': q.get('change'),
+            'change_pct': (round(q['change'] / q['prev_close'] * 100, 2)
+                           if q.get('change') is not None and q.get('prev_close') else None),
+            'open': q.get('open'), 'high': q.get('high'), 'low': q.get('low'),
+            'prev_close': q.get('prev_close'),
+            'volume': q.get('volume'),
+            'buy_qty': q.get('buy_qty'), 'sell_qty': q.get('sell_qty'),
+            'as_of': q.get('timestamp'),
+            'depth_available': bool((depth.get('buy') or depth.get('sell')) and
+                                    any((lvl.get('qty') or 0) > 0
+                                        for lvl in (depth.get('buy') or []) + (depth.get('sell') or []))),
+            'depth': depth,
+            'source': 'Kite Connect via Azure Function',
+        }
+    except Exception as exc:                              # noqa: BLE001
+        log.warning('kite_live %s failed: %s', symbol, exc)
+        return None
+
+
 def nse_live(symbol):
     """Last price and day stats for one NSE symbol, or None."""
     import time as _t
@@ -779,7 +838,7 @@ class Handler(BaseHTTPRequestHandler):
             if len(syms) > 25:
                 self._json_response(400, {'error': 'at most 25 symbols per call'})
                 return
-            data = {s: nse_live(s) for s in syms}
+            data = {s: live_quote(s) for s in syms}
             if len(syms) == 1 and not data[syms[0]]:
                 self._json_response(404, {'error': 'no quote for that symbol', 'symbol': syms[0]})
                 return
