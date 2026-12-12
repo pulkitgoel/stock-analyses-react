@@ -53,6 +53,60 @@ _instruments_cache = {'mtime': 0.0, 'doc': None}
 OHLCV_PATH = os.path.join(BASE_DIR, 'data', 'ohlcv.db')
 INTRADAY_PATH = '/mnt/disk2/ohlcv/intraday.db'
 
+# NSE's own quote service (MCP, no auth). Seconds-old exchange data, no broker
+# login, no account access. Cached for ten seconds so a page refresh does not
+# hammer the exchange endpoint.
+NSE_CM_MCP = "https://mcp.nseindia.in/cmmkt/mcp"
+_live_cache = {}
+LIVE_TTL = 10.0
+
+
+def nse_live(symbol):
+    """Last price and day stats for one NSE symbol, or None."""
+    import time as _t
+    import urllib.request as _ur
+    sym = symbol.upper()
+    hit = _live_cache.get(sym)
+    if hit and (_t.time() - hit[0]) < LIVE_TTL:
+        return hit[1]
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": "cm_get_stock_quote", "arguments": {"symbol": sym}}}).encode()
+    req = _ur.Request(NSE_CM_MCP, data=body, headers={
+        "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+    try:
+        with _ur.urlopen(req, timeout=15) as resp:
+            payload = json.loads(resp.read())
+        text = (payload.get("result", {}).get("content") or [{}])[0].get("text", "")
+        doc = json.loads(text)
+        s = doc.get("stock") or {}
+        if not s:
+            return None
+        out = {
+            "symbol": s.get("symbol"),
+            "series": s.get("series"),
+            "last": s.get("lastTradedPrice"),
+            "change": s.get("change"),
+            "change_pct": s.get("perChange"),
+            "open": s.get("openPrice"),
+            "high": s.get("highPrice"),
+            "low": s.get("lowPrice"),
+            "prev_close": s.get("preClosePrice"),
+            "volume": s.get("volume"),
+            "value_cr": s.get("value"),
+            "week52_high": s.get("fiftyTwoWeekHigh"),
+            "week52_low": s.get("fiftyTwoWeekLow"),
+            "change_30d_pct": s.get("perChange30d"),
+            "as_of": s.get("latestTimestamp"),
+            "served_at": doc.get("updatedAt"),
+            "source": "NSE (exchange quote service, MCP; no login)",
+        }
+        _live_cache[sym] = (_t.time(), out)
+        return out
+    except Exception as exc:                              # noqa: BLE001
+        log.warning("nse_live %s failed: %s", sym, exc)
+        return None
+
+
 TV_SCAN = "https://scanner.tradingview.com/india/scan"
 TV_COLUMNS = ["name", "close", "change", "volume", "RSI", "market_cap_basic", "sector"]
 
@@ -656,6 +710,31 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/live/SYMBOL  and  /api/live?symbols=A,B
+        if path == '/api/live' or path.startswith('/api/live/'):
+            qs = parse_qs(urlparse(self.path).query)
+            syms = []
+            if path.startswith('/api/live/'):
+                syms = [path[len('/api/live/'):].strip('/').split('/')[0].upper()]
+            elif qs.get('symbols'):
+                syms = [s.strip().upper() for s in qs['symbols'][0].split(',') if s.strip()]
+            if not syms:
+                self._json_response(400, {'error': 'pass a symbol: /api/live/RELIANCE or ?symbols=A,B'})
+                return
+            if len(syms) > 25:
+                self._json_response(400, {'error': 'at most 25 symbols per call'})
+                return
+            data = {s: nse_live(s) for s in syms}
+            if len(syms) == 1 and not data[syms[0]]:
+                self._json_response(404, {'error': 'no quote for that symbol', 'symbol': syms[0]})
+                return
+            if len(syms) == 1:
+                self._json_response(200, data[syms[0]])
+                return
+            self._json_response(200, {'count': sum(1 for v in data.values() if v),
+                                      'quotes': data})
             return
 
         # GET /api/analyses
