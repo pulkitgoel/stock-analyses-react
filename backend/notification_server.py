@@ -89,7 +89,7 @@ def intraday_query(symbol, interval='5m', date=None, limit=500):
     if date:
         clauses.append("substr(ts,1,10) = ?")
         args.append(date)
-    sql = ("SELECT ts, open, high, low, close, volume FROM bars WHERE "
+    sql = ("SELECT ts, open, high, low, close, volume, source FROM bars WHERE "
            + " AND ".join(clauses) + " ORDER BY ts")
     try:
         con = sqlite3.connect("file:%s?mode=ro" % INTRADAY_PATH, uri=True, timeout=10)
@@ -100,7 +100,7 @@ def intraday_query(symbol, interval='5m', date=None, limit=500):
     except sqlite3.Error:
         return []
     rows = rows[-limit:]
-    keys = ("ts", "open", "high", "low", "close", "volume")
+    keys = ("ts", "open", "high", "low", "close", "volume", "source")
     return [dict(zip(keys, r)) for r in rows]
 
 # The chosen source, carried in every response so a consumer never has to guess.
@@ -606,6 +606,7 @@ class Handler(BaseHTTPRequestHandler):
                 },
                 'session': bars[-1]['ts'][:10],
                 'count': len(bars),
+                'sources_present': sorted({b.get('source') for b in bars if b.get('source')}),
                 'bars': bars,
             })
             return
