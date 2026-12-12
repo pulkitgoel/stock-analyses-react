@@ -13,6 +13,29 @@ Ingested by `~/.hermes/scripts/ohlcv-ingest.py`:
   re-reading the last three sessions so a missed run or a late-published file
   self-heals
 
+## Why this source
+
+Three free paths exist. This API deliberately uses only the first.
+
+| Path | Verdict |
+|---|---|
+| **NSE bhavcopy (used)** | Authoritative and complete: OHLC, last, previous close, average price, volume, turnover, trades, delivery quantity and delivery percentage. One file per session, free, no key. |
+| NSE MCP history | Convenient, three months per call, paginates — but no delivery data and slower to bulk-load. Good for a quick check, not for the store of record. |
+| Yahoo bars | Unofficial and adjusted; no delivery; occasional missing or duplicated bars. Acceptable for scanner breadth across thousands of names, never mixed into this database. |
+
+Every response carries this in a `sources` block, so a consumer sees the choice
+without reading documentation:
+
+```json
+"sources": {
+  "primary": "NSE bhavcopy (sec_bhavdata_full)",
+  "url": "https://archives.nseindia.com/products/content/sec_bhavdata_full_<DDMMYYYY>.csv",
+  "why": "...",
+  "alternatives_not_used": {"nse_mcp": "...", "yahoo": "..."},
+  "refresh": "Backfilled from 2023-01-02; weekdays at 18:45 IST, re-reading the last three sessions."
+}
+```
+
 ## Endpoints
 
 | Call | Returns |

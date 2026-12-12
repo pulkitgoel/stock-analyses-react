@@ -52,6 +52,20 @@ _instruments_cache = {'mtime': 0.0, 'doc': None}
 # Daily OHLCV, ingested from NSE bhavcopy by ~/.hermes/scripts/ohlcv-ingest.py.
 OHLCV_PATH = os.path.join(BASE_DIR, 'data', 'ohlcv.db')
 
+# The chosen source, carried in every response so a consumer never has to guess.
+OHLCV_SOURCE = {
+    "primary": "NSE bhavcopy (sec_bhavdata_full)",
+    "url": "https://archives.nseindia.com/products/content/sec_bhavdata_full_<DDMMYYYY>.csv",
+    "why": ("The exchange's own end-of-day file: OHLC, last, previous close, average "
+            "price, volume, turnover, trades, delivery quantity and delivery percentage "
+            "in one row per symbol, free and authoritative."),
+    "alternatives_not_used": {
+        "nse_mcp": "Convenient, 3 months per call, but no delivery data and slower to bulk-load.",
+        "yahoo": "Unofficial, adjusted, no delivery, missing bars; used only for scanner breadth, never mixed into this store.",
+    },
+    "refresh": "Backfilled from 2023-01-02; weekdays at 18:45 IST, re-reading the last three sessions.",
+}
+
 
 def ohlcv_query(symbol, start=None, end=None, limit=None, series=None):
     """Bars for one symbol, newest last. Returns [] when the db has nothing."""
@@ -490,6 +504,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json_response(200, {
                     'symbol': symbols[0],
                     'source': 'NSE bhavcopy (sec_bhavdata_full)',
+                    'sources': OHLCV_SOURCE,
                     'from': bars[0]['date'],
                     'to': bars[-1]['date'],
                     'count': len(bars),
@@ -498,6 +513,7 @@ class Handler(BaseHTTPRequestHandler):
                 return
             self._json_response(200, {
                 'source': 'NSE bhavcopy (sec_bhavdata_full)',
+                'sources': OHLCV_SOURCE,
                 'count': sum(len(v) for v in out.values()),
                 'data': out,
             })
