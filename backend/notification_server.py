@@ -101,6 +101,43 @@ def live_quote(symbol):
     return nse or kite
 
 
+def nse_index_live(name, timeout=15):
+    """Live index level with 52-week range and 1w/1m/1y comparisons."""
+    import urllib.request as _ur
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": "cm_get_index_quote",
+                                  "arguments": {"indexName": name.upper()}}}).encode()
+    req = _ur.Request(NSE_CM_MCP, data=body, headers={
+        "Content-Type": "application/json", "Accept": "application/json, text/event-stream"})
+    try:
+        with _ur.urlopen(req, timeout=timeout) as resp:
+            doc = json.loads(resp.read())
+        payload = json.loads((doc.get("result", {}).get("content") or [{}])[0].get("text", ""))
+    except Exception as exc:                                  # noqa: BLE001
+        log.warning("nse_index_live %s failed: %s", name, exc)
+        return None
+    x = payload.get("index") or {}
+    if not x:
+        return None
+    cmp_ = x.get("comparisons") or {}
+    return {
+        "symbol": x.get("indexName"),
+        "type": "index",
+        "last": x.get("last"),
+        "change": x.get("change"),
+        "change_pct": x.get("percChange"),
+        "open": x.get("open"), "high": x.get("high"), "low": x.get("low"),
+        "prev_close": x.get("previousClose"),
+        "week52_high": x.get("yearHigh"), "week52_low": x.get("yearLow"),
+        "one_week_pct": (cmp_.get("oneWeekAgo") or {}).get("changePct"),
+        "one_month_pct": (cmp_.get("oneMonthAgo") or {}).get("changePct"),
+        "one_year_pct": (cmp_.get("oneYearAgo") or {}).get("changePct"),
+        "as_of": payload.get("nseTimestamp"),
+        "served_at": payload.get("updatedAt"),
+        "source": "NSE (index quote service, MCP; no login)",
+    }
+
+
 def kite_live(symbol, timeout=8):
     """Live quote with depth from the Azure Kite broker, or None.
 
@@ -1107,7 +1144,7 @@ class Handler(BaseHTTPRequestHandler):
             qs = parse_qs(urlparse(self.path).query)
             syms = []
             if path.startswith('/api/live/'):
-                syms = [path[len('/api/live/'):].strip('/').split('/')[0].upper()]
+                syms = [unquote(path[len('/api/live/'):].strip('/').split('/')[0]).upper()]
             elif qs.get('symbols'):
                 syms = [s.strip().upper() for s in qs['symbols'][0].split(',') if s.strip()]
             if not syms:
@@ -1116,7 +1153,11 @@ class Handler(BaseHTTPRequestHandler):
             if len(syms) > 25:
                 self._json_response(400, {'error': 'at most 25 symbols per call'})
                 return
-            data = {s: live_quote(s) for s in syms}
+            def _one(s):
+                if ' ' in s or 'VIX' in s.upper():
+                    return nse_index_live(s)
+                return live_quote(s)
+            data = {s: _one(s) for s in syms}
             if len(syms) == 1 and not data[syms[0]]:
                 self._json_response(404, {'error': 'no quote for that symbol', 'symbol': syms[0]})
                 return

@@ -19,6 +19,7 @@ it instead.
 | `GET /api/indices` | latest session, every index |
 | `GET /api/indices?date=2026-12-11` | one session |
 | `GET /api/indices?regime=1` | adds the Nifty 50 regime block |
+| `GET /api/live/NIFTY%2050` | live index level, 52-week range, 1w/1m/1y change |
 | `GET /api/index/NIFTY%2050` | one index, full history (default last 500 sessions) |
 | `?from=&to=&limit=` | date range, capped at 3000 bars |
 
