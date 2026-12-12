@@ -49,6 +49,44 @@ BASE_DIR = '/var/www/stock-analyses'
 INSTRUMENTS_PATH = os.path.join(BASE_DIR, 'data', 'instruments.json')
 _instruments_cache = {'mtime': 0.0, 'doc': None}
 
+# Daily OHLCV, ingested from NSE bhavcopy by ~/.hermes/scripts/ohlcv-ingest.py.
+OHLCV_PATH = os.path.join(BASE_DIR, 'data', 'ohlcv.db')
+
+
+def ohlcv_query(symbol, start=None, end=None, limit=None, series=None):
+    """Bars for one symbol, newest last. Returns [] when the db has nothing."""
+    import sqlite3
+    if not os.path.exists(OHLCV_PATH):
+        return []
+    clauses = ["symbol = ?"]
+    args = [symbol.upper()]
+    if start:
+        clauses.append("date >= ?")
+        args.append(start)
+    if end:
+        clauses.append("date <= ?")
+        args.append(end)
+    if series:
+        clauses.append("series = ?")
+        args.append(series.upper())
+    sql = ("SELECT date, open, high, low, close, last_price, prev_close, avg_price,"
+           " volume, turnover_lacs, trades, delivery_qty, delivery_pct, series"
+           " FROM ohlcv WHERE " + " AND ".join(clauses) + " ORDER BY date")
+    try:
+        con = sqlite3.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True, timeout=10)
+        try:
+            rows = con.execute(sql, args).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return []
+    if limit:
+        rows = rows[-limit:]
+    keys = ("date", "open", "high", "low", "close", "last_price", "prev_close",
+            "avg_price", "volume", "turnover_lacs", "trades", "delivery_qty",
+            "delivery_pct", "series")
+    return [dict(zip(keys, r)) for r in rows]
+
 
 def load_instruments():
     try:
@@ -403,6 +441,65 @@ class Handler(BaseHTTPRequestHandler):
                 'count': total,
                 'returned': len(items),
                 'instruments': items,
+            })
+            return
+
+        # GET /api/ohlcv — daily bars from NSE bhavcopy
+        #   /api/ohlcv/RELIANCE                  last 120 sessions
+        #   /api/ohlcv/RELIANCE?from=2026-01-01&to=2026-12-10
+        #   /api/ohlcv/RELIANCE/latest           the last bar
+        #   /api/ohlcv?symbols=A,B&from=...      several symbols
+        if path == '/api/ohlcv' or path.startswith('/api/ohlcv/'):
+            qs = parse_qs(urlparse(self.path).query)
+            start = (qs.get('from') or [None])[0]
+            end = (qs.get('to') or [None])[0]
+            series = (qs.get('series') or [None])[0]
+            try:
+                limit = int((qs.get('limit') or ['120'])[0])
+            except ValueError:
+                limit = 120
+            limit = max(1, min(limit, 5000))
+
+            rest = path[len('/api/ohlcv'):].strip('/')
+            if rest and rest.endswith('/latest'):
+                rest = rest[:-len('/latest')].strip('/')
+                limit = 1
+
+            symbols = []
+            if rest:
+                symbols = [rest.split('/')[0].upper()]
+            elif qs.get('symbols'):
+                symbols = [s.strip().upper() for s in qs['symbols'][0].split(',') if s.strip()]
+            if not symbols:
+                self._json_response(400, {'error': 'pass a symbol: /api/ohlcv/RELIANCE or ?symbols=A,B'})
+                return
+            if len(symbols) > 25:
+                self._json_response(400, {'error': 'at most 25 symbols per call'})
+                return
+
+            out = {}
+            for sym in symbols:
+                bars = ohlcv_query(sym, start, end, limit, series)
+                out[sym] = bars
+            if len(symbols) == 1:
+                bars = out[symbols[0]]
+                if not bars:
+                    self._json_response(404, {'error': 'no bars for that symbol or range',
+                                              'symbol': symbols[0], 'from': start, 'to': end})
+                    return
+                self._json_response(200, {
+                    'symbol': symbols[0],
+                    'source': 'NSE bhavcopy (sec_bhavdata_full)',
+                    'from': bars[0]['date'],
+                    'to': bars[-1]['date'],
+                    'count': len(bars),
+                    'bars': bars,
+                })
+                return
+            self._json_response(200, {
+                'source': 'NSE bhavcopy (sec_bhavdata_full)',
+                'count': sum(len(v) for v in out.values()),
+                'data': out,
             })
             return
 

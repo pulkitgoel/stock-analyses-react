@@ -1,0 +1,84 @@
+# Daily OHLCV API
+
+Public, unauthenticated, read-only. Served by `vault-notify` from
+`/var/www/stock-analyses/data/ohlcv.db` (SQLite, WAL).
+
+**Source: NSE bhavcopy, `sec_bhavdata_full_<DDMMYYYY>.csv` — the exchange's own
+end-of-day file.** Not Yahoo, not a vendor. One file per session, authoritative,
+and it carries delivery data that no aggregator gives you for free.
+
+Ingested by `~/.hermes/scripts/ohlcv-ingest.py`:
+- backfill from 1 January 2023
+- every weekday at **18:45 IST** (cron `67be50687d51`, script-only, no model),
+  re-reading the last three sessions so a missed run or a late-published file
+  self-heals
+
+## Endpoints
+
+| Call | Returns |
+|---|---|
+| `GET /api/ohlcv/RELIANCE` | last 120 sessions, oldest first |
+| `GET /api/ohlcv/RELIANCE?from=2026-01-01&to=2026-12-10` | a date range |
+| `GET /api/ohlcv/RELIANCE/latest` | the single most recent bar |
+| `GET /api/ohlcv?symbols=TCS,INFY&from=2026-11-01` | up to 25 symbols per call |
+| `?limit=500` | cap bars returned (default 120, max 5000) |
+| `?series=EQ` | restrict to one series (EQ, BE, BZ) |
+
+Ranges are inclusive. `from`/`to` accept `YYYY-MM-DD`.
+
+### Single symbol
+
+```json
+{
+  "symbol": "MEESHO",
+  "source": "NSE bhavcopy (sec_bhavdata_full)",
+  "from": "2026-12-10",
+  "to": "2026-12-10",
+  "count": 1,
+  "bars": [
+    {
+      "date": "2026-12-10",
+      "open": 271.0, "high": 271.0, "low": 262.35, "close": 264.75,
+      "last_price": 265.4, "prev_close": 274.15, "avg_price": 266.36,
+      "volume": 10373721, "turnover_lacs": 27631.73, "trades": 98383,
+      "delivery_qty": 5066088, "delivery_pct": 48.84, "series": "EQ"
+    }
+  ]
+}
+```
+
+### Several symbols
+
+```json
+{"source": "NSE bhavcopy (sec_bhavdata_full)", "count": 240,
+ "data": {"TCS": [...], "INFY": [...]}}
+```
+
+## Field notes
+
+- **`close`** is the exchange closing price; **`last_price`** is the last traded
+  price, which can differ when the close is a weighted or adjusted print.
+- **`avg_price`** is the day's traded average — useful as a slippage proxy:
+  compare it with the close for the stock and turnover bucket you trade.
+- **`prev_close`** is the exchange's adjusted previous close, so splits and
+  bonuses do not show as fake gaps.
+- **`delivery_pct`** is delivery quantity over traded quantity. Baseline for
+  large caps is about 37%; sustained readings above 45% mean positions are being
+  taken rather than flipped.
+- **`turnover_lacs`** is in lakhs of rupees, as published. Multiply by 100,000
+  for rupees.
+- Rows are stored for every series. An index symbol will not appear — bhavcopy
+  is single stocks only; use the index close file for indices.
+
+## Coverage
+
+- Backfilled from **2023-01-02**
+- About **3,500 rows per session**, roughly 4,000 symbols across all series
+- Holidays return 404 from NSE and are skipped silently
+- Grows by one session per weekday; the database replaces rows rather than
+  duplicating them, so re-running a date is safe
+
+## Limits
+
+Bhavcopy is end-of-day. There is no intraday bar, no live quote and no order
+book here. For intraday, the honest answer remains a broker API.
