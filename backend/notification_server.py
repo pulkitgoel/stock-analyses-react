@@ -51,6 +51,32 @@ _instruments_cache = {'mtime': 0.0, 'doc': None}
 
 # Daily OHLCV, ingested from NSE bhavcopy by ~/.hermes/scripts/ohlcv-ingest.py.
 OHLCV_PATH = os.path.join(BASE_DIR, 'data', 'ohlcv.db')
+INTRADAY_PATH = '/mnt/disk2/ohlcv/intraday.db'
+
+
+def intraday_query(symbol, interval='5m', date=None, limit=500):
+    """Bars for one symbol, oldest first. Times are UTC; the caller converts."""
+    import sqlite3
+    if not os.path.exists(INTRADAY_PATH):
+        return []
+    clauses = ["symbol = ?", "interval = ?"]
+    args = [symbol.upper(), interval]
+    if date:
+        clauses.append("substr(ts,1,10) = ?")
+        args.append(date)
+    sql = ("SELECT ts, open, high, low, close, volume FROM bars WHERE "
+           + " AND ".join(clauses) + " ORDER BY ts")
+    try:
+        con = sqlite3.connect("file:%s?mode=ro" % INTRADAY_PATH, uri=True, timeout=10)
+        try:
+            rows = con.execute(sql, args).fetchall()
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return []
+    rows = rows[-limit:]
+    keys = ("ts", "open", "high", "low", "close", "volume")
+    return [dict(zip(keys, r)) for r in rows]
 
 # The chosen source, carried in every response so a consumer never has to guess.
 OHLCV_SOURCE = {
@@ -516,6 +542,46 @@ class Handler(BaseHTTPRequestHandler):
                 'sources': OHLCV_SOURCE,
                 'count': sum(len(v) for v in out.values()),
                 'data': out,
+            })
+            return
+
+        # GET /api/intraday — 5-minute bars, Yahoo capture (prototype feed)
+        #   /api/intraday/RELIANCE                  latest session, 5m
+        #   /api/intraday/RELIANCE?date=2026-12-11  one session
+        #   /api/intraday/RELIANCE?interval=1m&limit=200
+        if path == '/api/intraday' or path.startswith('/api/intraday/'):
+            qs = parse_qs(urlparse(self.path).query)
+            sym = path[len('/api/intraday'):].strip('/').split('/')[0].upper()
+            if not sym:
+                self._json_response(400, {'error': 'pass a symbol: /api/intraday/RELIANCE'})
+                return
+            interval = (qs.get('interval') or ['5m'])[0]
+            if interval not in ('1m', '5m', '15m'):
+                self._json_response(400, {'error': 'interval must be 1m, 5m or 15m'})
+                return
+            date = (qs.get('date') or [None])[0]
+            try:
+                limit = int((qs.get('limit') or ['500'])[0])
+            except ValueError:
+                limit = 500
+            bars = intraday_query(sym, interval, date, max(1, min(limit, 2000)))
+            if not bars:
+                self._json_response(404, {'error': 'no intraday bars for that symbol or date',
+                                          'symbol': sym, 'interval': interval, 'date': date})
+                return
+            self._json_response(200, {
+                'symbol': sym,
+                'interval': interval,
+                'source': 'Yahoo chart API capture (prototype, unofficial)',
+                'sources': {
+                    'primary': 'Yahoo Finance v8 chart, 5-minute bars captured daily',
+                    'why': 'Free and complete per session, but unofficial: occasional gaps, no depth, no delivery, 60-day upstream window.',
+                    'not_used': {'nse_mcp': 'no intraday series', 'broker': 'not connected — this becomes the source once Kite is wired'},
+                    'timezone': 'ts is UTC; IST is UTC+05:30',
+                },
+                'session': bars[-1]['ts'][:10],
+                'count': len(bars),
+                'bars': bars,
             })
             return
 
