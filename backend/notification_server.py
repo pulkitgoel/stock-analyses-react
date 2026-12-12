@@ -251,6 +251,92 @@ def nse_live(symbol):
         return None
 
 
+def _obscura(url, timeout=90):
+    import subprocess as _sp
+    binary = os.path.expanduser("~/.hermes/bin/obscura")
+    if not os.path.isfile(binary):
+        return None
+    try:
+        r = _sp.run([binary, "fetch", url], capture_output=True, text=True, timeout=timeout)
+    except Exception:                                      # noqa: BLE001
+        return None
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    body = r.stdout
+    start, end = body.find("<body>"), body.rfind("</body>")
+    if start != -1 and end != -1:
+        import html as _html
+        body = _html.unescape(body[start + 6:end])
+    return body
+
+
+def corporate_actions(symbol, start="2015-01-01", end=None):
+    """Corporate actions for one symbol: MCP first, NSE's raw feed for SMEs.
+
+    The MCP covers the mainboard and carries the adjustment factor. NSE's raw
+    API splits SME names into a separate index, which is why an SME symbol can
+    look action-free when it is not.
+    """
+    import urllib.request as _ur
+    sym = symbol.upper()
+    end = end or dt.date.today().isoformat()
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                       "params": {"name": "get_corporate_actions",
+                                  "arguments": {"symbol": sym, "fromDate": start,
+                                                "toDate": end}}}).encode()
+    req = _ur.Request("https://mcp.nseindia.in/bhavcopy/cm/mcp", data=body, headers={
+        "Content-Type": "application/json",
+        "Accept": "application/json, text/event-stream"})
+    out, source = [], None
+    try:
+        with _ur.urlopen(req, timeout=25) as resp:
+            doc = json.loads(resp.read())
+        payload = json.loads((doc.get("result", {}).get("content") or [{}])[0].get("text", ""))
+        for a in payload.get("actions") or []:
+            out.append({
+                "ex_date": a.get("exDate"),
+                "type": a.get("actionType"),
+                "purpose": a.get("purpose"),
+                "adjustment_factor": a.get("adjustmentFactor"),
+                "record_date": a.get("recDate"),
+                "face_value": a.get("faceVal"),
+                "source": "NSE MCP get_corporate_actions",
+            })
+        if out:
+            source = "NSE MCP get_corporate_actions"
+    except Exception as exc:                               # noqa: BLE001
+        log.warning("corporate_actions %s mcp failed: %s", sym, exc)
+
+    if not out:
+        # Mainboard raw feed, then the SME index where Emerge names live.
+        for idx in ("equities", "sme"):
+            raw = _obscura("https://www.nseindia.com/api/corporates-corporateActions"
+                           "?index=%s&symbol=%s" % (idx, sym))
+            if not raw:
+                continue
+            try:
+                rows = json.loads(raw)
+            except ValueError:
+                continue
+            for a in rows:
+                out.append({
+                    "ex_date": a.get("exDate"),
+                    "type": None,
+                    "purpose": a.get("subject"),
+                    "adjustment_factor": None,
+                    "record_date": a.get("recDate"),
+                    "face_value": a.get("faceVal"),
+                    "source": "NSE raw corporate actions (%s index) via stealth fetch" % idx,
+                })
+            if out:
+                source = "NSE raw corporate actions (%s index)" % idx
+                break
+
+    out = sorted(out, key=lambda a: (a.get("ex_date") or ""), reverse=True)
+    return {"symbol": sym, "from": start, "to": end, "count": len(out),
+            "source": source, "actions": out}
+
+
 def mcp_index_snapshot(date=None):
     """All index closes for a session, straight from NSE's MCP."""
     import urllib.request as _ur
@@ -1044,6 +1130,22 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/actions/SYMBOL — corporate actions, mainboard and SME
+        if path.startswith('/api/actions/'):
+            sym = unquote(path[len('/api/actions/'):].strip('/').split('/')[0]).upper()
+            if not sym:
+                self._json_response(400, {'error': 'pass a symbol: /api/actions/RELIANCE'})
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            start = (qs.get('from') or ['2015-01-01'])[0]
+            end = (qs.get('to') or [None])[0]
+            doc = corporate_actions(sym, start, end)
+            if not doc['count']:
+                self._json_response(200, dict(doc, note='No actions found in that window'))
+                return
+            self._json_response(200, doc)
             return
 
         # GET /api/indices                       latest snapshot, all indices
