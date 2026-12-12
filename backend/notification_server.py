@@ -398,6 +398,17 @@ def parse_action(purpose, mcp_factor=None):
 _raw_ca_cache = {}
 
 
+def _clean_date(value):
+    """NSE uses "-" for "no date"; that is not a date and must not read as one."""
+    v = (value or "").strip()
+    if v in ("", "-", "--", "NA", "N.A.", "null", "None"):
+        return None
+    try:
+        return dt.datetime.strptime(v, "%d-%b-%Y").date().isoformat()
+    except ValueError:
+        return v
+
+
 def _raw_ca_dates(symbol):
     """ex-date -> record-date from NSE's raw feed, cached for an hour.
 
@@ -430,11 +441,7 @@ def _raw_ca_dates(symbol):
                 ex_iso = dt.datetime.strptime(ex, "%d-%b-%Y").date().isoformat()
             except ValueError:
                 ex_iso = ex
-            try:
-                rec_iso = dt.datetime.strptime(rec, "%d-%b-%Y").date().isoformat() if rec else None
-            except ValueError:
-                rec_iso = rec or None
-            mapping[ex_iso] = rec_iso
+            mapping[ex_iso] = _clean_date(rec)
     _raw_ca_cache[symbol] = (time.time(), mapping)
     return mapping
 
@@ -465,7 +472,7 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
             parsed = parse_action(a.get("purpose"), a.get("adjustmentFactor"))
             out.append({
                 "ex_date": a.get("exDate"),
-                "record_date": a.get("recDate"),
+                "record_date": _clean_date(a.get("recDate")),
                 "type": (a.get("actionType")
                          if a.get("actionType") not in (None, "", "OTHER") else parsed["type"]),
                 "purpose": a.get("purpose"),
@@ -489,7 +496,7 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
         recs = _raw_ca_dates(sym)
         for a in out:
             if not a.get("record_date"):
-                a["record_date"] = recs.get(a.get("ex_date"))
+                a["record_date"] = _clean_date(recs.get(a.get("ex_date")))
 
     if not out:
         # Mainboard raw feed, then the SME index where Emerge names live.
@@ -506,7 +513,7 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
                 parsed = parse_action(a.get("subject"))
                 out.append({
                     "ex_date": a.get("exDate"),
-                    "record_date": a.get("recDate"),
+                    "record_date": _clean_date(a.get("recDate")),
                     "type": parsed["type"],
                     "purpose": a.get("subject"),
                     "adjustment_factor": parsed["price_factor"],

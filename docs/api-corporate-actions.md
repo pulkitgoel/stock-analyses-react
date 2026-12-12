@@ -78,11 +78,14 @@ Worked examples, both verified:
 The MCP returns no record date at all. The raw NSE feed does — but only when the
 request carries an explicit date range. Without `from_date`/`to_date` it returns
 roughly the last twenty rows, which is why an early version filled just 20 of 54
-TCS actions. With the range, all 54 come back dated: **record_date set on 54 of
-54 TCS actions**, against 51 in NSE's own page.
+TCS actions. With the range, **51 of 54 carry a real date**. The remaining three
+— 5 June 2015, 6 June 2016, 13 June 2017 — have no record date at NSE either;
+those rows are AGM-cum-dividend where the exchange never published one.
 
-The field is still typed as nullable, because a feed can omit it; consumers
-should key off `ex_date`, which is always present.
+NSE writes a literal `-` for "no date". That placeholder is normalised to
+`null`: a `-` in a date field is worse than an empty one, because it passes a
+truthiness test and silently inflates a coverage count. Consumers should key off
+`ex_date`, which is always present.
 
 ## Using it correctly
 
