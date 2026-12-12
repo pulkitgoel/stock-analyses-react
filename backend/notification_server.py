@@ -270,6 +270,62 @@ def _obscura(url, timeout=90):
     return body
 
 
+def nse_announcements(symbol, limit=25, days=None):
+    """Latest exchange announcements for a symbol, mainboard or SME.
+
+    Corporate actions are a different feed: an announcement tells you what the
+    company said, a corporate action tells you what the price series must adjust
+    for. This endpoint covers the former.
+    """
+    sym = symbol.upper()
+    rows, source = [], None
+    for idx in ("equities", "sme"):
+        raw = _obscura("https://www.nseindia.com/api/corporate-announcements"
+                       "?index=%s&symbol=%s" % (idx, sym))
+        if not raw:
+            continue
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(data, list) and data:
+            rows = data
+            source = "NSE corporate announcements (%s index) via stealth fetch" % idx
+            break
+    if not rows:
+        return {"symbol": sym, "count": 0, "source": None, "announcements": []}
+
+    items = []
+    for r in rows:
+        stamp = (r.get("an_dt") or "").strip()
+        when = None
+        try:
+            when = dt.datetime.strptime(stamp, "%d-%b-%Y %H:%M:%S")
+        except ValueError:
+            try:
+                when = dt.datetime.strptime(stamp[:11].strip(), "%d-%b-%Y")
+            except ValueError:
+                pass
+        items.append({
+            "date": when.date().isoformat() if when else stamp,
+            "time": when.strftime("%H:%M") if when else None,
+            "subject": (r.get("attchmntText") or "").strip(),
+            "category": (r.get("desc") or "").strip(),
+            "pdf": (r.get("attchmntFile") or "").strip(),
+            "size": (r.get("attFileSize") or "").strip(),
+            "_when": when or dt.datetime.min,
+        })
+    items.sort(key=lambda x: x["_when"], reverse=True)
+    if days:
+        cutoff = dt.datetime.now() - dt.timedelta(days=int(days))
+        items = [i for i in items if i["_when"] >= cutoff]
+    for i in items:
+        i.pop("_when", None)
+    total = len(items)
+    return {"symbol": sym, "total": total, "count": len(items[:max(1, min(limit, 200))]),
+            "source": source, "announcements": items[:max(1, min(limit, 200))]}
+
+
 def parse_action(purpose, mcp_factor=None):
     """Turn an NSE purpose string into a structured, usable action.
 
@@ -1209,6 +1265,24 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/announcements/SYMBOL?limit=25&days=90
+        if path.startswith('/api/announcements/'):
+            sym = unquote(path[len('/api/announcements/'):].strip('/').split('/')[0]).upper()
+            if not sym:
+                self._json_response(400, {'error': 'pass a symbol: /api/announcements/RELIANCE'})
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                limit = int((qs.get('limit') or ['25'])[0])
+            except ValueError:
+                limit = 25
+            doc = nse_announcements(sym, limit, (qs.get('days') or [None])[0])
+            if not doc['count']:
+                self._json_response(404, {'error': 'no announcements found', 'symbol': sym})
+                return
+            self._json_response(200, doc)
             return
 
         # GET /api/actions/SYMBOL — corporate actions, mainboard and SME
