@@ -365,15 +365,16 @@ def parse_action(purpose, mcp_factor=None):
                 kind = "BONUS"
                 price_factor = round(held / (new_shares + held), 6)
                 detail = {"ratio": "%g:%g" % (new_shares, held)}
-    if kind == "OTHER" and "dividend" in low:
+    if kind == "OTHER" and ("dividend" in low or "int div" in low
+                            or _re.search(r"\bdiv\b", low)):
         kind = "DIVIDEND"
         price_factor = 1.0
-        d = _re.search(r"(?:rs\.?|₹)\s*([\d.]+)\s*per\s*share", low)
+        d = _re.search(r"(?:rs\.?|₹)\s*([\d.]+)\s*(?:/-)?\s*per\s*(?:share|sh)\b", low)
         if d:
             detail = {"dividend_per_share": float(d.group(1))}
     if kind == "OTHER" and "rights" in low:
         kind = "RIGHTS"
-    if kind == "OTHER" and ("buyback" in low or "buy back" in low):
+    if kind == "OTHER" and ("buyback" in low or "buy back" in low or "buy-back" in low):
         kind = "BUYBACK"
     if kind == "OTHER" and "demerger" in low:
         kind = "DEMERGER"
@@ -385,12 +386,57 @@ def parse_action(purpose, mcp_factor=None):
         factor = 1.0
     return {
         "type": kind,
+        "recognised": kind != "OTHER",
         "price_factor": factor,
         "volume_factor": (round(1 / factor, 6) if factor else 1.0),
         "parsed": bool(detail),
         "detail": detail,
         "derived": mcp_factor is None and price_factor is not None,
     }
+
+
+_raw_ca_cache = {}
+
+
+def _raw_ca_dates(symbol):
+    """ex-date -> record-date from NSE's raw feed, cached for an hour.
+
+    The MCP omits record dates entirely; the raw feed carries them. One stealth
+    fetch per symbol per hour is a fair price for filling a field the mainboard
+    path leaves null.
+    """
+    hit = _raw_ca_cache.get(symbol)
+    if hit and (time.time() - hit[0]) < 3600:
+        return hit[1]
+    # Without an explicit from_date/to_date NSE returns only the recent ~20
+    # rows; with them it returns the full history, record dates included.
+    import datetime as _dt
+    start = _dt.date(2010, 1, 1).strftime("%d-%m-%Y")
+    end = _dt.date.today().strftime("%d-%m-%Y")
+    raw = _obscura("https://www.nseindia.com/api/corporates-corporateActions"
+                   "?index=equities&from_date=%s&to_date=%s&symbol=%s"
+                   % (start, end, symbol))
+    mapping = {}
+    if raw:
+        try:
+            rows = json.loads(raw)
+        except ValueError:
+            rows = []
+        for a in rows:
+            ex, rec = (a.get("exDate") or "").strip(), (a.get("recDate") or "").strip()
+            if not ex:
+                continue
+            try:
+                ex_iso = dt.datetime.strptime(ex, "%d-%b-%Y").date().isoformat()
+            except ValueError:
+                ex_iso = ex
+            try:
+                rec_iso = dt.datetime.strptime(rec, "%d-%b-%Y").date().isoformat() if rec else None
+            except ValueError:
+                rec_iso = rec or None
+            mapping[ex_iso] = rec_iso
+    _raw_ca_cache[symbol] = (time.time(), mapping)
+    return mapping
 
 
 def corporate_actions(symbol, start="2015-01-01", end=None):
@@ -420,12 +466,14 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
             out.append({
                 "ex_date": a.get("exDate"),
                 "record_date": a.get("recDate"),
-                "type": a.get("actionType") or parsed["type"],
+                "type": (a.get("actionType")
+                         if a.get("actionType") not in (None, "", "OTHER") else parsed["type"]),
                 "purpose": a.get("purpose"),
                 "adjustment_factor": parsed["price_factor"],
                 "price_factor": parsed["price_factor"],
                 "volume_factor": parsed["volume_factor"],
                 "parsed": parsed["parsed"],
+                "recognised": parsed["recognised"],
                 "detail": parsed["detail"],
                 "derived": parsed["derived"],
                 "face_value": a.get("faceVal"),
@@ -435,6 +483,13 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
             source = "NSE MCP get_corporate_actions"
     except Exception as exc:                               # noqa: BLE001
         log.warning("corporate_actions %s mcp failed: %s", sym, exc)
+
+    # The MCP omits record dates; fill them from the raw feed by ex-date.
+    if out and any(not a.get("record_date") for a in out):
+        recs = _raw_ca_dates(sym)
+        for a in out:
+            if not a.get("record_date"):
+                a["record_date"] = recs.get(a.get("ex_date"))
 
     if not out:
         # Mainboard raw feed, then the SME index where Emerge names live.

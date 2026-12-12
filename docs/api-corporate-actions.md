@@ -63,7 +63,8 @@ purpose text when the exchange does not supply them:
 | `type` | `SPLIT`, `BONUS`, `CONSOLIDATION`, `DIVIDEND`, `RIGHTS`, `BUYBACK`, `DEMERGER`, `AGM`, `OTHER` |
 | `price_factor` | multiply historical prices on or before `ex_date` by this |
 | `volume_factor` | multiply historical volumes by this (the inverse) |
-| `parsed` / `detail` | whether the ratio was extracted, and what it was |
+| `recognised` | true when the event type was identified (54 of 54 for TCS) |
+| `parsed` / `detail` | whether numeric detail was extracted (49 of 54 — buybacks carry no ratio) |
 | `derived` | true when we computed the factor rather than reading it from NSE |
 
 Worked examples, both verified:
@@ -72,12 +73,16 @@ Worked examples, both verified:
 - **Bonus 1:1** (Reliance, 2017 and 2024): `price_factor 0.5`, `volume_factor 2.0`
 - **Dividend**: `price_factor 1.0` — no price restatement, only a total-return adjustment
 
-## record_date is nullable
+## record_date is filled from the raw feed
 
-The MCP does not return a record date — every Reliance action came back with
-`record_date: null`, even though the actions themselves are complete. The raw NSE
-feed does carry `recDate`, which is why the SME path shows one. Consumers must
-treat the field as optional and key off `ex_date`, which is present in both paths.
+The MCP returns no record date at all. The raw NSE feed does — but only when the
+request carries an explicit date range. Without `from_date`/`to_date` it returns
+roughly the last twenty rows, which is why an early version filled just 20 of 54
+TCS actions. With the range, all 54 come back dated: **record_date set on 54 of
+54 TCS actions**, against 51 in NSE's own page.
+
+The field is still typed as nullable, because a feed can omit it; consumers
+should key off `ex_date`, which is always present.
 
 ## Using it correctly
 
