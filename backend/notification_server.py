@@ -52,6 +52,7 @@ _instruments_cache = {'mtime': 0.0, 'doc': None}
 
 # Daily OHLCV, ingested from NSE bhavcopy by ~/.hermes/scripts/ohlcv-ingest.py.
 OHLCV_PATH = os.path.join(BASE_DIR, 'data', 'ohlcv.db')
+INDICES_PATH = '/mnt/disk2/ohlcv/indices.db'
 INTRADAY_PATH = '/mnt/disk2/ohlcv/intraday.db'
 
 # NSE's own quote service (MCP, no auth). Seconds-old exchange data, no broker
@@ -211,6 +212,80 @@ def nse_live(symbol):
     except Exception as exc:                              # noqa: BLE001
         log.warning("nse_live %s failed: %s", sym, exc)
         return None
+
+
+def index_snapshot(date=None):
+    """Latest (or specified) close for every published index."""
+    import sqlite3 as _sq
+    if not os.path.exists(INDICES_PATH):
+        return None, []
+    try:
+        con = _sq.connect("file:%s?mode=ro" % INDICES_PATH, uri=True, timeout=10)
+        try:
+            day = date or con.execute("SELECT MAX(date) FROM index_daily").fetchone()[0]
+            rows = con.execute(
+                "SELECT name, open, high, low, close, points_change, change_pct,"
+                " volume, turnover_cr, pe, pb, div_yield FROM index_daily"
+                " WHERE date = ? ORDER BY name", (day,)).fetchall()
+        finally:
+            con.close()
+    except _sq.Error:
+        return None, []
+    keys = ("name", "open", "high", "low", "close", "points_change", "change_pct",
+            "volume", "turnover_cr", "pe", "pb", "div_yield")
+    return day, [dict(zip(keys, r)) for r in rows]
+
+
+def index_history(name, start=None, end=None, limit=500):
+    import sqlite3 as _sq
+    if not os.path.exists(INDICES_PATH):
+        return []
+    clauses = ["LOWER(name) = LOWER(?)"]
+    args = [name]
+    if start:
+        clauses.append("date >= ?")
+        args.append(start)
+    if end:
+        clauses.append("date <= ?")
+        args.append(end)
+    sql = ("SELECT date, open, high, low, close, points_change, change_pct, pe, pb,"
+           " div_yield FROM index_daily WHERE " + " AND ".join(clauses) + " ORDER BY date")
+    try:
+        con = _sq.connect("file:%s?mode=ro" % INDICES_PATH, uri=True, timeout=10)
+        try:
+            rows = con.execute(sql, args).fetchall()
+        finally:
+            con.close()
+    except _sq.Error:
+        return []
+    rows = rows[-limit:]
+    keys = ("date", "open", "high", "low", "close", "points_change", "change_pct",
+            "pe", "pb", "div_yield")
+    return [dict(zip(keys, r)) for r in rows]
+
+
+def regime(history):
+    """Where the index sits against its 50- and 200-day averages."""
+    closes = [b["close"] for b in history if b.get("close") is not None]
+    if len(closes) < 200:
+        return {"available": False, "bars": len(closes),
+                "note": "needs 200 sessions for a regime call"}
+    last = closes[-1]
+    sma50 = sum(closes[-50:]) / 50
+    sma200 = sum(closes[-200:]) / 200
+    above50, above200 = last > sma50, last > sma200
+    return {
+        "available": True,
+        "bars": len(closes),
+        "last": round(last, 2),
+        "sma50": round(sma50, 2),
+        "sma200": round(sma200, 2),
+        "above_sma50": above50,
+        "above_sma200": above200,
+        "regime": ("uptrend" if above50 and above200 else
+                   "correction" if not above50 and above200 else
+                   "downtrend" if not above200 else "recovery"),
+    }
 
 
 TV_SCAN = "https://scanner.tradingview.com/india/scan"
@@ -845,6 +920,53 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/indices                       latest snapshot, all indices
+        #     /api/indices?date=2026-12-11       one session
+        #     /api/indices?regime=1              add the Nifty 50 regime block
+        if path == '/api/indices':
+            qs = parse_qs(urlparse(self.path).query)
+            day, rows = index_snapshot((qs.get('date') or [None])[0])
+            if not rows:
+                self._json_response(503, {'error': 'index store not built yet'})
+                return
+            payload = {
+                'date': day,
+                'count': len(rows),
+                'source': 'NSE ind_close_all (official index close file)',
+                'indices': rows,
+            }
+            if (qs.get('regime') or ['0'])[0] in ('1', 'true', 'yes'):
+                hist = index_history('Nifty 50', limit=260)
+                payload['nifty50_regime'] = regime(hist)
+            self._json_response(200, payload)
+            return
+
+        # GET /api/index/NIFTY 50?from=&to=&limit=   one index, dated history
+        if path.startswith('/api/index/'):
+            raw = unquote(path[len('/api/index/'):].strip('/').split('/')[0])
+            if not raw:
+                self._json_response(400, {'error': 'pass an index: /api/index/NIFTY%2050'})
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                limit = int((qs.get('limit') or ['500'])[0])
+            except ValueError:
+                limit = 500
+            bars = index_history(raw, (qs.get('from') or [None])[0],
+                                 (qs.get('to') or [None])[0], max(1, min(limit, 3000)))
+            if not bars:
+                self._json_response(404, {'error': 'unknown index or no data', 'index': raw})
+                return
+            self._json_response(200, {
+                'index': raw,
+                'source': 'NSE ind_close_all (official index close file)',
+                'from': bars[0]['date'], 'to': bars[-1]['date'],
+                'count': len(bars),
+                'regime': regime(bars),
+                'bars': bars,
+            })
             return
 
         # GET /api/depth/SYMBOL — five-level book with spread and imbalance
