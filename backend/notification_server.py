@@ -19,6 +19,7 @@ import json
 import os
 import sys
 import time
+import datetime as dt
 import logging
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote, parse_qs
@@ -100,6 +101,29 @@ def nse_live(symbol):
             "served_at": doc.get("updatedAt"),
             "source": "NSE (exchange quote service, MCP; no login)",
         }
+        # Freshness: an exchange print older than five minutes during a live
+        # session means the feed has stalled, and a consumer must know that
+        # before acting on the number.
+        try:
+            import datetime as _dt
+            ist = _dt.timezone(_dt.timedelta(hours=5, minutes=30))
+            now_ist = _dt.datetime.now(ist)
+            market_open = (now_ist.weekday() < 5 and
+                           (_dt.time(9, 15) <= now_ist.time() <= _dt.time(15, 30)))
+            age = None
+            if s.get("latestTimestamp"):
+                stamp = _dt.datetime.strptime(s["latestTimestamp"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=ist)
+                age = int((now_ist - stamp).total_seconds())
+            out["age_seconds"] = age
+            out["market_open"] = market_open
+            out["is_stale"] = bool(market_open and age is not None and age > 300)
+        except Exception:                                  # noqa: BLE001
+            out["age_seconds"] = None
+            out["market_open"] = None
+            out["is_stale"] = None
+        out["depth_available"] = False
+        out["depth_note"] = "Five-level depth requires a broker or licensed feed; no free source exists."
+
         _live_cache[sym] = (_t.time(), out)
         return out
     except Exception as exc:                              # noqa: BLE001
@@ -324,6 +348,10 @@ def fetch_quote(symbol):
     import urllib.request
     import urllib.parse
     try:
+        # A bare NSE symbol (RELIANCE) must become RELIANCE.NS; the index
+        # symbols and BSE codes already carry their suffix.
+        if '.' not in symbol and not symbol.startswith('^'):
+            symbol = symbol + '.NS'
         # Authoritative override for known-corrupt Yahoo tickers
         if symbol in KNOWN_BAD_YAHOO:
             price = KNOWN_BAD_YAHOO[symbol]
@@ -354,24 +382,48 @@ def fetch_quote(symbol):
         #   2. if regularMarketPrice diverges >15% from that close, trust the
         #      series close instead of the live quote field.
         closes = result[0].get('indicators', {}).get('quote', [{}])[0].get('close', [])
+        stamps = result[0].get('timestamp') or []
         rmp = meta.get('regularMarketPrice')
-        series_close = None
-        for c in reversed(closes):
-            if c is not None:
-                series_close = float(c)
-                break
+
+        # Pair the close series with its timestamps; a bar without a close is a
+        # gap and must not be treated as a price.
+        bars = [(t, float(c)) for t, c in zip(stamps, closes) if c is not None]
+        series_close = bars[-1][1] if bars else None
 
         if series_close is not None:
             last = series_close
             # Sanity-check the live quote field against the close series.
-            if rmp is not None and abs(float(rmp) - last) / last <= 0.15:
+            if rmp is not None and last and abs(float(rmp) - last) / last <= 0.15:
                 last = float(rmp)  # live field is sane -> use it
         else:
             # No series data; fall back to the live field if present.
             last = float(rmp) if rmp is not None else None
 
-        if last is None or prev is None:
+        if last is None:
             return None
+
+        # chartPreviousClose is the close at the START of the requested range —
+        # five days ago for range=5d. Using it made every quote report a
+        # five-day move labelled as the day's. Take yesterday's close from the
+        # series instead, and only fall back to the meta field when the series
+        # has a single bar.
+        prev = None
+        if len(bars) >= 2:
+            prev = bars[-2][1]
+            # If the newest bar is an older session than the live print, the
+            # newest close IS yesterday's close.
+            rmt = meta.get('regularMarketTime')
+            if rmt and stamps:
+                ist = dt.timezone(dt.timedelta(hours=5, minutes=30))
+                last_bar_day = dt.datetime.fromtimestamp(bars[-1][0], ist).date()
+                quote_day = dt.datetime.fromtimestamp(int(rmt), ist).date()
+                if last_bar_day < quote_day:
+                    prev = bars[-1][1]
+        if prev is None:
+            prev = meta.get('previousClose') or meta.get('chartPreviousClose')
+        if prev is None:
+            return None
+
         prev = float(prev)
         change = last - prev
         change_pct = (change / prev * 100) if prev else 0.0
@@ -379,6 +431,7 @@ def fetch_quote(symbol):
             'price': round(last, 2),
             'change': round(change, 2),
             'changePct': round(change_pct, 2),
+            'prevClose': round(prev, 2),
             'currency': meta.get('currency') or 'INR',
             'ts': int(time.time()),
         }

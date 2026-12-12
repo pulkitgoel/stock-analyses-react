@@ -23,7 +23,12 @@ Response:
   "change_30d_pct": -3.8,
   "as_of": "2026-12-11 16:00:28",
   "served_at": "2026-12-12T17:26:27Z",
-  "source": "NSE (exchange quote service, MCP; no login)"
+  "source": "NSE (exchange quote service, MCP; no login)",
+  "age_seconds": 112151,
+  "market_open": false,
+  "is_stale": false,
+  "depth_available": false,
+  "depth_note": "Five-level depth requires a broker or licensed feed; no free source exists."
 }
 ```
 
@@ -37,6 +42,18 @@ Response:
 
 `as_of` is the field to trust. Outside trading hours it will show the last
 session's final print — that is correct behaviour, not a stale cache.
+
+**Freshness is computed, not assumed.** During a live session (weekdays
+09:15–15:30 IST) an `as_of` older than five minutes sets `is_stale: true`. A
+consumer should refuse to trigger on a stale print.
+
+## Depth
+
+`depth_available` is always `false` and that is not a bug. Five-level bid/ask
+needs a broker or a licensed exchange feed; NSE's `quote-equity` endpoint that
+carries it is blocked from this network and the data itself is licensed. An
+order cannot be priced off a book we cannot see, which is why execution remains
+paper-only.
 
 ## Why not the broker
 
