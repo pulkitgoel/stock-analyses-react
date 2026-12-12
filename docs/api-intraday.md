@@ -1,77 +1,69 @@
 # Intraday 5-minute API
 
-Public, read-only. Serves `/var/www/stock-analyses` from
-`/mnt/disk2/ohlcv/intraday.db`.
+Public, read-only, served from `/mnt/disk2/ohlcv/intraday.db`.
 
-## What this is — and what it is not
+**Primary source: Kite Connect, through the Azure broker.**
+**Fallback: Yahoo capture**, used only for symbols the broker cannot serve or when
+the daily token has expired.
 
-**It is a prototype feed, not a money-grade one.** Bars come from Yahoo's chart
-API, captured daily into our own store so the history outlives Yahoo's 60-day
-window. That is a deliberate stopgap until a broker API is connected.
-
-What is true of the source:
-
-- 5-minute bars, **75-76 per session** — an Indian trading day is 75 bars
-- Complete sessions in the current sample; 4,501 bars over 60 sessions for one stock
-- **Unofficial**: Yahoo can gap, duplicate or revise a bar without notice
-- **No delivery data**, no depth, no order book
-- Upstream retention is 60 days, which is why we capture daily
-
-What is not available free at all: NSE sells real-time and intraday feeds as
-products, with terms that exclude redistribution and automated decisioning.
-NSE's own chart endpoint returns an empty payload from this network, plain and
-through the stealth browser.
+This is the difference between a prototype and something usable: Kite bars are
+exchange-sourced, session-complete, unrevised, and carry real volume. Yahoo was
+a stopgap; it is now the safety net.
 
 ## Endpoints
 
 | Call | Returns |
 |---|---|
-| `GET /api/intraday/RELIANCE` | last 500 bars (about 6-7 sessions) |
-| `GET /api/intraday/RELIANCE?date=2026-12-11` | one session, 75 bars |
+| `GET /api/intraday/RELIANCE` | last 500 bars |
+| `GET /api/intraday/RELIANCE?date=2026-12-11` | one session |
 | `GET /api/intraday/RELIANCE?interval=1m` | 1-minute, where captured |
 | `?limit=2000` | cap bars returned |
 
-Timestamps are **UTC ISO instants**; IST is UTC+05:30, so a 09:15 IST open is
-`03:45:00+00:00`.
-
 ```json
 {
-  "symbol": "RELIANCE",
-  "interval": "5m",
-  "source": "Yahoo chart API capture (prototype, unofficial)",
-  "sources": {"primary": "...", "why": "...", "not_used": {...}, "timezone": "..."},
+  "symbol": "RELIANCE", "interval": "5m",
+  "sources_present": ["kite"],
   "session": "2026-12-11",
   "count": 500,
-  "bars": [{"ts": "2026-12-11T05:00:00+00:00", "open": 1279.1, "high": 1281.0,
-            "low": 1278.2, "close": 1280.4, "volume": 183420}]
+  "bars": [{"ts": "2026-12-11T09:55:00+00:00", "open": 1284.9, "high": 1285.4,
+            "low": 1284.2, "close": 1284.7, "volume": 220171, "source": "kite"}]
 }
 ```
 
+`ts` is **UTC**; IST is UTC+05:30, so the 09:15 IST open is `03:45:00+00:00` and
+the last bar of the session is `09:55:00+00:00` (15:25–15:30 IST).
+
 ## Coverage
 
-- **128 symbols**: the Nifty 100 plus the site watchlist, rebuilt with
-  `intraday-ingest.py --build-list`
-- **2026-09-15 to 2026-12-11**, 546,115 bars, 97 MB
-- INDO-MIM is missing: Yahoo has no series for it yet
-- Captured weekdays at **15:50 IST** (cron `4d9528ab7083`, script-only),
-  re-reading three days so a missed run self-heals
+- **611,492 Kite bars** across 127 symbols, **2026-09-04 to 2026-12-11**
+- 67 sessions, 75 bars each — a full Indian trading day
+- 7,073 Yahoo bars remain where Kite has no instrument token
+- **113 MB** on the mounted volume
+- Two symbols missing: **INDO-MIM** (no series anywhere yet) and **ORIANA**
+  (NSE Emerge, absent from the equity instrument master)
 
-## The honest ranking of intraday sources
+## How it stays current
 
-1. **Broker API (Kite Connect)** — the only money-grade option: exchange-sourced
-   candles, adjustable intervals, no gap risk, and it comes with order state.
-   Requires an authenticated session. This replaces Yahoo the day it is wired,
-   with no schema change.
-2. **Yahoo 5-minute capture (in use)** — fine for studying opening ranges,
-   prototyping entry timing and building a research archive. Not for triggering
-   real orders.
-3. **Synthetic bars from quote polling** — possible, but it samples a price once
-   a minute and misses intra-bar extremes. Worth it only for symbols a broker
-   will not cover.
-4. **NSE endpoints** — no intraday series exposed to an unauthenticated client.
+- **15:50 IST weekdays** — `intraday-capture.sh` runs the Kite ingest, and falls
+  back to Yahoo automatically if the Kite call fails or the token has expired
+- The job re-reads **five sessions**, so a missed run self-heals
+- Writes are `INSERT OR REPLACE` on (symbol, interval, timestamp): a re-run never
+  duplicates a bar, and a Kite row **replaces** the Yahoo row it supersedes
+- Yahoo's zero-volume 15:30 stub bars were deleted; the session now ends on the
+  real 15:25 bar
 
-## What this means in practice
+## Token expiry
 
-Entry timing, opening-range work and intraday replay remain **paper exercises**
-on this data. A backtest that needs intraday fills should state that its bars are
-Yahoo-captured. Nothing here should price an order.
+Kite tokens die around **06:00 IST**. A watchdog (`kite-token-check.py`) runs at
+**08:30 IST** on weekdays and stays silent when the token is healthy. When it is
+not, you get one message with the renewal link:
+`https://kite-data-auedd3deb5abe8d3.westus3-01.azurewebsites.net/api/login`.
+During that window the API keeps serving — depth drops out and capture falls back
+to Yahoo, so nothing breaks, it just gets thinner.
+
+## What is still not available
+
+- **Depth** in the bar series — that lives on `/api/live`, and only during a session
+- **Ticks** — Kite's WebSocket would give them; not wired yet
+- **Redistribution rights** — Kite data is for personal use, not for republishing
+  or for pricing orders on someone else's behalf
