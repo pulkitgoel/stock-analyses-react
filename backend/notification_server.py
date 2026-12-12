@@ -53,6 +53,31 @@ _instruments_cache = {'mtime': 0.0, 'doc': None}
 OHLCV_PATH = os.path.join(BASE_DIR, 'data', 'ohlcv.db')
 INTRADAY_PATH = '/mnt/disk2/ohlcv/intraday.db'
 
+TV_SCAN = "https://scanner.tradingview.com/india/scan"
+TV_COLUMNS = ["name", "close", "change", "volume", "RSI", "market_cap_basic", "sector"]
+
+
+def tv_scan(payload):
+    """POST to TradingView's public scanner. Returns parsed JSON or raises."""
+    import urllib.request as _url
+    body = json.dumps(payload).encode()
+    req = _url.Request(TV_SCAN, data=body, headers={
+        "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                      "(KHTML, like Gecko) Chrome/126 Safari/537.36"})
+    with _url.urlopen(req, timeout=20) as resp:
+        return json.loads(resp.read())
+
+
+def tv_rows(doc):
+    out = []
+    for item in doc.get("data", []):
+        rec = dict(zip(TV_COLUMNS, item.get("d", [])))
+        rec["ticker"] = item.get("s", "")
+        rec["symbol"] = rec["ticker"].split(":")[-1]
+        out.append(rec)
+    return out
+
 
 def intraday_query(symbol, interval='5m', date=None, limit=500):
     """Bars for one symbol, oldest first. Times are UTC; the caller converts."""
@@ -583,6 +608,53 @@ class Handler(BaseHTTPRequestHandler):
                 'count': len(bars),
                 'bars': bars,
             })
+            return
+
+        # GET /api/tv/quote?symbols=A,B and /api/tv/movers?direction=gainers&limit=20
+        if path == '/api/tv/quote':
+            qs = parse_qs(urlparse(self.path).query)
+            raw = (qs.get('symbols') or [''])[0]
+            wanted = [s.strip().upper() for s in raw.split(',') if s.strip()][:50]
+            if not wanted:
+                self._json_response(400, {'error': 'pass ?symbols=RELIANCE,MEESHO'})
+                return
+            tickers = [t if ':' in t else 'NSE:' + t for t in wanted]
+            try:
+                doc = tv_scan({'symbols': {'tickers': tickers}, 'columns': TV_COLUMNS})
+            except Exception as exc:                      # noqa: BLE001
+                self._json_response(502, {'error': 'scanner unavailable: %s' % exc})
+                return
+            got = tv_rows(doc)
+            self._json_response(200, {
+                'source': 'TradingView scanner (delayed outside a paid plan)',
+                'count': len(got),
+                'quotes': got,
+                'missing': sorted({t.split(':')[-1] for t in tickers} - {r['symbol'] for r in got}),
+            })
+            return
+
+        if path == '/api/tv/movers':
+            qs = parse_qs(urlparse(self.path).query)
+            direction = (qs.get('direction') or ['gainers'])[0].lower()
+            try:
+                limit = int((qs.get('limit') or ['20'])[0])
+            except ValueError:
+                limit = 20
+            order = 'asc' if direction.startswith('los') else 'desc'
+            try:
+                doc = tv_scan({
+                    'filter': [{'left': 'exchange', 'operation': 'equal', 'right': 'NSE'},
+                               {'left': 'volume', 'operation': 'greater', 'right': 200000}],
+                    'options': {'lang': 'en'}, 'markets': ['india'],
+                    'columns': TV_COLUMNS,
+                    'sort': {'sortBy': 'change', 'sortOrder': order},
+                    'range': [0, max(1, min(limit, 100))]})
+            except Exception as exc:                      # noqa: BLE001
+                self._json_response(502, {'error': 'scanner unavailable: %s' % exc})
+                return
+            self._json_response(200, {
+                'source': 'TradingView scanner (delayed outside a paid plan)',
+                'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
             return
 
         # GET /api/analyses
