@@ -97,7 +97,7 @@ Ranges are inclusive. `from`/`to` accept `YYYY-MM-DD`.
 
 - Backfilled from **2023-01-02**
 - About **3,500 rows per session**, roughly 4,000 symbols across all series
-- Holidays return 404 from NSE and are skipped silently
+- On a non-trading day NSE serves the **previous session's file** rather than 404, so rows dedupe onto their real date and a holiday never creates a duplicate. Verified: requesting 14 Sep 2026 returns the 11 Sep file, while 15 Sep returns its own.
 - Grows by one session per weekday; the database replaces rows rather than
   duplicating them, so re-running a date is safe
 
