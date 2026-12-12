@@ -20,7 +20,7 @@ import os
 import sys
 import time
 import logging
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote, parse_qs
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(message)s')
@@ -42,6 +42,28 @@ research_queue.set_logger(log)
 audio_proxy.start_warmer()
 
 BASE_DIR = '/var/www/stock-analyses'
+
+# Instrument master, rebuilt daily by ~/.hermes/scripts/instruments-fetch.py from
+# NSE's EQUITY_L.csv joined to the public Kite instruments dump. Cached in memory
+# and re-read only when the file's mtime changes.
+INSTRUMENTS_PATH = os.path.join(BASE_DIR, 'data', 'instruments.json')
+_instruments_cache = {'mtime': 0.0, 'doc': None}
+
+
+def load_instruments():
+    try:
+        mtime = os.path.getmtime(INSTRUMENTS_PATH)
+    except OSError:
+        return None
+    if _instruments_cache['doc'] is None or _instruments_cache['mtime'] != mtime:
+        try:
+            with open(INSTRUMENTS_PATH) as fh:
+                _instruments_cache['doc'] = json.load(fh)
+            _instruments_cache['mtime'] = mtime
+        except (OSError, ValueError) as exc:
+            log.warning("instruments: cannot read %s: %s", INSTRUMENTS_PATH, exc)
+            return None
+    return _instruments_cache['doc']
 SUBS_FILE = os.path.join(BASE_DIR, 'subscriptions.json')
 ANALYSES_FILE = os.path.join(BASE_DIR, 'analyses.json')
 
@@ -285,6 +307,105 @@ class Handler(BaseHTTPRequestHandler):
 
         log.info(f"GET {path}")
 
+        # GET /api/research/stream — server-sent events for the queue page.
+        #
+        # Polling meant a reader saw a stage change up to thirty seconds late.
+        # This holds the connection open and writes the whole queue state only
+        # when its signature changes, so the tile updates on the change itself.
+        # One-second granularity, a comment heartbeat every fifteen, and the
+        # connection closes after five minutes so no request lives forever.
+        if path == '/api/research/stream':
+            import hashlib
+
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+            self.send_header('Cache-Control', 'no-cache, no-store')
+            self.send_header('Connection', 'keep-alive')
+            self.send_header('X-Accel-Buffering', 'no')   # nginx must not buffer this
+            self.end_headers()
+
+            last_signature = None
+            idle = 0.0
+            deadline = time.time() + 300
+            try:
+                while time.time() < deadline:
+                    try:
+                        payload = research_queue.public_queue()
+                    except Exception as exc:          # never kill the stream on a read error
+                        log.warning("stream: queue read failed: %s", exc)
+                        payload = None
+                    if payload is not None:
+                        body = json.dumps(payload, sort_keys=True, default=str)
+                        # The ETA moves with the clock, so including it would make
+                        # every second look like a change and turn this into the
+                        # polling it replaced. The page counts down locally; only
+                        # a real state change is pushed.
+                        stable = json.loads(body)
+                        for item in stable.get("open", []):
+                            item.pop("eta_seconds", None)
+                            item.pop("eta_at", None)
+                        signature = hashlib.sha256(
+                            json.dumps(stable, sort_keys=True).encode()).hexdigest()[:16]
+                        if signature != last_signature:
+                            self.wfile.write(f"data: {body}\n\n".encode())
+                            self.wfile.flush()
+                            last_signature = signature
+                            idle = 0.0
+                    idle += 1.0
+                    if idle >= 15:
+                        self.wfile.write(b": keep-alive\n\n")
+                        self.wfile.flush()
+                        idle = 0.0
+                    time.sleep(1.0)
+            except (BrokenPipeError, ConnectionResetError):
+                pass                                  # reader closed the tab
+            return
+
+        # GET /api/instruments — NSE instrument master
+        #   /api/instruments                 the whole list
+        #   /api/instruments/RELIANCE        one record
+        #   ?symbol=A,B  ?q=sky  ?series=EQ  ?tradable=1  ?limit=50
+        if path == '/api/instruments' or path.startswith('/api/instruments/'):
+            doc = load_instruments()
+            if not doc:
+                self._json_response(503, {'error': 'instrument master not built yet'})
+                return
+            items = doc.get('instruments', [])
+            sym = path.split('/api/instruments/', 1)[1].upper() if path.startswith('/api/instruments/') else None
+            if sym:
+                hit = next((i for i in items if i['symbol'] == sym), None)
+                self._json_response(200 if hit else 404, hit or {'error': 'unknown symbol', 'symbol': sym})
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            if qs.get('symbol'):
+                wanted = {s.strip().upper() for s in qs['symbol'][0].split(',') if s.strip()}
+                items = [i for i in items if i['symbol'] in wanted]
+            if qs.get('series'):
+                items = [i for i in items if i['series'] == qs['series'][0].upper()]
+            if qs.get('tradable') and qs['tradable'][0].lower() in ('1', 'true', 'yes'):
+                items = [i for i in items if i.get('tradable')]
+            if qs.get('q'):
+                needle = qs['q'][0].lower()
+                items = [i for i in items if needle in i['symbol'].lower() or needle in i['name'].lower()]
+            limit = None
+            if qs.get('limit'):
+                try:
+                    limit = max(1, min(int(qs['limit'][0]), 5000))
+                except ValueError:
+                    limit = None
+            total = len(items)
+            if limit:
+                items = items[:limit]
+            self._json_response(200, {
+                'generated_at': doc.get('generated_at'),
+                'sources': doc.get('sources'),
+                'universe': doc.get('counts'),
+                'count': total,
+                'returned': len(items),
+                'instruments': items,
+            })
+            return
+
         # GET /api/analyses
         if path == '/api/analyses':
             data = load_analyses()
@@ -465,7 +586,8 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8081
-    server = HTTPServer(('0.0.0.0', port), Handler)
+    server = ThreadingHTTPServer(('0.0.0.0', port), Handler)
+    server.daemon_threads = True
     log.info(f"📡 API + Notification server running on port {port}")
     log.info(f"   {len(load_subs())} subscriber(s) loaded")
     log.info(f"   GET  /api/analyses          - List all analyses")
