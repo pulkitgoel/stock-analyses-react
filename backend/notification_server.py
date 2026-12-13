@@ -743,46 +743,121 @@ def kite_quote(symbol):
     return q, None
 
 
-def constraints(symbol):
-    """Everything that can get an order rejected, for one symbol.
+def _esm_map():
+    hit = _con_cache.get("esm")
+    if hit and (time.time() - hit[0]) < 3600:
+        return hit[1]
+    out = {}
+    raw = _obscura("https://www.nseindia.com/api/reportESM")
+    if raw:
+        try:
+            rows = json.loads(raw)
+        except ValueError:
+            rows = []
+        for r in rows if isinstance(rows, list) else []:
+            sym = (r.get("symbol") or "").upper()
+            if not sym:
+                continue
+            out[sym] = {"stage": r.get("esmSurvIndicator"), "since": r.get("esmTime"),
+                        "code": r.get("survCode"), "description": r.get("survDesc"),
+                        "company": r.get("companyName")}
+    _con_cache["esm"] = (time.time(), out)
+    return out
 
-    What is here is real: series and eligibility, ASM and GSM surveillance
-    stages, and the F&O ban list. What is not here is the price band — NSE's
-    circuit endpoint is blocked from this IP and bhavcopy does not carry it, so
-    the honest answer is null rather than a guess.
+
+def _gsm_stage(desc, code, raw_stage):
+    """The GSM framework has four stages; the feed's gsmStage is a serial code."""
+    for text in (desc or "", code or ""):
+        m = re.search(r"GSM\s*(?:-|stage)?\s*(IV|III|II|I|0)\b", text, re.I)
+        if m:
+            return m.group(1).upper()
+    return None
+
+
+def constraints(symbol, product="cash"):
+    """Everything that can affect an order, per product.
+
+    Two facts are kept apart on purpose: whether the exchange allows the scrip
+    to be traded at all, and whether our broker can route an order for it. They
+    fail independently, and conflating them is how a symbol looks tradable when
+    it is not.
     """
     sym = symbol.upper()
+    product = (product or "cash").lower()
+    if product not in ("cash", "fno"):
+        product = "cash"
     rows = _instrument_rows()
     inst = rows.get(sym)
     asm = _asm_map().get(sym)
     gsm = _gsm_map().get(sym)
+    esm = _esm_map().get(sym)
     bans, ban_date = _ban_map()
 
-    blockers, notes = [], []
+    if gsm:
+        gsm = dict(gsm)
+        gsm["stage_code"] = gsm.get("stage")
+        gsm["stage"] = _gsm_stage(gsm.get("description"), gsm.get("code"),
+                                  gsm.get("stage"))
+
     series = (inst or {}).get("series")
     delivery_only = series in ("BE", "BZ")
-    if not inst:
-        notes.append("not in the local instrument master; may be an SME or a "
-                     "renamed symbol")
-    elif not inst.get("tradable") and not delivery_only:
-        blockers.append("instrument is not tradable")
-    if series == "BE":
-        notes.append("Trade-to-Trade (BE): 100% delivery, intraday square-off "
-                     "not allowed")
-    elif series == "BZ":
-        notes.append("BZ series: restricted to delivery, no intraday")
-    elif series not in (None, "EQ"):
-        notes.append("series %s — delivery and different margins apply" % series)
-    if asm:
-        blockers.append("ASM %s (%s framework) since %s"
-                        % (asm.get("stage"), asm.get("framework"), asm.get("since")))
-    if gsm:
-        blockers.append("GSM stage %s since %s" % (gsm.get("stage"), gsm.get("since")))
-    if sym in bans:
-        blockers.append("in the F&O ban list for %s" % (ban_date or "today"))
+    exchange_eligible = bool(inst) and (series in ("EQ", "BE", "BZ"))
+    broker_orderable = bool(inst) and bool(inst.get("tradable")) \
+        and inst.get("tick_size") not in (None, "") \
+        and inst.get("lot_size") not in (None, "")
 
-    # Price bands exist only through a broker. Ask the Kite function; if the
-    # token has expired, say so instead of implying the scrip has no circuit.
+    flags = []
+
+    def flag(code, scope, severity, detail):
+        flags.append({"code": code, "scope": scope, "severity": severity,
+                      "detail": detail})
+
+    if not inst:
+        flag("UNKNOWN_INSTRUMENT", "both", "block",
+             "symbol is not in the local instrument master; nothing can be "
+             "confirmed, so it is treated as not orderable")
+    if series == "BE":
+        flag("TRADE_TO_TRADE", "cash", "caution",
+             "BE series: 100% delivery, intraday square-off not allowed")
+    elif series == "BZ":
+        flag("BZ_SERIES", "cash", "caution", "BZ series: delivery only")
+    if not broker_orderable and inst:
+        flag("BROKER_NOT_ROUTABLE", "both", "block",
+             "the exchange may permit this scrip, but the broker has no routable "
+             "record for it (not in the instrument dump, or missing tick/lot), so "
+             "an order cannot be placed through our route")
+    if asm:
+        flag("ASM_%s" % (asm.get("stage") or "").replace(" ", "_").upper(),
+             "both", "caution",
+             "ASM %s (%s framework) since %s: higher margins and tighter bands, "
+             "not a prohibition" % (asm.get("stage"), asm.get("framework"),
+                                    asm.get("since")))
+    if esm:
+        flag("ESM_%s" % (esm.get("stage") or "").replace(" ", "_").upper(),
+             "both", "restrict",
+             "ESM %s since %s: margin and settlement conditions; Stage II adds a "
+             "2%% band and periodic call auction" % (esm.get("stage"),
+                                                     esm.get("since")))
+    if gsm:
+        flag("GSM_%s" % (gsm.get("stage") or "").replace(" ", "_").upper(),
+             "both", "restrict",
+             "GSM %s since %s: %s" % (gsm.get("stage"), gsm.get("since"),
+                                      gsm.get("description") or "restricted framework"))
+    if sym in bans:
+        flag("FNO_BAN", "fno", "block",
+             "in the F&O ban list for %s: no new derivative positions, but "
+             "offsetting an existing position is allowed; cash equity is "
+             "unaffected" % (ban_date or "the next session"))
+
+    def readiness(prod):
+        blockers = [f["detail"] for f in flags
+                    if f["scope"] in (prod, "both") and f["severity"] == "block"]
+        warnings = [f["detail"] for f in flags
+                    if f["scope"] in (prod, "both") and f["severity"] != "block"]
+        return {"order_ready": not blockers, "blockers": blockers,
+                "warnings": warnings}
+
+    ready = {"cash": readiness("cash"), "fno": readiness("fno")}
     quote, kite_err = kite_quote(sym)
     band, band_source = None, None
     if quote and (quote.get("upper_circuit") or quote.get("lower_circuit")):
@@ -794,11 +869,26 @@ def constraints(symbol):
                 "source": "Kite Connect quote"}
         band_source = "kite"
 
+    if band:
+        band_note = None
+    elif kite_err and "not in the kite response" in kite_err:
+        band_note = ("No broker quote exists for this symbol, so no circuit can "
+                     "be read; it may be suspended or absent from the broker's "
+                     "NSE list.")
+    else:
+        band_note = ("NSE's circuit endpoint is blocked from this IP and bhavcopy "
+                     "carries no bands; the broker feed is the only source. " +
+                     (kite_err or ""))
+
     return {
         "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "symbol": sym,
+        "product": product,
+        "status": "ok" if inst else "unknown_symbol",
+        "exchange_eligible": exchange_eligible,
+        "broker_orderable": broker_orderable,
         "instrument": ({
-            "name": inst.get("name"), "series": inst.get("series"),
+            "name": inst.get("name"), "series": series,
             "isin": inst.get("isin"), "instrument_type": inst.get("instrument_type"),
             "tradable": inst.get("tradable"), "tick_size": inst.get("tick_size"),
             "lot_size": inst.get("lot_size"),
@@ -807,22 +897,22 @@ def constraints(symbol):
         } if inst else None),
         "price_band": band,
         "price_band_source": band_source,
-        "price_band_note": (None if band else
-                            ("NSE's circuit endpoint is blocked from this IP and "
-                             "bhavcopy does not carry bands; the broker feed is "
-                             "the only source. " +
-                             ("No broker quote exists for this symbol — it may be "
-                              "suspended, or absent from the broker's NSE list."
-                              if kite_err and "not in the kite response" in kite_err
-                              else (kite_err or "")))),
+        "price_band_note": band_note,
         "asm": asm,
         "gsm": gsm,
-        "fno_ban": {"banned": sym in bans, "list_date": ban_date or None},
-        "blockers": blockers,
-        "notes": notes,
-        "order_ready": not blockers,
+        "esm": esm,
+        "fno_ban": {"banned": sym in bans, "list_date": ban_date or None,
+                    "scope": "derivatives only; cash equity is not restricted"},
+        "flags": flags,
+        "readiness": ready,
+        "order_ready": ready[product]["order_ready"],
+        "order_ready_note": ("order_ready is a pre-trade policy screen for the "
+                             "requested product, not an exchange ruling. A scrip "
+                             "can be orderable while carrying margin or band "
+                             "warnings; read 'warnings' as well."),
         "sources": [
             "NSE corporate surveillance (ASM, GSM)",
+            "NSE ESM list",
             "NSE F&O ban file",
             "local instrument master",
         ] + (["Kite Connect quote (circuits)"] if band else []),
@@ -2267,9 +2357,18 @@ class Handler(BaseHTTPRequestHandler):
             tail = path[len('/api/constraints'):].strip('/')
             if tail:
                 sym = unquote(tail.split('/')[0]).upper()
-                self._json_response(200, constraints(sym))
+                prod = (qs.get('product') or ['cash'])[0].lower()
+                self._json_response(200, constraints(sym, prod))
                 return
             kind = (qs.get('type') or ['asm'])[0].lower()
+            if kind == 'esm':
+                rows = _esm_map()
+                self._json_response(200, {
+                    "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "type": "esm", "count": len(rows),
+                    "source": "NSE ESM list",
+                    "items": [dict(symbol=k, **v) for k, v in sorted(rows.items())]})
+                return
             if kind == 'gsm':
                 rows = _gsm_map()
                 self._json_response(200, {
