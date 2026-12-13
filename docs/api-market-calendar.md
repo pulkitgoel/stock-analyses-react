@@ -22,21 +22,41 @@ list plus correct clock logic, and the clock logic is where the money is.
 ```
 
 Phases, in order: `pre_market` (before 09:00), `pre_open` (09:00–09:15),
-`open` (09:15–15:30), `closing_auction` (15:30–15:40), `closed`, `weekend`,
-`holiday`.
+`open` (09:15–15:30), `closing_auction` (15:30–15:40), `matching` (15:40–15:45),
+`transition` (15:45–15:50), `post_close` (15:50–16:00), then `closed`. Weekends
+and holidays override all of it.
 
-Verified against fixed clocks:
+**`is_open` means continuous regular order entry, not "the exchange is quiet".**
+The closing auction applies only to cash-market stocks that have derivative
+contracts, and matching, transition and the post-close session are real exchange
+activity without regular entry. The `contract_note` field states this in every
+response.
 
-| Time (IST) | Phase |
-|---|---|
-| Mon 09:05 | `pre_open` |
-| Mon 10:00 | `open`, `is_open: true` |
-| Mon 15:35 | `closing_auction` |
-| Mon 16:00 | `closed` |
-| 26 Jan 10:00 | `holiday`, reason Republic Day |
+Verified through the public API with `?at=`:
 
-The closing auction applies to F&O stocks; cash-market trading stops at 15:30.
+| Time (IST) | Phase | Activity |
+|---|---|---|
+| Mon 09:05 | `pre_open` | pre-open call auction |
+| Mon 10:00 | `open`, `is_open: true` | continuous trading |
+| Mon 15:35 | `closing_auction` | closing auction |
+| Mon 15:42 | `matching` | closing auction matching |
+| Mon 15:47 | `transition` | post-auction transition |
+| Mon 15:55 | `post_close` | post-close session |
+| Mon 16:05 | `closed` | no exchange activity |
+| 26 Jan 10:00 | `holiday` | no exchange activity |
+
 `segment=FO` returns the F&O holiday list.
+
+## Replaying a fixed clock
+
+```
+GET /api/market/status?at=2026-12-14T10:00+05:30
+```
+
+`at` accepts ISO 8601; a timestamp without an offset is read as IST. The response
+sets `simulated: true` so a replayed result can never be mistaken for the live
+state. This exists so the phase ladder is testable from outside the server
+instead of only by reading the code.
 
 ## `GET /api/market/holidays?year=2026&segment=CM`
 

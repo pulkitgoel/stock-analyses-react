@@ -524,7 +524,7 @@ def market_holidays(year=None, segment="CM"):
     }
 
 
-def market_status(segment="CM", now=None):
+def market_status(segment="CM", now=None, simulated=False):
     """Is the exchange open right now, and when does it next open?
 
     Getting this wrong is expensive: an order placed at 15:29 on an MIS
@@ -540,8 +540,13 @@ def market_status(segment="CM", now=None):
         h, m = [int(x) for x in hhmm.split(":")]
         return now_ist.replace(hour=h, minute=m, second=0, microsecond=0)
 
-    pre, opn, close = at(session.get("pre_open", "09:00")), at(session.get("open", "09:15")), at(session.get("close", "15:30"))
+    pre = at(session.get("pre_open", "09:00"))
+    opn = at(session.get("open", "09:15"))
+    close = at(session.get("close", "15:30"))
     auction_end = at(session.get("closing_auction_end", "15:40"))
+    matching_end = at(session.get("matching_end", "15:45"))
+    transition_end = at(session.get("transition_end", "15:50"))
+    post_close_end = at(session.get("post_close_end", "16:00"))
 
     special = None
     for s in (doc.get("special_sessions") or []):
@@ -564,9 +569,17 @@ def market_status(segment="CM", now=None):
     elif now_ist <= close:
         phase, is_open = "open", True
     elif now_ist <= auction_end:
-        phase, reason = "closing_auction", "continuous trading ended at %s" % session.get("close", "15:30")
+        phase = "closing_auction"
+        reason = ("regular trading ended at %s; closing auction for cash stocks "
+                  "with derivative contracts" % session.get("close", "15:30"))
+    elif now_ist <= matching_end:
+        phase, reason = "matching", "closing auction matching until 15:45"
+    elif now_ist <= transition_end:
+        phase, reason = "transition", "post-auction transition until 15:50"
+    elif now_ist <= post_close_end:
+        phase, reason = "post_close", "post-close session until 16:00"
     else:
-        phase, reason = "closed", "after the close"
+        phase, reason = "closed", "after the post-close session"
 
     nxt = None
     probe = today
@@ -587,8 +600,26 @@ def market_status(segment="CM", now=None):
         "weekday": today.strftime("%A"),
         "segment": segment,
         "is_open": is_open,
+        "regular_order_entry": is_open,
         "phase": phase,
+        "activity": {
+            "pre_market": "exchange closed",
+            "pre_open": "pre-open call auction",
+            "open": "continuous trading",
+            "closing_auction": "closing auction (cash stocks with derivatives)",
+            "matching": "closing auction matching",
+            "transition": "post-auction transition",
+            "post_close": "post-close session",
+            "closed": "no exchange activity",
+            "weekend": "no exchange activity",
+            "holiday": "no exchange activity",
+        }.get(phase, phase),
         "reason": reason,
+        "contract_note": ("is_open reports continuous regular order entry. The "
+                          "closing auction, matching, transition and post-close "
+                          "phases are exchange activity but not regular entry; "
+                          "after 16:00 nothing is running."),
+        "simulated": bool(simulated),
         "special_session": special,
         "session": session,
         "holiday": ({"date": today.isoformat(), "description": holidays[today]}
@@ -2025,7 +2056,21 @@ class Handler(BaseHTTPRequestHandler):
                 yr = (qs.get('year') or [None])[0]
                 self._json_response(200, market_holidays(yr, seg))
             else:
-                self._json_response(200, market_status(seg))
+                # ?at=2026-12-14T10:00%2B05:30 replays a fixed clock, so the
+                # phase ladder can be checked without waiting for the session.
+                stamp = (qs.get('at') or [None])[0]
+                when = None
+                if stamp:
+                    try:
+                        when = dt.datetime.fromisoformat(stamp)
+                        if when.tzinfo is None:
+                            when = when.replace(tzinfo=IST)
+                    except ValueError:
+                        self._json_response(400, {
+                            "error": "at must be ISO 8601, e.g. "
+                                     "2026-12-14T10:00+05:30"})
+                        return
+                self._json_response(200, market_status(seg, when, bool(when)))
             return
 
         # GET /api/results/SYMBOL?quarters=8&standalone=1
