@@ -21,6 +21,9 @@ import sys
 import time
 import datetime as dt
 import logging
+import re
+import urllib.parse
+import urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, unquote, parse_qs
 
@@ -270,6 +273,179 @@ def _obscura(url, timeout=90):
     return body
 
 
+_name_cache = {}
+
+
+_instrument_names = None
+
+
+def _company_name(symbol):
+    """Company name from the local instrument master, else NSE, else the symbol."""
+    global _instrument_names
+    hit = _name_cache.get(symbol)
+    if hit and (time.time() - hit[0]) < 86400:
+        return hit[1]
+    if _instrument_names is None:
+        try:
+            with open("/var/www/stock-analyses/data/instruments.json") as fh:
+                doc = json.load(fh)
+            _instrument_names = {i["symbol"]: i.get("name") or i["symbol"]
+                                 for i in doc.get("instruments") or []}
+        except Exception as exc:                          # noqa: BLE001
+            log.warning("instrument master unavailable: %s", exc)
+            _instrument_names = {}
+    nm = _instrument_names.get(symbol)
+    if nm and nm != symbol:
+        _name_cache[symbol] = (time.time(), nm)
+        return nm
+    name = symbol
+    for idx in ("equities", "sme"):
+        raw = _obscura("https://www.nseindia.com/api/corporates-corporateActions"
+                       "?index=%s&from_date=01-01-2015&to_date=%s&symbol=%s"
+                       % (idx, dt.date.today().strftime("%d-%m-%Y"), symbol))
+        if not raw:
+            continue
+        try:
+            rows = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(rows, list) and rows and rows[0].get("comp"):
+            name = rows[0]["comp"].strip()
+            break
+    _name_cache[symbol] = (time.time(), name)
+    return name
+
+
+def _significant_tokens(name):
+    stop = {"limited", "ltd", "inc", "corp", "corporation", "company", "co",
+            "the", "and", "of", "india", "industries", "enterprises", "solutions"}
+    words = [w.strip(".,()&").lower() for w in name.split()]
+    return [w for w in words if len(w) > 2 and w not in stop]
+
+
+def _mentions(text, name, symbol, tokens):
+    """Identity gate: a headline must name this company, not a lookalike."""
+    low = (text or "").lower()
+    if symbol.lower() in low:
+        return True
+    if not tokens:
+        return True
+    hits = [t for t in tokens if t in low]
+    if len(tokens) <= 2:
+        return len(hits) >= 1
+    return len(hits) >= max(2, len(tokens) - 1)
+
+
+def _rss_items(url, timeout=25):
+    import re as _re
+    try:
+        xml = urllib.request.urlopen(
+            urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+            timeout=timeout).read().decode("utf-8", "ignore")
+    except Exception as exc:                              # noqa: BLE001
+        log.info("rss failed %s: %s", url[:60], exc)
+        return []
+    out = []
+    for chunk in _re.findall(r"<item>(.*?)</item>", xml, re.S)[:60]:
+        def grab(tag):
+            m = _re.search(r"<%s[^>]*>(.*?)</%s>" % (tag, tag), chunk, re.S)
+            if not m:
+                return ""
+            txt = _re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1), flags=re.S)
+            return _re.sub(r"<[^>]+>", "", txt).strip()
+        title, link, pub = grab("title"), grab("link"), grab("pubDate")
+        src = grab("source")
+        if not title or not link:
+            continue
+        when = None
+        for fmt in ("%a, %d %b %Y %H:%M:%S %Z", "%a, %d %b %Y %H:%M:%S %z"):
+            try:
+                when = dt.datetime.strptime(pub, fmt)
+                break
+            except ValueError:
+                continue
+        if when and when.tzinfo:
+            when = when.astimezone(dt.timezone.utc).replace(tzinfo=None)
+        out.append({
+            "published_at": when.isoformat() + "Z" if when else None,
+            "title": title,
+            "url": link,
+            "publisher": src or None,
+        })
+    return out
+
+
+def symbol_news(symbol, limit=25, days=30, name=None):
+    """Filings first, then headlines, with an identity gate on every headline."""
+    sym = symbol.upper()
+    company = name or _company_name(sym)
+    tokens = _significant_tokens(company)
+
+    items, used = [], []
+
+    doc = nse_announcements(sym, 100, days)
+    for a in doc.get("items") or []:
+        items.append({
+            "published_at": (a.get("date") or "") + ("T" + a["time"] + ":00" if a.get("time") else ""),
+            "source": "NSE filing",
+            "kind": "filing",
+            "title": a.get("subject"),
+            "url": a.get("pdf") or None,
+            "category": a.get("category"),
+        })
+    if doc.get("count"):
+        used.append("NSE announcements")
+
+    query = '"%s" stock' % company
+    rss = "https://news.google.com/rss/search?q=%s&hl=en-IN&gl=IN&ceid=IN:en" % urllib.parse.quote(query)
+    dropped = 0
+    for r in _rss_items(rss):
+        if not _mentions(r["title"], company, sym, tokens):
+            dropped += 1
+            continue
+        r["source"] = r.get("publisher") or "Google News"
+        r["kind"] = "news"
+        items.append(r)
+    if items:
+        used.append("Google News RSS")
+
+    seen_titles, seen_urls, merged = set(), set(), []
+    for it in items:
+        key = re.sub(r"[^a-z0-9]+", " ", (it.get("title") or "").lower())[:70].strip()
+        url_key = (it.get("url") or "").split("?")[0].rstrip("/")
+        if key and key in seen_titles:
+            continue
+        if url_key and url_key in seen_urls:
+            continue
+        seen_titles.add(key)
+        if url_key:
+            seen_urls.add(url_key)
+        merged.append(it)
+
+    merged.sort(key=lambda x: (x.get("published_at") or ""), reverse=True)
+    cutoff = (dt.datetime.now() - dt.timedelta(days=int(days))).date().isoformat()
+    merged = [m for m in merged if not m.get("published_at") or m["published_at"][:10] >= cutoff]
+
+    doc_out = {
+        "symbol": sym,
+        "company": company,
+        "name_resolved": company.upper() != sym,
+        "count": len(merged[:limit]),
+        "sources_used": used,
+        "identity_filtered_out": dropped,
+        "window_days": int(days),
+        "note": "NSE filings are the primary record; headlines are discovery and "
+                "must name the company to pass the filter.",
+        "items": merged[:limit],
+    }
+    if not merged:
+        doc_out["hint"] = ("name could not be resolved for this symbol, so every "
+                           "headline failed the identity check; pass ?name= or "
+                           "check the ticker" if company.upper() == sym else
+                           "no filings or headlines inside the window")
+    return doc_out
+
+
 def nse_announcements(symbol, limit=25, days=None):
     """Latest exchange announcements for a symbol, mainboard or SME.
 
@@ -279,9 +455,15 @@ def nse_announcements(symbol, limit=25, days=None):
     """
     sym = symbol.upper()
     rows, source = [], None
+    # NSE returns a 2.5 MB blob and can stall without an explicit window; a
+    # bounded range comes back in about a second.
+    from_date = ((dt.date.today() - dt.timedelta(days=int(days))).strftime("%d-%m-%Y")
+                 if days else "01-01-2015")
+    to_date = dt.date.today().strftime("%d-%m-%Y")
     for idx in ("equities", "sme"):
         raw = _obscura("https://www.nseindia.com/api/corporate-announcements"
-                       "?index=%s&symbol=%s" % (idx, sym))
+                       "?index=%s&from_date=%s&to_date=%s&symbol=%s"
+                       % (idx, from_date, to_date, sym))
         if not raw:
             continue
         try:
@@ -1327,6 +1509,25 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/news/SYMBOL?limit=25&days=30
+        if path.startswith('/api/news/'):
+            sym = unquote(path[len('/api/news/'):].strip('/').split('/')[0]).upper()
+            if not sym:
+                self._json_response(400, {'error': 'pass a symbol: /api/news/RELIANCE'})
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                limit = max(1, min(int((qs.get('limit') or ['25'])[0]), 200))
+            except ValueError:
+                limit = 25
+            try:
+                days = max(1, min(int((qs.get('days') or ['30'])[0]), 365))
+            except ValueError:
+                days = 30
+            override = (qs.get('name') or [None])[0]
+            self._json_response(200, symbol_news(sym, limit, days, override))
             return
 
         # GET /api/announcements/SYMBOL?limit=25&days=90
