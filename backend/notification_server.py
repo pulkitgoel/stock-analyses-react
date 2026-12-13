@@ -712,7 +712,9 @@ def _ban_map():
         m = re.search(r"(\d{2}-[A-Z]{3}-\d{4})", head)
         trade_date = m.group(1) if m else ""
         for tok in re.findall(r"\b([A-Z0-9&-]{2,20})\b", text):
-            if tok in ("BAN", "FOR", "TRADE", "DATE", "SECURITIES", "IN"):
+            if tok in ("BAN", "FOR", "TRADE", "DATE", "SECURITIES", "IN", "THE"):
+                continue
+            if re.match(r"^\d{2}-[A-Z]{3}-\d{4}$", tok) or tok.isdigit():
                 continue
             names[tok] = trade_date
     _con_cache["ban"] = (time.time(), names, trade_date)
