@@ -84,6 +84,12 @@ related company is identified only by the words this one does not use —
 
 Headlines dedupe on a normalised title and on the URL with parameters stripped.
 
+**`limit` caps headlines, never filings.** A combined cap truncated the primary
+record whenever a company was busy: Tata Steel returned 13 of 26 filings because
+13 filings plus 12 headlines hit the default limit of 25. Every filing is now
+returned in full, and `count`, `filing_count` and `headline_count` report what
+actually came back.
+
 **Filings dedupe on their document, not their title.** Companies reuse subject
 lines — several Tata Steel disclosures read "has informed the Exchange about
 General Updates" — so title-based dedupe silently dropped half the primary

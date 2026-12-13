@@ -573,12 +573,22 @@ def symbol_news(symbol, limit=25, days=30, name=None, want_canonical=False):
     merged = [m for m in merged if not m.get("published_at") or m["published_at"][:10] >= cutoff]
     related = [m for m in related if not m.get("published_at") or m["published_at"][:10] >= cutoff]
 
+    # Every filing survives: the limit applies to headlines only, because a
+    # combined cap silently truncates the primary record whenever a company is
+    # busy (Tata Steel lost half its filings this way).
+    filings = [x for x in merged if x.get("kind") == "filing"]
+    headlines = [x for x in merged if x.get("kind") != "filing"][:limit]
+    merged = sorted(filings + headlines,
+                    key=lambda x: (x.get("published_at") or ""), reverse=True)
+
     doc_out = {
         "symbol": sym,
         "company": company,
         "aliases": aliases,
         "name_resolved": company.upper() != sym,
-        "count": len(merged[:limit]),
+        "count": len(merged),
+        "filing_count": len(filings),
+        "headline_count": len(headlines),
         "related_count": len(related[:max(1, limit // 2)]),
         "sources_used": used,
         "identity_filtered_out": dropped,
@@ -586,7 +596,7 @@ def symbol_news(symbol, limit=25, days=30, name=None, want_canonical=False):
         "timezone": "all timestamps are UTC; published_at_ist is IST for reading",
         "note": "NSE filings are the primary record; headlines are discovery and "
                 "must name this company to pass the filter.",
-        "items": merged[:limit],
+        "items": merged,
         "related_items": related[:max(1, limit // 2)],
     }
     if not merged:
