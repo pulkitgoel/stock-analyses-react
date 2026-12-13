@@ -355,6 +355,8 @@ def _rss_items(url, timeout=25):
             return _re.sub(r"<[^>]+>", "", txt).strip()
         title, link, pub = grab("title"), grab("link"), grab("pubDate")
         src = grab("source")
+        site_m = _re.search(r'<source[^>]+url="([^"]+)"', chunk)
+        site = site_m.group(1) if site_m else None
         if not title or not link:
             continue
         when = None
@@ -371,22 +373,119 @@ def _rss_items(url, timeout=25):
             "title": title,
             "url": link,
             "publisher": src or None,
+            "publisher_site": site,
         })
     return out
 
 
-def symbol_news(symbol, limit=25, days=30, name=None):
-    """Filings first, then headlines, with an identity gate on every headline."""
-    sym = symbol.upper()
-    company = name or _company_name(sym)
-    tokens = _significant_tokens(company)
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
 
-    items, used = [], []
+_alias_doc = None
+
+
+def _entity(symbol):
+    """Legal name, aliases and related companies tied to the instrument."""
+    global _alias_doc
+    if _alias_doc is None:
+        try:
+            with open("/var/www/stock-analyses/data/entity_aliases.json") as fh:
+                _alias_doc = json.load(fh)
+        except Exception as exc:                          # noqa: BLE001
+            log.warning("alias file unavailable: %s", exc)
+            _alias_doc = {}
+    return _alias_doc.get(symbol.upper()) or {}
+
+
+def _publisher_url(title, publisher, site=None, timeout=15):
+    """Resolve a Google News redirect to the publisher's own article URL.
+
+    Google's redirect is JavaScript-only, so a plain request cannot follow it.
+    We search the exact headline through Tavily and accept a result only when its
+    domain matches the publisher the RSS feed named — a mismatched link is worse
+    than none.
+    """
+    if not title:
+        return None
+    key = settings_store.get("tavily.api_key")
+    if not key:
+        return None
+    clean = re.sub(r"\s+-\s+[^-]{2,40}$", "", title)[:200]
+    payload = json.dumps({"api_key": key, "query": clean, "max_results": 6,
+                          "search_depth": "basic"}).encode()
+    try:
+        resp = urllib.request.urlopen(
+            urllib.request.Request("https://api.tavily.com/search", data=payload,
+                                   headers={"Content-Type": "application/json"}),
+            timeout=timeout)
+        data = json.loads(resp.read().decode("utf-8", "ignore"))
+    except Exception as exc:                              # noqa: BLE001
+        log.info("tavily resolve failed: %s", exc)
+        return None
+    want_dom = ""
+    if site:
+        want_dom = urllib.parse.urlparse(site).netloc.lower().replace("www.", "")
+    results = data.get("results") or []
+    if want_dom:
+        for r in results:
+            dom = urllib.parse.urlparse(r.get("url") or "").netloc.lower().replace("www.", "")
+            if dom == want_dom or dom.endswith("." + want_dom):
+                return r.get("url")
+    want = re.sub(r"[^a-z0-9]", "", (publisher or "").lower())
+    if want:
+        for r in results:
+            dom = re.sub(r"[^a-z0-9]", "",
+                         urllib.parse.urlparse(r.get("url") or "").netloc.lower())
+            if want in dom or dom in want:
+                return r.get("url")
+    return None
+
+
+def _related_hit(title, rel, own_tokens):
+    """True only when a headline names the related company's distinctive words.
+
+    "Reliance Industries" and "Reliance Power" share a word, so a shared token
+    proves nothing. The related entity must be identified by the words this
+    company does not use: power, passenger, vehicles.
+    """
+    low = (title or "").lower()
+    if (rel.get("symbol") or "").lower() and (rel.get("symbol") or "").lower() in low:
+        return True
+    names = [rel.get("name") or ""] + (rel.get("aliases") or [])
+    for nm in names:
+        if not nm:
+            continue
+        distinct = [t for t in _significant_tokens(nm) if t not in own_tokens]
+        if distinct and all(t in low for t in distinct):
+            return True
+    return False
+
+
+def symbol_news(symbol, limit=25, days=30, name=None, want_canonical=False):
+    """Filings first, then headlines, every timestamp in UTC, identity gated."""
+    sym = symbol.upper()
+    entity = _entity(sym)
+    company = name or entity.get("legal_name") or _company_name(sym)
+    tokens = _significant_tokens(company)
+    aliases = [a for a in (entity.get("aliases") or []) if a]
+    own_names = [company] + aliases
+
+    items, related, used = [], [], []
+    dropped = 0
 
     doc = nse_announcements(sym, 100, days)
     for a in doc.get("items") or []:
+        local = None
+        if a.get("date") and a.get("time"):
+            try:
+                local = dt.datetime.strptime(a["date"] + " " + a["time"],
+                                             "%Y-%m-%d %H:%M").replace(tzinfo=IST)
+            except ValueError:
+                local = None
         items.append({
-            "published_at": (a.get("date") or "") + ("T" + a["time"] + ":00" if a.get("time") else ""),
+            "published_at": (local.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                             if local else None),
+            "published_at_ist": local.strftime("%Y-%m-%d %H:%M") if local else None,
+            "source_timezone": "Asia/Kolkata",
             "source": "NSE filing",
             "kind": "filing",
             "title": a.get("subject"),
@@ -397,54 +496,97 @@ def symbol_news(symbol, limit=25, days=30, name=None):
         used.append("NSE announcements")
 
     query = '"%s" stock' % company
-    rss = "https://news.google.com/rss/search?q=%s&hl=en-IN&gl=IN&ceid=IN:en" % urllib.parse.quote(query)
-    dropped = 0
+    rss = ("https://news.google.com/rss/search?q=%s&hl=en-IN&gl=IN&ceid=IN:en"
+           % urllib.parse.quote(query))
+    related_defs = entity.get("related") or []
     for r in _rss_items(rss):
-        if not _mentions(r["title"], company, sym, tokens):
-            dropped += 1
-            continue
+        title = r.get("title") or ""
         r["source"] = r.get("publisher") or "Google News"
         r["kind"] = "news"
-        items.append(r)
+        r["source_timezone"] = "UTC"
+        if r.get("published_at"):
+            try:
+                _t = dt.datetime.strptime(r["published_at"], "%Y-%m-%dT%H:%M:%SZ") \
+                    .replace(tzinfo=dt.timezone.utc)
+                r["published_at_ist"] = _t.astimezone(IST).strftime("%Y-%m-%d %H:%M")
+            except ValueError:
+                pass
+        # Related entities win: "Tata Motors" must not swallow "Tata Motors PV".
+        hit = None
+        for rel in related_defs:
+            if _related_hit(title, rel, tokens):
+                hit = rel
+                break
+        if hit:
+            r["related_to"] = hit.get("symbol") or hit.get("name")
+            related.append(r)
+        elif any(_mentions(title, nm, sym, _significant_tokens(nm)) for nm in own_names):
+            r["related_to"] = None
+            items.append(r)
+        else:
+            dropped += 1
     if items:
         used.append("Google News RSS")
 
-    seen_titles, seen_urls, merged = set(), set(), []
-    for it in items:
-        key = re.sub(r"[^a-z0-9]+", " ", (it.get("title") or "").lower())[:70].strip()
-        url_key = (it.get("url") or "").split("?")[0].rstrip("/")
-        if key and key in seen_titles:
-            continue
-        if url_key and url_key in seen_urls:
-            continue
-        seen_titles.add(key)
-        if url_key:
-            seen_urls.add(url_key)
-        merged.append(it)
+    # Resolve publisher URLs for the freshest headlines, in parallel.
+    def resolve(batch):
+        pool = [x for x in batch if x.get("kind") == "news"][:12] if want_canonical else []
+        if not pool:
+            return
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            got = list(ex.map(lambda x: _publisher_url(x.get("title"),
+                                                       x.get("publisher"),
+                                                       x.get("publisher_site")), pool))
+        for x, u in zip(pool, got):
+            x["canonical_url"] = u
+            x["canonical_resolved"] = bool(u)
 
-    merged.sort(key=lambda x: (x.get("published_at") or ""), reverse=True)
-    cutoff = (dt.datetime.now() - dt.timedelta(days=int(days))).date().isoformat()
+    resolve(items)
+    resolve(related)
+
+    def dedupe(batch):
+        seen_t, seen_u, out = set(), set(), []
+        for it in batch:
+            key = re.sub(r"[^a-z0-9]+", " ", (it.get("title") or "").lower())[:70].strip()
+            uk = (it.get("url") or "").split("?")[0].rstrip("/")
+            if (key and key in seen_t) or (uk and uk in seen_u):
+                continue
+            seen_t.add(key)
+            if uk:
+                seen_u.add(uk)
+            out.append(it)
+        out.sort(key=lambda x: (x.get("published_at") or ""), reverse=True)
+        return out
+
+    merged, related = dedupe(items), dedupe(related)
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=int(days))).date().isoformat()
     merged = [m for m in merged if not m.get("published_at") or m["published_at"][:10] >= cutoff]
+    related = [m for m in related if not m.get("published_at") or m["published_at"][:10] >= cutoff]
 
     doc_out = {
         "symbol": sym,
         "company": company,
+        "aliases": aliases,
         "name_resolved": company.upper() != sym,
         "count": len(merged[:limit]),
+        "related_count": len(related[:max(1, limit // 2)]),
         "sources_used": used,
         "identity_filtered_out": dropped,
         "window_days": int(days),
+        "timezone": "all timestamps are UTC; published_at_ist is IST for reading",
         "note": "NSE filings are the primary record; headlines are discovery and "
-                "must name the company to pass the filter.",
+                "must name this company to pass the filter.",
         "items": merged[:limit],
+        "related_items": related[:max(1, limit // 2)],
     }
     if not merged:
         doc_out["hint"] = ("name could not be resolved for this symbol, so every "
                            "headline failed the identity check; pass ?name= or "
-                           "check the ticker" if company.upper() == sym else
+                           "add it to data/entity_aliases.json"
+                           if company.upper() == sym else
                            "no filings or headlines inside the window")
     return doc_out
-
 
 def nse_announcements(symbol, limit=25, days=None):
     """Latest exchange announcements for a symbol, mainboard or SME.
@@ -1527,7 +1669,9 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 days = 30
             override = (qs.get('name') or [None])[0]
-            self._json_response(200, symbol_news(sym, limit, days, override))
+            want_urls = (qs.get('resolve') or ['0'])[0] in ('1', 'true', 'yes')
+            self._json_response(200, symbol_news(sym, limit, days, override,
+                                                 want_canonical=want_urls))
             return
 
         # GET /api/announcements/SYMBOL?limit=25&days=90

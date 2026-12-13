@@ -13,6 +13,7 @@ wrong company sneaks in.
 GET /api/news/RELIANCE
 GET /api/news/RELIANCE?limit=10&days=7
 GET /api/news/TATAMOTORS?name=Tata%20Motors    override an unresolved name
+GET /api/news/RELIANCE?resolve=1               also resolve publisher article URLs
 ```
 
 ```json
@@ -35,6 +36,25 @@ GET /api/news/TATAMOTORS?name=Tata%20Motors    override an unresolved name
 }
 ```
 
+## Timestamps are UTC
+
+NSE filings arrive in IST with no timezone; RSS arrives in GMT. Mixing them as
+strings puts a 13:05 IST headline below a 12:09 IST filing. Every item is
+converted to UTC before sorting, carries `source_timezone` (`Asia/Kolkata` for
+filings, `UTC` for headlines), and keeps `published_at_ist` for reading.
+
+Verified on Reliance on 11 December: the 07:35Z headline (13:05 IST) now sorts
+above the 06:39Z filing (12:09 IST), which is the true order.
+
+## Publisher URLs
+
+A Google News link is a JavaScript redirect — it cannot be followed with a plain
+request, and the article page contains no publisher URL. With `?resolve=1` the
+endpoint searches the exact headline and returns `canonical_url` only when the
+result's domain matches the publisher named in the feed. Unmatched items return
+null rather than a random outlet. Costs about five seconds per call; default is
+off. `publisher_site` (the publisher's domain) is always present.
+
 ## The identity gate
 
 The failure mode in news is identity, not coverage. An earlier feed matched
@@ -50,6 +70,15 @@ before it is returned:
 
 `identity_filtered_out` reports how many were rejected. On Reliance that is
 typically 5 to 7 per call — those are the lookalikes.
+
+## Legal entities and related companies
+
+`data/entity_aliases.json` ties each instrument to its legal name, its aliases and
+the related companies that must not be confused with it. Tata Motors Limited and
+Tata Motors Passenger Vehicles Limited share the words "Tata Motors", so a
+related company is identified only by the words this one does not use —
+"passenger", "vehicles". Those stories come back in `related_items` with a
+`related_to` symbol instead of being merged or dropped.
 
 ## Deduplication
 

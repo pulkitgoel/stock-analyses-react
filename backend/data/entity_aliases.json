@@ -1,0 +1,33 @@
+{
+  "_comment": "Legal entity names and aliases tied to the instrument, for news identity. 'related' lists companies whose stories must not be attributed to this one.",
+  "TATAMOTORS": {
+    "legal_name": "Tata Motors Limited",
+    "aliases": ["Tata Motors", "Tata Motors CV"],
+    "related": [
+      {"symbol": "TMPV", "name": "Tata Motors Passenger Vehicles Limited",
+       "aliases": ["Tata Motors Passenger Vehicles", "Tata Motors PV", "TMPV"]}
+    ]
+  },
+  "TMPV": {
+    "legal_name": "Tata Motors Passenger Vehicles Limited",
+    "aliases": ["Tata Motors PV", "Tata Motors Passenger Vehicles"],
+    "related": [
+      {"symbol": "TATAMOTORS", "name": "Tata Motors Limited",
+       "aliases": ["Tata Motors CV"]}
+    ]
+  },
+  "RELIANCE": {
+    "legal_name": "Reliance Industries Limited",
+    "aliases": ["RIL", "Reliance"],
+    "related": [
+      {"symbol": "RPOWER", "name": "Reliance Power Limited", "aliases": ["Reliance Power"]},
+      {"symbol": "RINFRA", "name": "Reliance Infrastructure Limited", "aliases": ["Reliance Infrastructure"]},
+      {"symbol": "JIOFIN", "name": "Jio Financial Services Limited", "aliases": ["Jio Financial"]}
+    ]
+  },
+  "TCS": {
+    "legal_name": "Tata Consultancy Services Limited",
+    "aliases": ["Tata Consultancy Services", "TCS"],
+    "related": []
+  }
+}
