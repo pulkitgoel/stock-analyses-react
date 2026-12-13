@@ -164,6 +164,21 @@ def kite_live(symbol, timeout=8):
         if not q or q.get('last') is None:
             return None
         depth = q.get('depth') or {}
+        vol = q.get('volume')
+        vol_source = 'kite'
+        if not vol:
+            # Kite reports zero volume outside a session; the last bhavcopy bar
+            # is the session that actually happened.
+            try:
+                import sqlite3 as _sq
+                con = _sq.connect('file:/mnt/disk2/ohlcv/ohlcv.db?mode=ro', uri=True)
+                row = con.execute("select volume from ohlcv where symbol=? "
+                                  "order by date desc limit 1", (symbol.upper(),)).fetchone()
+                con.close()
+                if row and row[0]:
+                    vol, vol_source = row[0], 'bhavcopy (last session)'
+            except Exception:
+                pass
         return {
             'symbol': symbol.upper(),
             'last': q.get('last'),
@@ -172,7 +187,7 @@ def kite_live(symbol, timeout=8):
                            if q.get('change') is not None and q.get('prev_close') else None),
             'open': q.get('open'), 'high': q.get('high'), 'low': q.get('low'),
             'prev_close': q.get('prev_close'),
-            'volume': q.get('volume'),
+            'volume': vol, 'volume_source': vol_source,
             'buy_qty': q.get('buy_qty'), 'sell_qty': q.get('sell_qty'),
             'as_of': q.get('timestamp'),
             'depth_available': bool((depth.get('buy') or depth.get('sell')) and
