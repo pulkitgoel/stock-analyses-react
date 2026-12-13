@@ -2240,6 +2240,20 @@ class Handler(BaseHTTPRequestHandler):
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
             return
 
+        # GET /api/kite/callback — forward Zerodha's request_token to the function
+        if path == '/api/kite/callback':
+            base = (settings_store.get('kite.func_url') or '').rstrip('/')
+            if not base:
+                self._json_response(503, {'error': 'kite function url not configured'})
+                return
+            raw_qs = urlparse(self.path).query
+            target = base + '/api/callback' + (('?' + raw_qs) if raw_qs else '')
+            self.send_response(302)
+            self.send_header('Location', target)
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            return
+
         # GET /api/constraints/SYMBOL  and  /api/constraints?type=asm|gsm|ban
         if path.startswith('/api/constraints'):
             qs = parse_qs(urlparse(self.path).query)
