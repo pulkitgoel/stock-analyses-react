@@ -630,6 +630,162 @@ def market_status(segment="CM", now=None, simulated=False):
     }
 
 
+_con_cache = {"asm": (0, {}), "gsm": (0, {}), "ban": (0, {}, ""), "rows": (0, {})}
+
+
+def _instrument_rows():
+    """Full instrument records from the local master, cached for a day."""
+    hit = _con_cache["rows"]
+    if hit[0] and (time.time() - hit[0]) < 86400:
+        return hit[1]
+    rows = {}
+    try:
+        with open("/var/www/stock-analyses/data/instruments.json") as fh:
+            doc = json.load(fh)
+        for i in doc.get("instruments") or []:
+            rows[i["symbol"]] = i
+    except (OSError, ValueError) as exc:
+        log.warning("instrument master unavailable: %s", exc)
+    _con_cache["rows"] = (time.time(), rows)
+    return rows
+
+
+def _asm_map():
+    hit = _con_cache["asm"]
+    if hit[0] and (time.time() - hit[0]) < 3600:
+        return hit[1]
+    out = {}
+    raw = _obscura("https://www.nseindia.com/api/reportASM")
+    if raw:
+        try:
+            doc = json.loads(raw)
+        except ValueError:
+            doc = {}
+        for kind in ("longterm", "shortterm"):
+            for r in (doc.get(kind) or {}).get("data") or []:
+                sym = (r.get("symbol") or "").upper()
+                if sym:
+                    out[sym] = {"framework": kind, "stage": r.get("asmSurvIndicator"),
+                                "since": r.get("asmTime"),
+                                "company": r.get("companyName")}
+    _con_cache["asm"] = (time.time(), out)
+    return out
+
+
+def _gsm_map():
+    hit = _con_cache["gsm"]
+    if hit[0] and (time.time() - hit[0]) < 3600:
+        return hit[1]
+    out = {}
+    raw = _obscura("https://www.nseindia.com/api/reportGSM")
+    if raw:
+        try:
+            rows = json.loads(raw)
+        except ValueError:
+            rows = []
+        for r in rows if isinstance(rows, list) else []:
+            sym = (r.get("symbol") or "").upper()
+            if not sym:
+                continue
+            out[sym] = {"stage": r.get("gsmStage"), "since": r.get("gsmTime"),
+                        "code": r.get("survCode"), "description": r.get("survDesc"),
+                        "company": r.get("companyName")}
+    _con_cache["gsm"] = (time.time(), out)
+    return out
+
+
+def _ban_map():
+    hit = _con_cache["ban"]
+    if hit[0] and (time.time() - hit[0]) < 3600:
+        return hit[1], hit[2]
+    url = "https://nsearchives.nseindia.com/content/fo/fo_secban.csv"
+    text = ""
+    try:
+        text = urllib.request.urlopen(
+            urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+            timeout=25).read().decode("utf-8", "ignore")
+    except Exception:                                     # noqa: BLE001
+        text = _obscura(url) or ""
+    names, trade_date = {}, ""
+    if text and "Ban" in text[:200]:
+        head = text.splitlines()[0]
+        m = re.search(r"(\d{2}-[A-Z]{3}-\d{4})", head)
+        trade_date = m.group(1) if m else ""
+        for tok in re.findall(r"\b([A-Z0-9&-]{2,20})\b", text):
+            if tok in ("BAN", "FOR", "TRADE", "DATE", "SECURITIES", "IN"):
+                continue
+            names[tok] = trade_date
+    _con_cache["ban"] = (time.time(), names, trade_date)
+    return names, trade_date
+
+
+def constraints(symbol):
+    """Everything that can get an order rejected, for one symbol.
+
+    What is here is real: series and eligibility, ASM and GSM surveillance
+    stages, and the F&O ban list. What is not here is the price band — NSE's
+    circuit endpoint is blocked from this IP and bhavcopy does not carry it, so
+    the honest answer is null rather than a guess.
+    """
+    sym = symbol.upper()
+    rows = _instrument_rows()
+    inst = rows.get(sym)
+    asm = _asm_map().get(sym)
+    gsm = _gsm_map().get(sym)
+    bans, ban_date = _ban_map()
+
+    blockers, notes = [], []
+    series = (inst or {}).get("series")
+    delivery_only = series in ("BE", "BZ")
+    if not inst:
+        notes.append("not in the local instrument master; may be an SME or a "
+                     "renamed symbol")
+    elif not inst.get("tradable") and not delivery_only:
+        blockers.append("instrument is not tradable")
+    if series == "BE":
+        notes.append("Trade-to-Trade (BE): 100% delivery, intraday square-off "
+                     "not allowed")
+    elif series == "BZ":
+        notes.append("BZ series: restricted to delivery, no intraday")
+    elif series not in (None, "EQ"):
+        notes.append("series %s — delivery and different margins apply" % series)
+    if asm:
+        blockers.append("ASM %s (%s framework) since %s"
+                        % (asm.get("stage"), asm.get("framework"), asm.get("since")))
+    if gsm:
+        blockers.append("GSM stage %s since %s" % (gsm.get("stage"), gsm.get("since")))
+    if sym in bans:
+        blockers.append("in the F&O ban list for %s" % (ban_date or "today"))
+
+    return {
+        "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "symbol": sym,
+        "instrument": ({
+            "name": inst.get("name"), "series": inst.get("series"),
+            "isin": inst.get("isin"), "instrument_type": inst.get("instrument_type"),
+            "tradable": inst.get("tradable"), "tick_size": inst.get("tick_size"),
+            "lot_size": inst.get("lot_size"),
+            "delivery_only": delivery_only,
+            "intraday_allowed": not delivery_only and bool(inst.get("tradable")),
+        } if inst else None),
+        "price_band": None,
+        "price_band_note": ("NSE's circuit endpoint is blocked from this IP and "
+                            "bhavcopy does not carry bands. Only a broker is "
+                            "authoritative at order time."),
+        "asm": asm,
+        "gsm": gsm,
+        "fno_ban": {"banned": sym in bans, "list_date": ban_date or None},
+        "blockers": blockers,
+        "notes": notes,
+        "order_ready": not blockers,
+        "sources": [
+            "NSE corporate surveillance (ASM, GSM)",
+            "NSE F&O ban file",
+            "local instrument master",
+        ],
+    }
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -2046,6 +2202,39 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/constraints/SYMBOL  and  /api/constraints?type=asm|gsm|ban
+        if path.startswith('/api/constraints'):
+            qs = parse_qs(urlparse(self.path).query)
+            tail = path[len('/api/constraints'):].strip('/')
+            if tail:
+                sym = unquote(tail.split('/')[0]).upper()
+                self._json_response(200, constraints(sym))
+                return
+            kind = (qs.get('type') or ['asm'])[0].lower()
+            if kind == 'gsm':
+                rows = _gsm_map()
+                self._json_response(200, {
+                    "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "type": "gsm", "count": len(rows),
+                    "source": "NSE corporate surveillance (GSM)",
+                    "items": [dict(symbol=k, **v) for k, v in sorted(rows.items())]})
+                return
+            if kind == 'ban':
+                rows, trade_date = _ban_map()
+                self._json_response(200, {
+                    "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "type": "fno_ban", "list_date": trade_date, "count": len(rows),
+                    "source": "NSE F&O ban file",
+                    "items": sorted(rows)})
+                return
+            rows = _asm_map()
+            self._json_response(200, {
+                "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "type": "asm", "count": len(rows),
+                "source": "NSE corporate surveillance (ASM)",
+                "items": [dict(symbol=k, **v) for k, v in sorted(rows.items())]})
             return
 
         # GET /api/market/status and /api/market/holidays
