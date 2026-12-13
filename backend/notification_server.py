@@ -2497,6 +2497,14 @@ class Handler(BaseHTTPRequestHandler):
         # GET /api/costs  and  /api/costs/calc?qty=&price=&product=&exit_price=
         if path in ('/api/costs', '/api/costs/calc'):
             qs = parse_qs(urlparse(self.path).query)
+            allowed = {'symbol', 'qty', 'price', 'product', 'side',
+                       'exit_price', 'sell_price', 'slippage_bps'}
+            unknown = sorted(set(qs) - allowed)
+            if unknown:
+                self._json_response(400, {
+                    'error': 'unrecognised parameter(s): %s' % ', '.join(unknown),
+                    'allowed': sorted(allowed)})
+                return
             if path == '/api/costs':
                 self._json_response(200, charge_schedule())
                 return
@@ -2509,7 +2517,10 @@ class Handler(BaseHTTPRequestHandler):
             if price <= 0 or qty <= 0:
                 self._json_response(400, {'error': 'qty and price must be positive'})
                 return
-            exit_raw = (qs.get('exit_price') or [None])[0]
+            # sell_price is the same thing; a name nobody guessed should not
+            # silently fall back to the entry price.
+            exit_raw = ((qs.get('exit_price') or [None])[0]
+                        or (qs.get('sell_price') or [None])[0])
             bps_raw = (qs.get('slippage_bps') or [None])[0]
             doc = costs_calc(qty, price,
                              (qs.get('product') or ['delivery'])[0],

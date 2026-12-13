@@ -41,10 +41,18 @@ That last number is the one that decides whether a strategy exists at all. A
 
 ## Intraday is cheaper per leg, not free
 
-100 RELIANCE intraday round trip: buy leg ₹32.26, total charges ₹92.78,
-break-even 0.272%. Brokerage is ₹20 capped, STT is sell-side only, and stamp duty
-is a tenth of the delivery rate — but DP charges vanish and both legs still pay
-exchange fees.
+100 RELIANCE intraday, ₹1,284.70 → ₹1,300: buy leg ₹32.26, **total charges
+₹93.22**, net ₹1,178.31, **break-even 0.274%**. With the exit left at the entry
+price the charges are ₹92.78 and the break-even 0.272% — lower because the sell
+leg is smaller, not because the rate changed.
+
+Brokerage is ₹20 capped, STT is sell-side only, and stamp duty is a tenth of the
+delivery rate — but DP charges vanish and both legs still pay exchange fees.
+
+**Exit price matters.** Pass `exit_price=` (or its alias `sell_price=`). An
+unrecognised parameter returns 400 with the allowed list rather than silently
+falling back to the entry price, which would understate the cost of any trade
+that moves.
 
 ## Slippage is labelled as an assumption
 
