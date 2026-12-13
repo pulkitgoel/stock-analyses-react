@@ -1,0 +1,63 @@
+{
+  "_comment": "Zerodha charge schedule. A config file, not a feed: it changes by circular, so review monthly and after any exchange circular.",
+  "broker": "Zerodha",
+  "source": "https://zerodha.com/charges/",
+  "retrieved": "2026-12-13",
+  "review_monthly": true,
+  "products": {
+    "delivery": {
+      "label": "Equity delivery (NSE)",
+      "brokerage": {"type": "zero"},
+      "stt": {"buy_pct": 0.1, "sell_pct": 0.1},
+      "exchange_txn_pct": 0.00307,
+      "sebi_pct": 0.0001,
+      "stamp": {"buy_pct": 0.015, "cap_per_crore": 1500},
+      "gst_pct": 18,
+      "dp_charge_per_scrip": 15.34,
+      "notes": "DP ₹15.34 per scrip is charged when stocks are sold, irrespective of quantity."
+    },
+    "intraday": {
+      "label": "Equity intraday (NSE)",
+      "brokerage": {"type": "pct_capped", "pct": 0.03, "cap": 20, "min": 0},
+      "stt": {"buy_pct": 0, "sell_pct": 0.025},
+      "exchange_txn_pct": 0.00307,
+      "sebi_pct": 0.0001,
+      "stamp": {"buy_pct": 0.003, "cap_per_crore": 300},
+      "gst_pct": 18,
+      "dp_charge_per_scrip": 0,
+      "notes": "Brokerage is 0.03% or ₹20 per executed order, whichever is lower."
+    },
+    "futures": {
+      "label": "F&O futures (NSE)",
+      "brokerage": {"type": "pct_capped", "pct": 0.03, "cap": 20, "min": 0},
+      "stt": {"buy_pct": 0, "sell_pct": 0.05},
+      "exchange_txn_pct": 0.00183,
+      "sebi_pct": 0.0001,
+      "stamp": {"buy_pct": 0.002, "cap_per_crore": 200},
+      "gst_pct": 18,
+      "dp_charge_per_scrip": 0,
+      "notes": "STT on the sell side only."
+    },
+    "options": {
+      "label": "F&O options (NSE)",
+      "brokerage": {"type": "flat", "flat": 20},
+      "stt": {"buy_pct": 0, "sell_pct": 0.15},
+      "exchange_txn_pct": 0.03553,
+      "sebi_pct": 0.0001,
+      "stamp": {"buy_pct": 0.003, "cap_per_crore": 300},
+      "gst_pct": 18,
+      "dp_charge_per_scrip": 0,
+      "notes": "STT 0.15% on the sell premium; buying and exercising is 0.15% of intrinsic value."
+    }
+  },
+  "slippage": {
+    "basis": "assumption",
+    "default_bps": 10,
+    "note": "No fills exist yet, so slippage is an assumption, not a measurement. Every backtest is optimistic by at least this much until live execution records replace it.",
+    "suggested_bps": {
+      "large_cap_liquid": 5,
+      "mid_cap": 10,
+      "small_cap_illiquid": 25
+    }
+  }
+}

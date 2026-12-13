@@ -964,6 +964,104 @@ def constraints(symbol, product="cash"):
     }
 
 
+CHARGES_PATH = "/var/www/stock-analyses/data/broker_charges.json"
+
+
+def charge_schedule():
+    try:
+        with open(CHARGES_PATH) as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        return {"error": "charge schedule unavailable: %s" % exc}
+    doc["as_of"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    doc["note"] = ("A config file, not a data feed. It changes by circular, not by "
+                   "day; review monthly and after any exchange circular.")
+    return doc
+
+
+def _leg(amount, side, product, cfg):
+    """One execution's statutory and broker charges."""
+    turnover = amount
+    brokerage = 0.0
+    b = cfg.get("brokerage") or {}
+    if b.get("type") == "pct_capped":
+        brokerage = min(turnover * b.get("pct", 0) / 100, b.get("cap", 20))
+        brokerage = max(brokerage, b.get("min", 0))
+    elif b.get("type") == "flat":
+        brokerage = float(b.get("flat", 0))
+
+    stt = turnover * (cfg["stt"]["buy_pct"] if side == "buy" else cfg["stt"]["sell_pct"]) / 100
+    txn = turnover * cfg.get("exchange_txn_pct", 0) / 100
+    sebi = turnover * cfg.get("sebi_pct", 0) / 100
+    stamp = 0.0
+    if side == "buy":
+        st = cfg.get("stamp") or {}
+        stamp = min(turnover * st.get("buy_pct", 0) / 100,
+                    (st.get("cap_per_crore", 0) / 10000000.0) * turnover
+                    if st.get("cap_per_crore") else float("inf"))
+    gst = (brokerage + sebi + txn) * cfg.get("gst_pct", 18) / 100
+    dp = float(cfg.get("dp_charge_per_scrip") or 0) if side == "sell" else 0.0
+
+    total = brokerage + stt + txn + sebi + stamp + gst + dp
+    return {
+        "side": side, "turnover": round(turnover, 2),
+        "brokerage": round(brokerage, 2), "stt": round(stt, 2),
+        "exchange_txn": round(txn, 2), "sebi": round(sebi, 2),
+        "stamp": round(stamp, 2), "gst": round(gst, 2), "dp": round(dp, 2),
+        "total": round(total, 2),
+    }
+
+
+def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
+               slippage_bps=None):
+    """Round-trip cost and the move needed to break even.
+
+    Slippage is applied to both legs and reported separately, because it is an
+    assumption: until live fills exist there is no measured number. A backtest
+    that ignores it is optimistic by that amount.
+    """
+    sched = charge_schedule()
+    if "error" in sched:
+        return sched
+    products = sched.get("products") or {}
+    key = (product or "delivery").lower()
+    if key not in products:
+        return {"error": "unknown product", "products": sorted(products)}
+    cfg = products[key]
+
+    qty = float(qty)
+    price = float(price)
+    exit_price = float(exit_price) if exit_price else price
+    bps = sched["slippage"]["default_bps"] if slippage_bps is None else float(slippage_bps)
+
+    legs = [_leg(qty * price, "buy", key, cfg)]
+    legs.append(_leg(qty * exit_price, "sell", key, cfg))
+
+    gross = qty * (exit_price - price)
+    charges = sum(l["total"] for l in legs)
+    turnover = qty * price + qty * exit_price
+    slip = turnover * bps / 10000.0
+    net = gross - charges - slip
+
+    return {
+        "as_of": sched["as_of"],
+        "symbol": None,
+        "product": key, "label": cfg.get("label"),
+        "quantity": qty, "entry": price, "exit": exit_price,
+        "legs": legs,
+        "gross_pnl": round(gross, 2),
+        "charges_total": round(charges, 2),
+        "slippage_bps": bps,
+        "slippage_cost": round(slip, 2),
+        "net_pnl": round(net, 2),
+        "cost_pct_of_turnover": round((charges + slip) / turnover * 100, 4) if turnover else None,
+        "breakeven_move_pct": round((charges + slip) / (qty * price) * 100, 4) if qty and price else None,
+        "slippage_basis": sched["slippage"]["basis"],
+        "source": sched.get("source"),
+        "retrieved": sched.get("retrieved"),
+    }
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -2394,6 +2492,36 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Location', target)
             self.send_header('Cache-Control', 'no-store')
             self.end_headers()
+            return
+
+        # GET /api/costs  and  /api/costs/calc?qty=&price=&product=&exit_price=
+        if path in ('/api/costs', '/api/costs/calc'):
+            qs = parse_qs(urlparse(self.path).query)
+            if path == '/api/costs':
+                self._json_response(200, charge_schedule())
+                return
+            try:
+                qty = float((qs.get('qty') or ['1'])[0])
+                price = float((qs.get('price') or ['0'])[0])
+            except ValueError:
+                self._json_response(400, {'error': 'qty and price must be numbers'})
+                return
+            if price <= 0 or qty <= 0:
+                self._json_response(400, {'error': 'qty and price must be positive'})
+                return
+            exit_raw = (qs.get('exit_price') or [None])[0]
+            bps_raw = (qs.get('slippage_bps') or [None])[0]
+            doc = costs_calc(qty, price,
+                             (qs.get('product') or ['delivery'])[0],
+                             (qs.get('side') or ['buy'])[0],
+                             exit_raw, bps_raw)
+            if 'error' in doc:
+                self._json_response(400, doc)
+                return
+            doc['symbol'] = (qs.get('symbol') or [None])[0]
+            if doc['symbol']:
+                doc['symbol'] = doc['symbol'].upper()
+            self._json_response(200, doc)
             return
 
         # GET /api/constraints/SYMBOL  and  /api/constraints?type=asm|gsm|ban
