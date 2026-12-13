@@ -254,6 +254,189 @@ def nse_live(symbol):
         return None
 
 
+_calendar_cache = {"at": 0, "rows": None}
+
+
+def _calendar_rows(index="equities", max_age=600):
+    """Board-meeting calendar from NSE, cached for ten minutes.
+
+    This is one of the few NSE endpoints that only answers through the stealth
+    fetcher; a plain request gets a redirect and a browser gets an HTTP/2 error.
+    """
+    key = "_calendar_%s" % index
+    hit = _calendar_cache.get(key)
+    if hit and (time.time() - hit[0]) < max_age:
+        return hit[1]
+    raw = _obscura("https://www.nseindia.com/api/event-calendar?index=%s" % index)
+    rows = []
+    if raw:
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            data = []
+        if isinstance(data, list):
+            rows = data
+    _calendar_cache[key] = (time.time(), rows)
+    return rows
+
+
+def nse_calendar(start=None, end=None, symbol=None, index="equities", days=30):
+    """Upcoming board meetings, with the results dates called out."""
+    today = dt.date.today()
+    if not start:
+        start = today
+    if not end:
+        end = start + dt.timedelta(days=int(days))
+    rows = _calendar_rows(index)
+    if not rows and index == "equities":
+        rows = _calendar_rows("sme")
+
+    out, seen = [], set()
+    for r in rows:
+        stamp = (r.get("date") or "").strip()
+        try:
+            when = dt.datetime.strptime(stamp, "%d-%b-%Y").date()
+        except ValueError:
+            continue
+        if when < start or when > end:
+            continue
+        sym = (r.get("symbol") or "").strip().upper()
+        if symbol and sym != symbol.upper():
+            continue
+        purpose = (r.get("purpose") or "").strip()
+        key = (sym, when.isoformat(), purpose)
+        if key in seen:
+            continue
+        seen.add(key)
+        low = purpose.lower()
+        kind = ("results" if "financial result" in low else
+                "dividend" if "dividend" in low else
+                "fund_raising" if ("fund" in low or "rights" in low) else
+                "corporate_action" if ("split" in low or "bonus" in low) else
+                "other")
+        out.append({
+            "date": when.isoformat(),
+            "days_away": (when - today).days,
+            "symbol": sym,
+            "company": (r.get("company") or "").strip(),
+            "purpose": purpose,
+            "detail": (r.get("bm_desc") or "").strip(),
+            "kind": kind,
+            "is_results": kind == "results",
+        })
+    out.sort(key=lambda x: (x["date"], x["symbol"]))
+    return {
+        "from": start.isoformat(),
+        "to": end.isoformat(),
+        "index": index,
+        "count": len(out),
+        "results_count": sum(1 for x in out if x["is_results"]),
+        "source": "NSE event calendar via stealth fetch",
+        "note": "Board meetings and results dates from the exchange; a company "
+                "can add a meeting at short notice, so re-check the day before.",
+        "meetings": out,
+    }
+
+
+_results_cache = {}
+
+
+def _cells(row_html):
+    vals = re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row_html, re.S)
+    out = []
+    for v in vals:
+        txt = re.sub(r"<[^>]+>", " ", v)
+        txt = txt.replace("&nbsp;", " ").replace("&amp;", "&")
+        out.append(re.sub(r"\s+", " ", txt).strip())
+    return out
+
+
+def screener_results(symbol, quarters=8, consolidated=True):
+    """Quarterly results from Screener, which is public for listed companies.
+
+    The exchange tells you when results are due; Screener tells you what they
+    were. Both are needed: a date without the numbers is a reminder, not research.
+    """
+    sym = symbol.upper()
+    key = (sym, bool(consolidated))
+    hit = _results_cache.get(key)
+    if hit and (time.time() - hit[0]) < 1800:
+        return hit[1]
+    path = "consolidated/" if consolidated else ""
+    url = "https://www.screener.in/company/%s/%s" % (urllib.parse.quote(sym), path)
+    try:
+        html = urllib.request.urlopen(
+            urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+            timeout=30).read().decode("utf-8", "ignore")
+    except Exception as exc:                              # noqa: BLE001
+        return {"symbol": sym, "error": "screener fetch failed: %s" % exc,
+                "url": url}
+    m = re.search(r'<section[^>]*id="quarters".*?</section>', html, re.S)
+    if not m:
+        return {"symbol": sym, "error": "no quarterly table on the page",
+                "url": url, "hint": "the Screener slug may differ from the NSE symbol"}
+
+    section = m.group(0)
+    heads = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", section, re.S):
+        cells = _cells(row)
+        if not cells:
+            continue
+        if not heads and any(re.match(r"^[A-Z][a-z]{2} \d{4}$", c) for c in cells[1:]):
+            heads = [c for c in cells[1:]]
+            continue
+    rows = {}
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", section, re.S):
+        cells = _cells(row)
+        if len(cells) < 2:
+            continue
+        label = cells[0].replace("\u00a0", " ").strip()
+        if not label or label.lower().startswith("raw pdf"):
+            continue
+        vals = cells[1:]
+        if len(vals) >= len(heads) > 0:
+            rows[label] = vals[-len(heads):]
+
+    def pick(*names):
+        for n in names:
+            for label, vals in rows.items():
+                if label.lower().startswith(n.lower()):
+                    return vals
+        return None
+
+    def num(v):
+        try:
+            return float(v.replace(",", "").replace("%", "").strip())
+        except (ValueError, AttributeError):
+            return None
+
+    series = {
+        "sales": pick("Sales", "Revenue"),
+        "expenses": pick("Expenses"),
+        "operating_profit": pick("Operating Profit"),
+        "opm_pct": pick("OPM"),
+        "net_profit": pick("Net Profit"),
+        "eps": pick("EPS"),
+    }
+    out = []
+    for i, period in enumerate(heads):
+        item = {"period": period}
+        for name, vals in series.items():
+            item[name] = num(vals[i]) if vals and i < len(vals) else None
+        out.append(item)
+    out = out[-int(quarters):]
+    doc = {
+        "symbol": sym,
+        "company_url": url,
+        "basis": "consolidated" if consolidated else "standalone",
+        "count": len(out),
+        "source": "Screener quarterly results page",
+        "quarters": out,
+    }
+    _results_cache[key] = (time.time(), doc)
+    return doc
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -1670,6 +1853,42 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/results/SYMBOL?quarters=8&standalone=1
+        if path.startswith('/api/results/'):
+            sym = unquote(path[len('/api/results/'):].strip('/').split('/')[0]).upper()
+            if not sym:
+                self._json_response(400, {'error': 'pass a symbol: /api/results/RELIANCE'})
+                return
+            qs = parse_qs(urlparse(self.path).query)
+            try:
+                qn = max(1, min(int((qs.get('quarters') or ['8'])[0]), 20))
+            except ValueError:
+                qn = 8
+            standalone = (qs.get('standalone') or ['0'])[0] in ('1', 'true', 'yes')
+            doc = screener_results(sym, qn, not standalone)
+            self._json_response(200 if 'error' not in doc else 502, doc)
+            return
+
+        # GET /api/calendar?days=30&from=&to=&symbol=&index=
+        if path == '/api/calendar':
+            qs = parse_qs(urlparse(self.path).query)
+            def _date(key):
+                v = (qs.get(key) or [None])[0]
+                if not v:
+                    return None
+                try:
+                    return dt.date.fromisoformat(v)
+                except ValueError:
+                    return None
+            try:
+                days = max(1, min(int((qs.get('days') or ['30'])[0]), 365))
+            except ValueError:
+                days = 30
+            sym = (qs.get('symbol') or [None])[0]
+            idx = (qs.get('index') or ['equities'])[0]
+            self._json_response(200, nse_calendar(_date('from'), _date('to'), sym, idx, days))
             return
 
         # GET /api/news/SYMBOL?limit=25&days=30
