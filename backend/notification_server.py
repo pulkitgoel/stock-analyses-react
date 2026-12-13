@@ -546,15 +546,24 @@ def symbol_news(symbol, limit=25, days=30, name=None, want_canonical=False):
     resolve(related)
 
     def dedupe(batch):
-        seen_t, seen_u, out = set(), set(), []
+        """Filings dedupe on their document, headlines on their title.
+
+        Two different filings can share a subject line ("...informed the
+        Exchange about General Updates"); collapsing them by title silently
+        drops real disclosures from the primary record.
+        """
+        seen, out = set(), []
         for it in batch:
-            key = re.sub(r"[^a-z0-9]+", " ", (it.get("title") or "").lower())[:70].strip()
             uk = (it.get("url") or "").split("?")[0].rstrip("/")
-            if (key and key in seen_t) or (uk and uk in seen_u):
+            if it.get("kind") == "filing":
+                key = uk or ("%s|%s|%s" % (it.get("published_at"), it.get("source"),
+                                           (it.get("title") or "")[:80]))
+            else:
+                key = re.sub(r"[^a-z0-9]+", " ",
+                             (it.get("title") or "").lower())[:70].strip() or uk
+            if key in seen:
                 continue
-            seen_t.add(key)
-            if uk:
-                seen_u.add(uk)
+            seen.add(key)
             out.append(it)
         out.sort(key=lambda x: (x.get("published_at") or ""), reverse=True)
         return out

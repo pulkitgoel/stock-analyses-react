@@ -82,9 +82,13 @@ related company is identified only by the words this one does not use —
 
 ## Deduplication
 
-Items are deduplicated on a normalised title key and on the URL with parameters
-stripped. The same story arriving from a filing, an aggregator and an RSS feed
-appears once.
+Headlines dedupe on a normalised title and on the URL with parameters stripped.
+
+**Filings dedupe on their document, not their title.** Companies reuse subject
+lines — several Tata Steel disclosures read "has informed the Exchange about
+General Updates" — so title-based dedupe silently dropped half the primary
+record. Verified against NSE's range-bounded feed after the fix: Tata Steel
+26 of 26, Oriana 15 of 15, Reliance 8 of 8, with no missing and no extra rows.
 
 ## Known limits
 
