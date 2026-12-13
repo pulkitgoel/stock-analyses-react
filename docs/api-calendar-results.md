@@ -33,13 +33,27 @@ GET /api/calendar?symbol=RELIANCE
 `other`. `is_results` is the flag a swing trader actually needs, because a
 results date is overnight gap risk.
 
+Every response carries `as_of` (UTC fetch time) and every meeting carries its
+`source_url` (the NSE calendar) and `filings_url` (that symbol's announcement
+feed, where the board-meeting intimation sits).
+
+`detail_quality` marks the description text: `ok`, `absent`, or `unreliable`.
+NSE occasionally welds two sentences together — one meeting's description read
+"Preferential BaTo consider Fund Raising". Those are returned as `detail: null`
+with `unreliable`, because a welded string is worse than no string. `purpose`
+is unaffected and remains the clean field.
+
 **This endpoint needs the stealth fetcher.** A plain request to NSE's
 event-calendar gets a redirect and a browser gets an HTTP/2 protocol error. It is
 cached for ten minutes.
 
-**Coverage is short-dated.** NSE publishes near-term meetings — roughly the next
-two weeks — so a 60-day query returns only what the exchange has scheduled. A
-company can also add a meeting at short notice, so re-check the day before.
+**Coverage is short-dated.** NSE publishes near-term meetings, so a default
+30-day query can look empty in a quiet week and a 60-day query returns only what
+the exchange has scheduled. In mid-December the 30-day window had zero results
+meetings while the 60-day window already held three — India Cements on 16
+January, UltraTech on 18 January, Coforge on 22 January, each confirmed against
+its exchange filing. A company can also add a meeting at short notice, so
+re-check the day before.
 
 ## `GET /api/results/SYMBOL` — what
 
@@ -53,7 +67,18 @@ GET /api/results/TCS?standalone=1
 
 Verified: Reliance Sep 2026 sales ₹3,30,601 Cr, net profit ₹29,550 Cr, EPS ₹18.88;
 TCS Sep 2026 sales ₹73,188 Cr, net profit ₹13,934 Cr; Oriana Sep 2026 sales
-₹1,000 Cr, net profit ₹135 Cr.
+₹1,000 Cr, net profit ₹135 Cr. Also matched for HDFCBANK, INFY, ICICIBANK, SBIN,
+LT and ITC.
+
+**Units and accounting basis are explicit.** `units` states that sales, expenses,
+operating profit and net profit are ₹ crore, OPM is a percentage and EPS is ₹ per
+share. `basis_note` states the caveat that matters: Screener reports net profit
+after tax but **before minority interest**. HDFC Bank's ₹21,537 Cr is that figure;
+the consolidated result attributable to owners is ₹20,700 Cr. The exchange filing
+is the authority on the headline number.
+
+An unknown symbol returns **404** with a hint, not 502. A 502 now means Screener
+itself failed.
 
 ## Why both
 

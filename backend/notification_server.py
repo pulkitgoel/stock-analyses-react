@@ -22,6 +22,7 @@ import time
 import datetime as dt
 import logging
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -314,18 +315,29 @@ def nse_calendar(start=None, end=None, symbol=None, index="equities", days=30):
                 "fund_raising" if ("fund" in low or "rights" in low) else
                 "corporate_action" if ("split" in low or "bonus" in low) else
                 "other")
+        raw_detail = (r.get("bm_desc") or "").strip()
+        # NSE sometimes hands back two sentences welded together, e.g.
+        # "Preferential BaTo consider Fund Raising". A welded string is worse
+        # than no string, so it is dropped and flagged rather than shown clean.
+        welded = bool(re.search(r"[a-z][A-Z]", raw_detail))
         out.append({
             "date": when.isoformat(),
             "days_away": (when - today).days,
             "symbol": sym,
             "company": (r.get("company") or "").strip(),
             "purpose": purpose,
-            "detail": (r.get("bm_desc") or "").strip(),
+            "detail": None if welded else (raw_detail or None),
+            "detail_quality": "unreliable" if welded else ("ok" if raw_detail else "absent"),
             "kind": kind,
             "is_results": kind == "results",
+            "source": "NSE event calendar",
+            "source_url": "https://www.nseindia.com/companies-listing/corporate-filings-event-calendar",
+            "filings_url": ("https://www.nseindia.com/companies-listing/"
+                            "corporate-filings-announcements?symbol=%s" % sym),
         })
     out.sort(key=lambda x: (x["date"], x["symbol"]))
     return {
+        "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "from": start.isoformat(),
         "to": end.isoformat(),
         "index": index,
@@ -368,13 +380,23 @@ def screener_results(symbol, quarters=8, consolidated=True):
         html = urllib.request.urlopen(
             urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
             timeout=30).read().decode("utf-8", "ignore")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {"symbol": sym, "status": 404,
+                    "error": "unknown symbol on Screener",
+                    "hint": "the Screener slug may differ from the NSE symbol",
+                    "url": url}
+        return {"symbol": sym, "status": 502,
+                "error": "screener upstream error: HTTP %s" % exc.code, "url": url}
     except Exception as exc:                              # noqa: BLE001
-        return {"symbol": sym, "error": "screener fetch failed: %s" % exc,
-                "url": url}
+        return {"symbol": sym, "status": 502,
+                "error": "screener fetch failed: %s" % exc, "url": url}
     m = re.search(r'<section[^>]*id="quarters".*?</section>', html, re.S)
     if not m:
-        return {"symbol": sym, "error": "no quarterly table on the page",
-                "url": url, "hint": "the Screener slug may differ from the NSE symbol"}
+        return {"symbol": sym, "status": 404,
+                "error": "no quarterly table on the page",
+                "hint": "the Screener slug may differ from the NSE symbol",
+                "url": url}
 
     section = m.group(0)
     heads = []
@@ -427,10 +449,18 @@ def screener_results(symbol, quarters=8, consolidated=True):
     out = out[-int(quarters):]
     doc = {
         "symbol": sym,
+        "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "company_url": url,
         "basis": "consolidated" if consolidated else "standalone",
         "count": len(out),
         "source": "Screener quarterly results page",
+        "units": {"sales": "Rs crore", "expenses": "Rs crore",
+                  "operating_profit": "Rs crore", "opm_pct": "percent",
+                  "net_profit": "Rs crore", "eps": "Rs per share"},
+        "basis_note": ("Screener reports net profit after tax but before minority "
+                       "interest. For banks and holding companies this can differ "
+                       "from profit attributable to owners by a few percent; the "
+                       "exchange filing is the authority on the headline number."),
         "quarters": out,
     }
     _results_cache[key] = (time.time(), doc)
@@ -1868,7 +1898,7 @@ class Handler(BaseHTTPRequestHandler):
                 qn = 8
             standalone = (qs.get('standalone') or ['0'])[0] in ('1', 'true', 'yes')
             doc = screener_results(sym, qn, not standalone)
-            self._json_response(200 if 'error' not in doc else 502, doc)
+            self._json_response(int(doc.get("status", 200)), doc)
             return
 
         # GET /api/calendar?days=30&from=&to=&symbol=&index=
