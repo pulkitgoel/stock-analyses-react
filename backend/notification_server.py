@@ -788,6 +788,7 @@ def constraints(symbol):
                 "lower": quote.get("lower_circuit"),
                 "last": quote.get("last"),
                 "as_of": quote.get("timestamp"),
+                "as_of_note": "last trade time reported by the broker",
                 "source": "Kite Connect quote"}
         band_source = "kite"
 
@@ -805,9 +806,13 @@ def constraints(symbol):
         "price_band": band,
         "price_band_source": band_source,
         "price_band_note": (None if band else
-                            "NSE's circuit endpoint is blocked from this IP and "
-                            "bhavcopy does not carry bands; the broker feed is "
-                            "the only source. " + (kite_err or "")),
+                            ("NSE's circuit endpoint is blocked from this IP and "
+                             "bhavcopy does not carry bands; the broker feed is "
+                             "the only source. " +
+                             ("No broker quote exists for this symbol — it may be "
+                              "suspended, or absent from the broker's NSE list."
+                              if kite_err and "not in the kite response" in kite_err
+                              else (kite_err or "")))),
         "asm": asm,
         "gsm": gsm,
         "fno_ban": {"banned": sym in bans, "list_date": ban_date or None},

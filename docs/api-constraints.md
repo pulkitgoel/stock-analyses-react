@@ -52,11 +52,17 @@ Kite's quote payload carries `upper_circuit_limit` and `lower_circuit_limit`, so
 the endpoint asks the Azure function for them:
 
 ```json
-"price_band": {"upper": 1538.0, "lower": 1258.4, "last": 1284.7,
-               "as_of": "2026-12-14T15:29:58+0530",
+"price_band": {"upper": 1413.1, "lower": 1156.3, "last": 1284.7,
+               "as_of": "2026-12-11 17:24:41",
+               "as_of_note": "last trade time reported by the broker",
                "source": "Kite Connect quote"},
 "price_band_source": "kite"
 ```
+
+Verified live on 13 December 2026: RELIANCE 1156.30–1413.10 (10% either side of
+1284.70), TCS 2382.00–2911.20, AMBUJACEM 329.55–402.75. `as_of` is the broker's
+last-trade time, so outside a session it is the previous close's timestamp, not
+the fetch time.
 
 Three states, and the response never blurs them:
 
@@ -64,6 +70,7 @@ Three states, and the response never blurs them:
 |---|---|
 | `price_band` populated | broker answered; bands are current as of `as_of` |
 | `price_band: null`, `price_band_note` names the error | broker unreachable or token expired |
+| `price_band: null`, note says no broker quote exists | symbol suspended or absent from the broker's NSE list (A2ZINFRA, BE series, is one) |
 | `price_band: null`, note names the NSE block | no broker configured at all |
 
 The Kite access token expires around 06:00 IST every day, so a morning call can
