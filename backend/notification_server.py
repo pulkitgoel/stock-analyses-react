@@ -2059,6 +2059,10 @@ class Handler(BaseHTTPRequestHandler):
                 # ?at=2026-12-14T10:00%2B05:30 replays a fixed clock, so the
                 # phase ladder can be checked without waiting for the session.
                 stamp = (qs.get('at') or [None])[0]
+                # A literal "+" in a query string decodes to a space, so a pasted
+                # offset arrives as "10:00 05:30". Put it back rather than 400.
+                if stamp:
+                    stamp = re.sub(r"(\d{2}:\d{2})\s(\d{2}:\d{2})$", r"\1+\2", stamp)
                 when = None
                 if stamp:
                     try:

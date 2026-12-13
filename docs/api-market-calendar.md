@@ -50,10 +50,15 @@ Verified through the public API with `?at=`:
 ## Replaying a fixed clock
 
 ```
-GET /api/market/status?at=2026-12-14T10:00+05:30
+GET /api/market/status?at=2026-12-14T10:00%2B05:30
 ```
 
-`at` accepts ISO 8601; a timestamp without an offset is read as IST. The response
+Use `%2B` for the offset. A literal `+` in a query string decodes to a space, so
+it reaches the server as `10:00 05:30`; the server now repairs that rather than
+rejecting it, but the encoded form is the one to paste. A bare timestamp
+(`at=2026-12-14T10:00`) is read as IST, and a `Z` timestamp is converted from UTC.
+
+`at` accepts ISO 8601. The response
 sets `simulated: true` so a replayed result can never be mistaken for the live
 state. This exists so the phase ladder is testable from outside the server
 instead of only by reading the code.
