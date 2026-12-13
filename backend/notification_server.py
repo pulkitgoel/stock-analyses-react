@@ -467,6 +467,138 @@ def screener_results(symbol, quarters=8, consolidated=True):
     return doc
 
 
+_cal_cache = {"mtime": 0, "doc": None}
+CALENDAR_PATH = "/var/www/stock-analyses/data/market_calendar.json"
+
+
+def _market_calendar():
+    """Holiday list from disk, reloaded when the file changes."""
+    try:
+        mtime = os.path.getmtime(CALENDAR_PATH)
+    except OSError:
+        return {"segments": {}, "session": {}, "special_sessions": []}
+    if _cal_cache["doc"] is None or mtime != _cal_cache["mtime"]:
+        try:
+            with open(CALENDAR_PATH) as fh:
+                _cal_cache["doc"] = json.load(fh)
+            _cal_cache["mtime"] = mtime
+        except (OSError, ValueError):
+            return {"segments": {}, "session": {}, "special_sessions": []}
+    return _cal_cache["doc"]
+
+
+def _holiday_map(segment="CM"):
+    doc = _market_calendar()
+    out = {}
+    for h in (doc.get("segments", {}).get(segment) or []):
+        try:
+            d = dt.datetime.strptime(h["date"], "%d-%b-%Y").date()
+        except (ValueError, KeyError):
+            continue
+        out[d] = h.get("description") or "Market holiday"
+    return out
+
+
+def market_holidays(year=None, segment="CM"):
+    year = int(year or dt.date.today().year)
+    doc = _market_calendar()
+    rows = []
+    for h in (doc.get("segments", {}).get(segment) or []):
+        try:
+            d = dt.datetime.strptime(h["date"], "%d-%b-%Y").date()
+        except (ValueError, KeyError):
+            continue
+        if d.year != year:
+            continue
+        rows.append({"date": d.isoformat(), "weekday": h.get("weekday"),
+                     "description": h.get("description")})
+    rows.sort(key=lambda x: x["date"])
+    return {
+        "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "year": year, "segment": segment, "count": len(rows),
+        "source": doc.get("source"),
+        "calendar_generated_at": doc.get("generated_at"),
+        "note": "A yearly list plus clock logic, not a daily feed. Re-check the "
+                "exchange circulars for one-off session changes.",
+        "holidays": rows,
+    }
+
+
+def market_status(segment="CM", now=None):
+    """Is the exchange open right now, and when does it next open?
+
+    Getting this wrong is expensive: an order placed at 15:29 on an MIS
+    position is a forced square-off, not a trade.
+    """
+    doc = _market_calendar()
+    session = doc.get("session") or {}
+    now_ist = (now or dt.datetime.now(dt.timezone.utc)).astimezone(IST)
+    today = now_ist.date()
+    holidays = _holiday_map(segment)
+
+    def at(hhmm):
+        h, m = [int(x) for x in hhmm.split(":")]
+        return now_ist.replace(hour=h, minute=m, second=0, microsecond=0)
+
+    pre, opn, close = at(session.get("pre_open", "09:00")), at(session.get("open", "09:15")), at(session.get("close", "15:30"))
+    auction_end = at(session.get("closing_auction_end", "15:40"))
+
+    special = None
+    for s in (doc.get("special_sessions") or []):
+        if s.get("date") == today.isoformat():
+            special = s
+            break
+
+    reason, phase, is_open = None, "closed", False
+    if special:
+        opn, close = at(special.get("open", "18:15")), at(special.get("close", "19:15"))
+        pre = opn
+    if today in holidays:
+        phase, reason = "holiday", holidays[today]
+    elif today.weekday() >= 5:
+        phase, reason = "weekend", "Saturday" if today.weekday() == 5 else "Sunday"
+    elif now_ist < pre:
+        phase, reason = "pre_market", "before the pre-open window"
+    elif now_ist < opn:
+        phase = "pre_open"
+    elif now_ist <= close:
+        phase, is_open = "open", True
+    elif now_ist <= auction_end:
+        phase, reason = "closing_auction", "continuous trading ended at %s" % session.get("close", "15:30")
+    else:
+        phase, reason = "closed", "after the close"
+
+    nxt = None
+    probe = today
+    for _ in range(40):
+        if probe.weekday() < 5 and probe not in holidays:
+            if probe > today:
+                nxt = dt.datetime.combine(probe, dt.time(9, 15), tzinfo=IST)
+                break
+            if now_ist < close:
+                nxt = dt.datetime.combine(probe, dt.time(9, 15), tzinfo=IST)
+                break
+        probe += dt.timedelta(days=1)
+
+    return {
+        "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "now_ist": now_ist.strftime("%Y-%m-%dT%H:%M:%S%z"),
+        "date": today.isoformat(),
+        "weekday": today.strftime("%A"),
+        "segment": segment,
+        "is_open": is_open,
+        "phase": phase,
+        "reason": reason,
+        "special_session": special,
+        "session": session,
+        "holiday": ({"date": today.isoformat(), "description": holidays[today]}
+                    if today in holidays else None),
+        "next_open_ist": nxt.strftime("%Y-%m-%dT%H:%M:%S%z") if nxt else None,
+        "source": "local calendar from NSE holiday master",
+        "calendar_generated_at": doc.get("generated_at"),
+    }
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -1883,6 +2015,17 @@ class Handler(BaseHTTPRequestHandler):
             self._json_response(200, {
                 'source': 'TradingView scanner (delayed outside a paid plan)',
                 'direction': order, 'count': len(tv_rows(doc)), 'rows': tv_rows(doc)})
+            return
+
+        # GET /api/market/status and /api/market/holidays
+        if path in ('/api/market/status', '/api/market/holidays'):
+            qs = parse_qs(urlparse(self.path).query)
+            seg = (qs.get('segment') or ['CM'])[0].upper()
+            if path.endswith('/holidays'):
+                yr = (qs.get('year') or [None])[0]
+                self._json_response(200, market_holidays(yr, seg))
+            else:
+                self._json_response(200, market_status(seg))
             return
 
         # GET /api/results/SYMBOL?quarters=8&standalone=1
