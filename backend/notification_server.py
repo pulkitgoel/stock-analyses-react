@@ -719,6 +719,28 @@ def _ban_map():
     return names, trade_date
 
 
+def kite_quote(symbol):
+    """One quote from the Azure Kite function, or None if it cannot answer."""
+    base = settings_store.get('kite.func_url')
+    key = settings_store.get('kite.func_key')
+    if not base or not key:
+        return None, "kite function not configured"
+    url = "%s/api/quote?symbols=NSE:%s" % (base.rstrip('/'), urllib.parse.quote(symbol.upper()))
+    try:
+        raw = urllib.request.urlopen(
+            urllib.request.Request(url, headers={"X-Api-Key": key}),
+            timeout=20).read().decode("utf-8", "ignore")
+        doc = json.loads(raw)
+    except Exception as exc:                              # noqa: BLE001
+        return None, "kite function unreachable: %s" % str(exc)[:80]
+    if doc.get("error"):
+        return None, str(doc["error"])[:100]
+    q = (doc.get("quotes") or {}).get(symbol.upper())
+    if not q:
+        return None, "symbol not in the kite response"
+    return q, None
+
+
 def constraints(symbol):
     """Everything that can get an order rejected, for one symbol.
 
@@ -757,6 +779,18 @@ def constraints(symbol):
     if sym in bans:
         blockers.append("in the F&O ban list for %s" % (ban_date or "today"))
 
+    # Price bands exist only through a broker. Ask the Kite function; if the
+    # token has expired, say so instead of implying the scrip has no circuit.
+    quote, kite_err = kite_quote(sym)
+    band, band_source = None, None
+    if quote and (quote.get("upper_circuit") or quote.get("lower_circuit")):
+        band = {"upper": quote.get("upper_circuit"),
+                "lower": quote.get("lower_circuit"),
+                "last": quote.get("last"),
+                "as_of": quote.get("timestamp"),
+                "source": "Kite Connect quote"}
+        band_source = "kite"
+
     return {
         "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "symbol": sym,
@@ -768,10 +802,12 @@ def constraints(symbol):
             "delivery_only": delivery_only,
             "intraday_allowed": not delivery_only and bool(inst.get("tradable")),
         } if inst else None),
-        "price_band": None,
-        "price_band_note": ("NSE's circuit endpoint is blocked from this IP and "
-                            "bhavcopy does not carry bands. Only a broker is "
-                            "authoritative at order time."),
+        "price_band": band,
+        "price_band_source": band_source,
+        "price_band_note": (None if band else
+                            "NSE's circuit endpoint is blocked from this IP and "
+                            "bhavcopy does not carry bands; the broker feed is "
+                            "the only source. " + (kite_err or "")),
         "asm": asm,
         "gsm": gsm,
         "fno_ban": {"banned": sym in bans, "list_date": ban_date or None},
@@ -782,7 +818,7 @@ def constraints(symbol):
             "NSE corporate surveillance (ASM, GSM)",
             "NSE F&O ban file",
             "local instrument master",
-        ],
+        ] + (["Kite Connect quote (circuits)"] if band else []),
     }
 
 

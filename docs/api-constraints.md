@@ -41,16 +41,38 @@ GET /api/constraints?type=ban         6 scrips
 
 `order_ready` is false when any hard blocker applies. `blockers` says why.
 
-## What is not covered: price bands
+## Price bands come from the broker, when the broker is reachable
 
-`price_band` is **null**, deliberately. NSE's circuit endpoint (`quote-equity`)
-is blocked from this IP, plain and through the stealth browser, and bhavcopy
-carries prices and delivery but no bands. A guessed band would be worse than no
-band, because a wrong upper circuit looks like a valid target.
+NSE cannot supply them: the circuit endpoint (`quote-equity`) is blocked from this
+IP, plain and through the stealth browser, and bhavcopy carries prices and
+delivery but no bands. A guessed band would be worse than none, because a wrong
+upper circuit looks like a valid target.
 
-**Consequence:** an order cannot be priced against a circuit we cannot see. Paper
-mode stays the honest default, and only the broker is authoritative at order
-time.
+Kite's quote payload carries `upper_circuit_limit` and `lower_circuit_limit`, so
+the endpoint asks the Azure function for them:
+
+```json
+"price_band": {"upper": 1538.0, "lower": 1258.4, "last": 1284.7,
+               "as_of": "2026-12-14T15:29:58+0530",
+               "source": "Kite Connect quote"},
+"price_band_source": "kite"
+```
+
+Three states, and the response never blurs them:
+
+| State | Meaning |
+|---|---|
+| `price_band` populated | broker answered; bands are current as of `as_of` |
+| `price_band: null`, `price_band_note` names the error | broker unreachable or token expired |
+| `price_band: null`, note names the NSE block | no broker configured at all |
+
+The Kite access token expires around 06:00 IST every day, so a morning call can
+legitimately return no band until the token is refreshed. That is reported, not
+hidden.
+
+**Deployment note:** circuits require the current `function_app.py` — the quote
+response gained `upper_circuit` and `lower_circuit` fields. Redeploy with the zip
+command in `azure-kite-function/README.md` before expecting bands.
 
 ## Freshness
 
