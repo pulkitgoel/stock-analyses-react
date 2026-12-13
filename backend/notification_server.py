@@ -801,10 +801,31 @@ def constraints(symbol, product="cash"):
 
     series = (inst or {}).get("series")
     delivery_only = series in ("BE", "BZ")
-    exchange_eligible = bool(inst) and (series in ("EQ", "BE", "BZ"))
     broker_orderable = bool(inst) and bool(inst.get("tradable")) \
         and inst.get("tick_size") not in (None, "") \
         and inst.get("lot_size") not in (None, "")
+
+    # A missing master record is not the same as an unlisted company. NSE's own
+    # surveillance feeds are evidence of listing, so eligibility becomes
+    # "unknown" rather than "false" when one of them names the symbol.
+    evidence = []
+    if asm:
+        evidence.append("ASM")
+    if esm:
+        evidence.append("ESM")
+    if gsm:
+        evidence.append("GSM")
+    if sym in bans:
+        evidence.append("F&O ban list")
+    if inst:
+        status = "ok"
+        exchange_eligible = series in ("EQ", "BE", "BZ")
+    elif evidence:
+        status = "unmapped"
+        exchange_eligible = None
+    else:
+        status = "unknown_symbol"
+        exchange_eligible = None
 
     flags = []
 
@@ -813,9 +834,17 @@ def constraints(symbol, product="cash"):
                       "detail": detail})
 
     if not inst:
-        flag("UNKNOWN_INSTRUMENT", "both", "block",
-             "symbol is not in the local instrument master; nothing can be "
-             "confirmed, so it is treated as not orderable")
+        if evidence:
+            flag("UNMAPPED_INSTRUMENT", "both", "block",
+                 "absent from our instrument master, but NSE listing is evidenced "
+                 "by %s; exchange eligibility is unknown, and the broker has no "
+                 "routable record, so no order can be placed through our route"
+                 % ", ".join(evidence))
+        else:
+            flag("UNKNOWN_INSTRUMENT", "both", "block",
+                 "no record in the instrument master and no NSE surveillance "
+                 "listing; nothing can be confirmed, so it is treated as not "
+                 "orderable")
     if series == "BE":
         flag("TRADE_TO_TRADE", "cash", "caution",
              "BE series: 100% delivery, intraday square-off not allowed")
@@ -884,7 +913,8 @@ def constraints(symbol, product="cash"):
         "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "symbol": sym,
         "product": product,
-        "status": "ok" if inst else "unknown_symbol",
+        "status": status,
+        "listing_evidence": evidence,
         "exchange_eligible": exchange_eligible,
         "broker_orderable": broker_orderable,
         "instrument": ({

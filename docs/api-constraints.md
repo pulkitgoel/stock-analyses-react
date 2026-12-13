@@ -32,6 +32,21 @@ broker has no routable record, so `broker_orderable: false` and the order is
 blocked with that reason spelled out. A2ZINFRA is the same shape: BE series, no
 broker quote.
 
+## Three listing states, not two
+
+A missing master record is not proof that a company is unlisted.
+
+| `status` | `exchange_eligible` | Meaning |
+|---|---|---|
+| `ok` | true or false | in the instrument master; eligibility is known |
+| `unmapped` | `null` | absent from our master, but an NSE feed (ASM, ESM, GSM, ban) names it — it is listed, we just cannot route it |
+| `unknown_symbol` | `null` | no record anywhere |
+
+RFBL is the worked example: not in our master, but NSE's ESM list carries it, so
+`status: "unmapped"`, `listing_evidence: ["ESM"]`, `exchange_eligible: null`.
+The order is still blocked — `broker_orderable: false` — but the response no
+longer claims the exchange does not list it.
+
 ## Readiness is per product
 
 The F&O ban restricts **derivatives**, not cash equity. A ban blocks new
@@ -54,7 +69,8 @@ Every finding is a flag with `code`, `scope` (`cash`, `fno` or `both`),
 
 | Flag | Scope | Severity | Meaning |
 |---|---|---|---|
-| `UNKNOWN_INSTRUMENT` | both | block | not in the master; nothing confirmed, treated as not orderable |
+| `UNMAPPED_INSTRUMENT` | both | block | absent from our master but named by an NSE surveillance feed; eligibility unknown, broker cannot route |
+| `UNKNOWN_INSTRUMENT` | both | block | no record anywhere; nothing confirmed, treated as not orderable |
 | `BROKER_NOT_ROUTABLE` | both | block | exchange may allow it; our broker has no routable record |
 | `FNO_BAN` | fno | block | no new derivative positions; offsetting allowed; cash unaffected |
 | `TRADE_TO_TRADE` | cash | caution | BE series: 100% delivery, no intraday square-off |
