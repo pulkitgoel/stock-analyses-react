@@ -53,8 +53,15 @@ all, and the same is true of trade count, turnover and average price. So the
 current session has OHLCV from Kite and delivery null until the 18:45 ingest
 fills the completed row.
 
-Two endpoints, one contract: `/today` for a live partial bar, `/latest` and
-range queries for completed bhavcopy sessions with delivery.
+**After the close the bhavcopy outranks the broker candle.** Kite's daily candle
+freezes at the closing bell rather than settling: on 14 December it read 1281.90
+against NSE's 1283.70, with 4.7% of the volume missing, and it did not move for
+a minute while `as_of` advanced. So once the exchange file is ingested, `/today`
+returns the completed bhavcopy row instead — `complete: true`, `partial: false`,
+delivery populated, source `NSE bhavcopy (completed session)`.
+
+Two endpoints, one contract: `/today` for a live partial bar before the file
+lands, `/latest` and range queries for completed sessions with delivery.
 
 ## Special sessions are ingested too
 

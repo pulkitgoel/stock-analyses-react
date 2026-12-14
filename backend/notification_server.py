@@ -2589,6 +2589,27 @@ class Handler(BaseHTTPRequestHandler):
                 if not sym_t:
                     self._json_response(400, {'error': 'pass a symbol: /api/ohlcv/RELIANCE/today'})
                     return
+                # Once the bhavcopy file exists it outranks the broker candle:
+                # Kite's daily candle freezes at the close (verified 14 Dec:
+                # 1281.90 vs NSE 1283.70, volume 4.7% short).
+                today_iso = dt.datetime.now(IST).date().isoformat()
+                done = ohlcv_query(sym_t, today_iso, today_iso, 1)
+                if done:
+                    r = done[0]
+                    self._json_response(200, {
+                        'symbol': sym_t, 'date': r['date'],
+                        'open': r['open'], 'high': r['high'], 'low': r['low'],
+                        'close': r['close'], 'volume': r['volume'],
+                        'prev_close': r['prev_close'], 'avg_price': r['avg_price'],
+                        'avg_price_source': 'NSE bhavcopy average price',
+                        'delivery_qty': r['delivery_qty'],
+                        'delivery_pct': r['delivery_pct'],
+                        'delivery_available': True,
+                        'partial': False, 'complete': True,
+                        'source': 'NSE bhavcopy (completed session)',
+                        'as_of': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                    })
+                    return
                 bar, err = kite_today_bar(sym_t)
                 if not bar:
                     self._json_response(404, {'symbol': sym_t, 'error': 'no_current_session_bar',
