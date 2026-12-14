@@ -1063,16 +1063,20 @@ def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
 
 
 def live_intraday(symbol, interval="5minute", date=None):
-    """Today's intraday bars, fetched on demand while the session is running.
+    """Today's bars, fetched on demand, with machine-readable diagnostics.
 
-    The archive only holds sessions captured after the close, so a live request
-    would otherwise 404 all day. Kite first; Yahoo as the fallback.
+    Returns (bars, diag) where diag records what each upstream actually did.
+    No prose: a caller can branch on `status` values without parsing sentences.
     """
     sym = symbol.upper()
     want = date or dt.date.today().isoformat()
+    diag = {"kite": {"attempted": False, "bars": 0, "status": "not_tried", "error": None},
+            "yahoo": {"attempted": False, "bars": 0, "status": "not_tried", "error": None}}
+
     base = settings_store.get('kite.func_url')
     key = settings_store.get('kite.func_key')
     if base and key:
+        diag["kite"]["attempted"] = True
         url = ("%s/api/historical?symbol=%s&interval=%s&days=2"
                % (base.rstrip('/'), urllib.parse.quote(sym), interval))
         try:
@@ -1081,9 +1085,8 @@ def live_intraday(symbol, interval="5minute", date=None):
                 timeout=25).read().decode("utf-8", "ignore"))
             out = []
             for c in doc.get("candles") or []:
-                stamp = c.get("date")
                 try:
-                    when = dt.datetime.fromisoformat(str(stamp))
+                    when = dt.datetime.fromisoformat(str(c.get("date")))
                     if when.tzinfo is None:
                         when = when.replace(tzinfo=IST)
                 except ValueError:
@@ -1094,17 +1097,18 @@ def live_intraday(symbol, interval="5minute", date=None):
                             "open": c.get("open"), "high": c.get("high"),
                             "low": c.get("low"), "close": c.get("close"),
                             "volume": c.get("volume"), "source": "kite"})
+            diag["kite"]["bars"] = len(out)
+            diag["kite"]["status"] = "ok" if out else "no_current_session_bars"
             if out:
-                return out, "Kite Connect live (today)", None
-            kite_note = ("Kite returned no intraday bars for today's session "
-                         "(its 5-minute history stops at the previous close)")
+                return out, diag
         except Exception as exc:                          # noqa: BLE001
-            kite_note = "Kite unavailable: %s" % str(exc)[:80]
+            diag["kite"]["status"] = "error"
+            diag["kite"]["error"] = str(exc)[:120]
             log.info("live_intraday kite failed for %s: %s", sym, exc)
     else:
-        kite_note = "Kite broker is not configured"
+        diag["kite"]["status"] = "not_configured"
 
-    # Yahoo fallback: free, unofficial, roughly fifteen minutes behind.
+    diag["yahoo"]["attempted"] = True
     try:
         url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s.NS"
                "?range=1d&interval=5m" % urllib.parse.quote(sym))
@@ -1112,10 +1116,10 @@ def live_intraday(symbol, interval="5minute", date=None):
             urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
             timeout=20).read().decode("utf-8", "ignore"))
         res = ((doc.get("chart") or {}).get("result") or [None])[0]
+        out = []
         if res:
             q = (res.get("indicators") or {}).get("quote") or [{}]
             q = q[0] if q else {}
-            out = []
             for i, ts in enumerate(res.get("timestamp") or []):
                 def cell(key):
                     arr = q.get(key) or []
@@ -1129,11 +1133,14 @@ def live_intraday(symbol, interval="5minute", date=None):
                             "high": cell("high"), "low": cell("low"),
                             "close": cell("close"), "volume": cell("volume"),
                             "source": "yahoo"})
-            if out:
-                return out, "Yahoo chart API (live, ~15 min delayed)", kite_note
+        diag["yahoo"]["bars"] = len(out)
+        diag["yahoo"]["status"] = "ok" if out else "empty"
+        return out, diag
     except Exception as exc:                              # noqa: BLE001
+        diag["yahoo"]["status"] = "error"
+        diag["yahoo"]["error"] = str(exc)[:120]
         log.info("live_intraday yahoo failed for %s: %s", sym, exc)
-    return [], None, kite_note
+    return [], diag
 
 
 def _obscura(url, timeout=90):
@@ -2485,53 +2492,46 @@ class Handler(BaseHTTPRequestHandler):
                 limit = int((qs.get('limit') or ['500'])[0])
             except ValueError:
                 limit = 500
-            bars = intraday_query(sym, interval, date, max(1, min(limit, 2000)))
-            live_label = None
+            archive_bars = intraday_query(sym, interval, date, max(1, min(limit, 2000)))
+            bars = archive_bars
+            diag = None
+            served_by = "archive" if archive_bars else None
             if not bars:
-                # Today's session is not in the archive until 15:50, so fetch it.
+                # The archive only holds sessions captured after the close.
                 target = date or dt.date.today().isoformat()
                 if target == dt.date.today().isoformat():
                     kite_interval = {'1m': 'minute', '5m': '5minute',
                                      '15m': '15minute'}.get(interval, '5minute')
-                    bars, live_label, live_note = live_intraday(sym, kite_interval, target)
+                    bars, diag = live_intraday(sym, kite_interval, target)
                     bars = bars[:max(1, min(limit, 2000))]
+                    present = sorted({b.get('source') for b in bars if b.get('source')})
+                    served_by = present[0] if present else None
             if not bars:
-                self._json_response(404, {'error': 'no intraday bars for that symbol or date',
-                                          'symbol': sym, 'interval': interval, 'date': date,
-                                          'note': 'the archive holds completed sessions only; '
-                                                  'pass a past date, or retry during a session '
-                                                  'with a live broker token'})
+                self._json_response(404, {
+                    'symbol': sym, 'interval': interval, 'date': date,
+                    'error': 'no_bars',
+                    'archive_bars': 0,
+                    'upstreams': diag or {},
+                })
                 return
-            delayed = bool(live_label and live_label.startswith("Yahoo"))
+
+            present = sorted({b.get('source') for b in bars if b.get('source')})
+            exchange_sourced = 'kite' in present
             self._json_response(200, {
                 'symbol': sym,
                 'interval': interval,
-                'live': bool(live_label),
-                'exchange_sourced': bool(live_label and live_label.startswith("Kite")),
-                'delayed_minutes': 15 if delayed else 0,
-                'hint': ((live_note + "; bars come from Yahoo and lag about fifteen "
-                          "minutes") if delayed else None),
-                'source': live_label or 'Kite Connect archive (completed session)',
-                'source_note': (live_note if live_label else
-                                'Stored session captured after the close from Kite; '
-                                'exchange-sourced and complete.'),
-                'sources': {
-                    'primary': 'Kite Connect 5-minute bars, archived after each close',
-                    'live_path': 'today: Kite first, Yahoo second; archive: Kite only',
-                    'why': ('Kite is exchange-sourced and session-complete. It publishes '
-                            'no intraday history for a session still running, so Yahoo '
-                            'is the only live path and lags about fifteen minutes.'),
-                    'limitations': {
-                        'kite_intraday_today': 'no bars for the current session until it closes',
-                        'yahoo': 'unofficial, ~15 minutes delayed, occasional gaps',
-                        'nse_mcp': 'carries no intraday series at all',
-                    },
-                    'timezone': 'ts is UTC; IST is UTC+05:30',
-                },
                 'session': bars[-1]['ts'][:10],
                 'count': len(bars),
-                'sources_present': sorted({b.get('source') for b in bars if b.get('source')}),
                 'bars': bars,
+                'provenance': {
+                    'served_by': served_by,
+                    'exchange_sourced': exchange_sourced,
+                    'delayed_minutes': 0 if exchange_sourced else (15 if 'yahoo' in present else None),
+                    'archive_bars': len(archive_bars),
+                    'sources_present': present,
+                    'upstreams': diag or {},
+                    'timezone': 'bar ts is UTC; IST is UTC+05:30',
+                },
             })
             return
 

@@ -23,8 +23,29 @@ fetches the session on demand:
 1. **Kite** through the Azure function (`interval=5minute`), exchange bars
 2. **Yahoo** five-minute chart as the fallback, roughly fifteen minutes behind
 
-The response says which answered: `live: true` and a `source` naming Kite or
-Yahoo. A stored session still comes back as `live: false` from the archive.
+The response carries only machine-readable provenance — no prose that can go
+stale:
+
+```json
+"provenance": {
+  "served_by": "yahoo",
+  "exchange_sourced": false,
+  "delayed_minutes": 15,
+  "archive_bars": 0,
+  "sources_present": ["yahoo"],
+  "upstreams": {
+    "kite":  {"attempted": true, "bars": 0,  "status": "no_current_session_bars", "error": null},
+    "yahoo": {"attempted": true, "bars": 28, "status": "ok", "error": null}
+  },
+  "timezone": "bar ts is UTC; IST is UTC+05:30"
+}
+```
+
+`served_by` is `archive`, `kite` or `yahoo`. `kite.status` is one of `ok`,
+`no_current_session_bars`, `not_configured`, `error` or `not_tried`;
+`yahoo.status` is `ok`, `empty`, `error` or `not_tried`. A caller can branch on
+those values without parsing a sentence. For a stored session the block reads
+`served_by: archive`, `exchange_sourced: true`, `archive_bars: 2`.
 
 ```json
 {"symbol": "RELIANCE", "live": true, "count": 19,
