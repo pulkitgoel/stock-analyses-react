@@ -1,6 +1,75 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 14 Dec 2026",
+      "ticker": "DAL:UAL:CCL:XOM:CVX:MSFT:BPCL:HINDPETRO:IOC:ONGC:INDIGO",
+      "file": "policy-pulse-global-14-dec-2026.md",
+      "slug": "policy-pulse-global-14-dec-2026",
+      "date": "2026-12-14",
+      "tags": [
+        "policy-pulse",
+        "oil",
+        "japan",
+        "boj",
+        "asia"
+      ],
+      "summary": "Japan December tankan came in at +27, the highest since May 1991, and the BOJ is expected to raise its policy rate to 1.5 per cent on Friday the 18th; Brent fell 6 per cent on Friday and rebounded 1.4 per cent to $85.92, leaving BPCL down 1.44 per cent, Delta 2.69 per cent lower and ONGC the only oil name up, while a Microsoft Azure outage grounded more than 270 IndiGo flights.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 14 Dec 2026",
+      "ticker": "UNIONBANK:PNB:CENTRALBK:CANBK:BANKINDIA:MAHABANK:BANKBARODA:SBIN:HDFCBANK:ICICIBANK:ANGELONE:CDSL:MOTILALOFS:BSE:IIFL:BHEL",
+      "file": "policy-pulse-ministries-14-dec-2026.md",
+      "slug": "policy-pulse-ministries-14-dec-2026",
+      "date": "2026-12-14",
+      "tags": [
+        "policy-pulse",
+        "rbi",
+        "inflation",
+        "sebi",
+        "psu-banks"
+      ],
+      "summary": "November CPI rose to 6.17 per cent, above the RBI band for a second month, and the Supreme Court pension ruling put an estimated ₹3,524 crore of annual cost on PSU banks, sending Union Bank down 5.05 per cent and PNB 4.01 per cent while HDFC Bank rose 0.85 per cent; separately Angel One rose 4.72 per cent and CDSL 2.57 per cent on a report that the Budget may abolish LTCG tax and a SEBI board that is set to drop additional FPI disclosures on 22 December.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 14 Dec 2026",
+      "ticker": "MIRZAINT:AVANTIFEED:GOKEX:ARVIND:KPRMILL:WELSPUNLIV:TRIDENT:TITAN:KALYANKJIL:COROMANDEL:BHARATFORG:BALKRISIND:SUNPHARMA:CIPLA:TATASTEEL",
+      "file": "policy-pulse-modi-14-dec-2026.md",
+      "slug": "policy-pulse-modi-14-dec-2026",
+      "date": "2026-12-14",
+      "tags": [
+        "policy-pulse",
+        "india-canada",
+        "cepa",
+        "textiles",
+        "exports"
+      ],
+      "summary": "India and Canada concluded CEPA negotiations in Ottawa on Saturday and the first session after it bought the tariff-exposed names — Mirza International closed 17.0 per cent higher, Avanti Feeds 11.1 per cent and Gokaldas 3.5 per cent after being up 8 per cent in the morning — while Titan fell 0.9 per cent and the large mills barely moved, because the deal is signed in 2027 and the duties fall after that.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 14 Dec 2026",
+      "ticker": "NVDA:BA:NKE:STLA:GM:F:LMT:RTX:DJT",
+      "file": "policy-pulse-trump-us-14-dec-2026.md",
+      "slug": "policy-pulse-trump-us-14-dec-2026",
+      "date": "2026-12-14",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "g20",
+        "tariffs",
+        "nvidia",
+        "vietnam"
+      ],
+      "summary": "Trump is due to sign the Vietnam trade agreement at Doral on Monday, capping US tariffs at 20 per cent against the 35 per cent proposed, with Nike up 2.8 per cent while Mexico got no deal and a finding that its manufacturing policies are unreasonable, leaving Stellantis down 3.4 per cent; Nvidia was $128.02 as Commerce Secretary Lutnick prepares to testify on export controls on Thursday and Boeing fell 4.6 per cent on a failed 777X engine test.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Meesho: The Value-Commerce Machine Is Working, The Price Already Knows",
       "ticker": "MEESHO",
       "file": "meesho-value-commerce-deep-dive-dec10.md",

@@ -237,6 +237,23 @@
    "outcome": null,
    "verdict": "WATCH - 10.8x reported is 13.3x core once the 1,152 Cr H1 trading gain is stripped; best-ever Q2 (PAT +54%) but 40% of PBT is war-driven efficiency gain and a 253 Cr use-or-pay waiver sits in the same number; 22.6% ROCE, no bank debt and 10,459 Cr net cash now fund 26,685 Cr of petchem and Gopalpur capex; 25-point score 21.0 with the 336.30 breakout unconfirmed",
    "analysed_on": "2026-12-01"
+  },
+  {
+   "code": "FORCEMOT",
+   "name": "Force Motors Ltd.",
+   "band": "small",
+   "industry": "Automobile and Auto Components",
+   "gates": 6,
+   "added": "2026-12-14",
+   "price_at_add": 24620.0,
+   "status": "analysed",
+   "thesis": "",
+   "kill_criteria": "",
+   "review_on": "2027-12-14",
+   "slug": "radar/forcemot",
+   "outcome": null,
+   "verdict": "WATCH, not a buy at 24,620 - 36% ROCE, zero debt, 72-82% van share and volumes +23% in H1 are real, but 27.1x reported is 34.0x on clean earnings (FY26 held 211 Cr of MP government incentive and 85 Cr of one-off tax), the price is already at Haitong's 25,737 target, and a 52% seven-week run to 6.9% under the February high came on 30.2% average delivery with zero sessions above 45%; 25-point score 17.0 with critical Fails on delivery and breakout confirmation",
+   "analysed_on": "2026-12-14"
   }
  ]
 }

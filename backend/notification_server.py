@@ -2272,12 +2272,24 @@ def ohlcv_query(symbol, start=None, end=None, limit=None, series=None):
             con.close()
     except sqlite3.Error:
         return []
-    if limit:
-        rows = rows[-limit:]
     keys = ("date", "open", "high", "low", "close", "last_price", "prev_close",
             "avg_price", "volume", "turnover_lacs", "trades", "delivery_qty",
             "delivery_pct", "series")
-    return [dict(zip(keys, r)) for r in rows]
+    out = [dict(zip(keys, r)) for r in rows]
+    if not series:
+        # The table keeps every series (EQ, BE, T0, SM ...). One canonical bar
+        # per session: EQ first, then BE, BZ, RR, SME series, anything else.
+        rank = {"EQ": 0, "BE": 1, "BZ": 2, "RR": 3, "SM": 4, "ST": 5}
+        best = {}
+        for it in out:
+            rk = rank.get(it.get("series") or "", 9)
+            cur = best.get(it["date"])
+            if cur is None or rk < cur[0]:
+                best[it["date"]] = (rk, it)
+        out = [v[1] for _, v in sorted(best.items())]
+    if limit:
+        out = out[-limit:]
+    return out
 
 
 def load_instruments():

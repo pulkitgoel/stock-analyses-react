@@ -1,14 +1,138 @@
 {
- "week": "2026-W50",
- "generated": "2026-12-07",
- "picks": [],
+ "week": "2026-W51",
+ "generated": "2026-12-14",
+ "picks": [
+  {
+   "code": "FORCEMOT",
+   "name": "Force Motors Ltd.",
+   "band": "small",
+   "industry": "Automobile and Auto Components",
+   "score": 62.5,
+   "gates": 6,
+   "failed": [
+    "headroom"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b932,440 Cr",
+    "reinvestment": "ROCE 36.0%",
+    "durability": "5y sales CAGR 25.4%, margin stable",
+    "quality": "CFO/PAT 1.09x, debtors 8d",
+    "balance": "debt/equity 0.00",
+    "management": "promoter 61.6% (stable)",
+    "valuation": "P/E 31 vs industry 33"
+   },
+   "price": 24620.0,
+   "rs6m": 27.9
+  }
+ ],
  "rejected": [
+  {
+   "code": "AARTIPHARM",
+   "name": "Aarti Pharmalabs Ltd.",
+   "band": "micro",
+   "industry": "Healthcare",
+   "score": 77.0,
+   "gates": 3,
+   "failed": [
+    "reinvestment",
+    "durability",
+    "quality",
+    "management"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b910,744 Cr",
+    "reinvestment": "ROCE 10.7%",
+    "durability": "5y sales CAGR 12.5%, margin stable",
+    "quality": "CFO/PAT 1.02x, debtors 117d",
+    "balance": "debt/equity 0.40",
+    "management": "promoter 39.7% (falling)",
+    "valuation": "P/E 41 vs industry 33"
+   },
+   "price": 1184.8,
+   "rs6m": 75.1
+  },
+  {
+   "code": "ASAHIINDIA",
+   "name": "Asahi India Glass Ltd.",
+   "band": "small",
+   "industry": "Automobile and Auto Components",
+   "score": 76.5,
+   "gates": 1,
+   "failed": [
+    "headroom",
+    "reinvestment",
+    "durability",
+    "balance",
+    "management",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b931,155 Cr",
+    "reinvestment": "ROCE 11.5%",
+    "durability": "5y sales CAGR 12.1%, margin stable",
+    "quality": "CFO/PAT 0.92x, debtors 37d",
+    "balance": "debt/equity 0.54",
+    "management": "promoter 51.6% (falling)",
+    "valuation": "P/E 56 vs industry 27"
+   },
+   "price": 1222.1,
+   "rs6m": 28.6
+  },
+  {
+   "code": "NYKAA",
+   "name": "FSN E-Commerce Ventures Ltd.",
+   "band": "mid",
+   "industry": "Consumer Services",
+   "score": 70.2,
+   "gates": 3,
+   "failed": [
+    "headroom",
+    "reinvestment",
+    "balance",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b9107,890 Cr",
+    "reinvestment": "ROCE 17.2%",
+    "durability": "5y sales CAGR 24.5%, margin stable",
+    "quality": "CFO/PAT 1.97x, debtors 10d",
+    "balance": "debt/equity 0.92",
+    "management": "promoter 52.1% (stable)",
+    "valuation": "P/E 325 vs industry 47"
+   },
+   "price": 376.5,
+   "rs6m": 27.9
+  },
+  {
+   "code": "AKUMS",
+   "name": "Akums Drugs and Pharmaceuticals Ltd.",
+   "band": "micro",
+   "industry": "Healthcare",
+   "score": 70.0,
+   "gates": 4,
+   "failed": [
+    "reinvestment",
+    "durability",
+    "management"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b914,173 Cr",
+    "reinvestment": "ROCE 14.9%",
+    "durability": "5y sales CAGR 5.6%, margin stable",
+    "quality": "CFO/PAT 3.24x, debtors 67d",
+    "balance": "debt/equity 0.03",
+    "management": "promoter 75.3% (falling)",
+    "valuation": "P/E 38 vs industry 33"
+   },
+   "price": 900.5,
+   "rs6m": 34.8
+  },
   {
    "code": "AEGISLOG",
    "name": "Aegis Logistics Ltd.",
    "band": "small",
    "industry": "Oil Gas & Consumable Fuels",
-   "score": 78.0,
+   "score": 68.8,
    "gates": 2,
    "failed": [
     "headroom",
@@ -26,65 +150,64 @@
     "management": "promoter 53.7% (falling)",
     "valuation": "P/E 40 vs industry 40"
    },
-   "price": 1399.5,
-   "rs6m": 71.7
+   "price": 1398.2,
+   "rs6m": 38.3
   },
   {
-   "code": "AARTIPHARM",
-   "name": "Aarti Pharmalabs Ltd.",
-   "band": "micro",
-   "industry": "Healthcare",
-   "score": 73.8,
-   "gates": 3,
+   "code": "GABRIEL",
+   "name": "Gabriel India Ltd.",
+   "band": "small",
+   "industry": "Automobile and Auto Components",
+   "score": 67.5,
+   "gates": 4,
    "failed": [
-    "reinvestment",
-    "durability",
-    "quality",
-    "management"
+    "headroom",
+    "balance",
+    "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b99,205 Cr",
-    "reinvestment": "ROCE 10.7%",
-    "durability": "5y sales CAGR 12.5%, margin stable",
-    "quality": "CFO/PAT 1.02x, debtors 117d",
-    "balance": "debt/equity 0.40",
-    "management": "promoter 39.7% (falling)",
-    "valuation": "P/E 35 vs industry 32"
+    "headroom": "market cap \u20b927,996 Cr",
+    "reinvestment": "ROCE 25.6%",
+    "durability": "5y sales CAGR 19.1%, margin stable",
+    "quality": "CFO/PAT 0.85x, debtors 53d",
+    "balance": "debt/equity 0.60",
+    "management": "promoter 66.3% (stable)",
+    "valuation": "P/E 68 vs industry 27"
    },
-   "price": 1119.5,
-   "rs6m": 68.2
+   "price": 1460.9,
+   "rs6m": 30.7
   },
   {
-   "code": "SHREEJISPG",
-   "name": "Shreeji Shipping Global Ltd.",
-   "band": "micro",
-   "industry": "Services",
-   "score": 72.6,
+   "code": "ACUTAAS",
+   "name": "Acutaas Chemicals Ltd.",
+   "band": "small",
+   "industry": "Healthcare",
+   "score": 67.0,
    "gates": 3,
    "failed": [
-    "durability",
+    "headroom",
     "quality",
     "management",
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b915,147 Cr",
-    "reinvestment": "ROCE 27.9%",
-    "durability": "5y sales CAGR 7.5%, margin stable",
-    "quality": "CFO/PAT 1.24x, debtors 91d",
-    "balance": "debt/equity 0.32",
-    "management": "promoter 88.0% (falling)",
-    "valuation": "P/E 98 vs industry 9"
+    "headroom": "market cap \u20b934,795 Cr",
+    "reinvestment": "ROCE 31.6%",
+    "durability": "5y sales CAGR 25.1%, margin stable",
+    "quality": "CFO/PAT 0.67x, debtors 99d",
+    "balance": "debt/equity 0.01",
+    "management": "promoter 32.7% (falling)",
+    "valuation": "P/E 79 vs industry 33"
    },
-   "price": 929.7,
-   "rs6m": 86.6
+   "price": 4250.0,
+   "rs6m": 25.4
   },
   {
-   "code": "ASAHIINDIA",
-   "name": "Asahi India Glass Ltd.",
+   "code": "CRAFTSMAN",
+   "name": "Craftsman Automation Ltd.",
    "band": "small",
    "industry": "Automobile and Auto Components",
-   "score": 72.5,
+   "score": 66.5,
    "gates": 1,
    "failed": [
     "headroom",
@@ -95,269 +218,47 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b926,389 Cr",
-    "reinvestment": "ROCE 11.5%",
-    "durability": "5y sales CAGR 12.1%, margin stable",
-    "quality": "CFO/PAT 0.92x, debtors 37d",
-    "balance": "debt/equity 0.54",
-    "management": "promoter 51.6% (falling)",
-    "valuation": "P/E 47 vs industry 28"
+    "headroom": "market cap \u20b935,586 Cr",
+    "reinvestment": "ROCE 13.9%",
+    "durability": "5y sales CAGR 34.2%, margin compressing",
+    "quality": "CFO/PAT 0.99x, debtors 50d",
+    "balance": "debt/equity 0.71",
+    "management": "promoter 42.4% (falling)",
+    "valuation": "P/E 67 vs industry 27"
    },
-   "price": 1164.8,
-   "rs6m": 19.2
+   "price": 13606.0,
+   "rs6m": 42.8
   },
   {
-   "code": "RUBICON",
-   "name": "Rubicon Research Ltd.",
+   "code": "SAILIFE",
+   "name": "Sai Life Sciences Ltd.",
    "band": "small",
    "industry": "Healthcare",
-   "score": 69.8,
-   "gates": 3,
+   "score": 66.0,
+   "gates": 4,
    "failed": [
     "headroom",
-    "quality",
     "management",
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b932,800 Cr",
-    "reinvestment": "ROCE 28.4%",
-    "durability": "5y sales CAGR 46.2%, margin stable",
-    "quality": "CFO/PAT 0.63x, debtors 106d",
-    "balance": "debt/equity 0.35",
-    "management": "promoter 51.2% (falling)",
-    "valuation": "P/E 101 vs industry 32"
+    "headroom": "market cap \u20b942,818 Cr",
+    "reinvestment": "ROCE 19.6%",
+    "durability": "5y sales CAGR 22.2%, margin stable",
+    "quality": "CFO/PAT 1.35x, debtors 62d",
+    "balance": "debt/equity 0.23",
+    "management": "promoter 34.5% (falling)",
+    "valuation": "P/E 112 vs industry 33"
    },
-   "price": 1980.2,
-   "rs6m": 54.7
-  },
-  {
-   "code": "GESHIP",
-   "name": "Great Eastern Shipping Co. Ltd.",
-   "band": "small",
-   "industry": "Services",
-   "score": 69.6,
-   "gates": 3,
-   "failed": [
-    "reinvestment",
-    "durability",
-    "quality",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b921,863 Cr",
-    "reinvestment": "ROCE 15.8%",
-    "durability": "5y sales CAGR 12.1%, margin stable",
-    "quality": "CFO/PAT 0.76x, debtors 43d",
-    "balance": "debt/equity 0.06",
-    "management": "promoter 30.1% (stable)",
-    "valuation": "P/E 6 vs industry 10"
-   },
-   "price": 1683.7,
-   "rs6m": 5.0
-  },
-  {
-   "code": "NYKAA",
-   "name": "FSN E-Commerce Ventures Ltd.",
-   "band": "mid",
-   "industry": "Consumer Services",
-   "score": 69.3,
-   "gates": 3,
-   "failed": [
-    "headroom",
-    "reinvestment",
-    "balance",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b9100,473 Cr",
-    "reinvestment": "ROCE 17.2%",
-    "durability": "5y sales CAGR 24.5%, margin stable",
-    "quality": "CFO/PAT 1.97x, debtors 10d",
-    "balance": "debt/equity 0.92",
-    "management": "promoter 52.1% (stable)",
-    "valuation": "P/E 303 vs industry 53"
-   },
-   "price": 355.05,
-   "rs6m": 25.4
-  },
-  {
-   "code": "SYRMA",
-   "name": "Syrma SGS Technology Ltd.",
-   "band": "small",
-   "industry": "Capital Goods",
-   "score": 69.1,
-   "gates": 2,
-   "failed": [
-    "headroom",
-    "reinvestment",
-    "quality",
-    "management",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b931,341 Cr",
-    "reinvestment": "ROCE 16.8%",
-    "durability": "5y sales CAGR 37.9%, margin stable",
-    "quality": "CFO/PAT 0.63x, debtors 139d",
-    "balance": "debt/equity 0.27",
-    "management": "promoter 41.6% (falling)",
-    "valuation": "P/E 74 vs industry 31"
-   },
-   "price": 1608.3,
-   "rs6m": 21.1
-  },
-  {
-   "code": "CUPID",
-   "name": "Cupid Ltd.",
-   "band": "small",
-   "industry": "Fast Moving Consumer Goods",
-   "score": 67.6,
-   "gates": 4,
-   "failed": [
-    "headroom",
-    "quality",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b959,152 Cr",
-    "reinvestment": "ROCE 33.9%",
-    "durability": "5y sales CAGR 28.3%, margin stable",
-    "quality": "CFO/PAT 0.27x, debtors 103d",
-    "balance": "debt/equity 0.20",
-    "management": "promoter 47.7% (stable)",
-    "valuation": "P/E 349 vs industry 35"
-   },
-   "price": 439.9,
-   "rs6m": 210.9
-  },
-  {
-   "code": "AKUMS",
-   "name": "Akums Drugs and Pharmaceuticals Ltd.",
-   "band": "micro",
-   "industry": "Healthcare",
-   "score": 66.8,
-   "gates": 4,
-   "failed": [
-    "reinvestment",
-    "durability",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b911,911 Cr",
-    "reinvestment": "ROCE 14.9%",
-    "durability": "5y sales CAGR 5.6%, margin stable",
-    "quality": "CFO/PAT 3.24x, debtors 67d",
-    "balance": "debt/equity 0.03",
-    "management": "promoter 75.3% (falling)",
-    "valuation": "P/E 32 vs industry 32"
-   },
-   "price": 850.9,
-   "rs6m": 43.7
-  },
-  {
-   "code": "GABRIEL",
-   "name": "Gabriel India Ltd.",
-   "band": "small",
-   "industry": "Automobile and Auto Components",
-   "score": 66.5,
-   "gates": 4,
-   "failed": [
-    "headroom",
-    "balance",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b929,642 Cr",
-    "reinvestment": "ROCE 25.6%",
-    "durability": "5y sales CAGR 19.1%, margin stable",
-    "quality": "CFO/PAT 0.85x, debtors 53d",
-    "balance": "debt/equity 0.60",
-    "management": "promoter 66.3% (stable)",
-    "valuation": "P/E 72 vs industry 27"
-   },
-   "price": 1445.9,
-   "rs6m": 34.5
-  },
-  {
-   "code": "SHYAMMETL",
-   "name": "Shyam Metalics and Energy Ltd.",
-   "band": "small",
-   "industry": "Capital Goods",
-   "score": 66.1,
-   "gates": 4,
-   "failed": [
-    "headroom",
-    "reinvestment",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b936,686 Cr",
-    "reinvestment": "ROCE 13.0%",
-    "durability": "5y sales CAGR 15.2%, margin stable",
-    "quality": "CFO/PAT 1.48x, debtors 18d",
-    "balance": "debt/equity 0.11",
-    "management": "promoter 74.6% (falling)",
-    "valuation": "P/E 27 vs industry 20"
-   },
-   "price": 1344.4,
-   "rs6m": 24.3
-  },
-  {
-   "code": "UNIMECH",
-   "name": "Unimech Aerospace and Manufacturing Ltd.",
-   "band": "micro",
-   "industry": "Capital Goods",
-   "score": 65.1,
-   "gates": 4,
-   "failed": [
-    "reinvestment",
-    "quality",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b99,685 Cr",
-    "reinvestment": "ROCE 11.2%",
-    "durability": "5y sales CAGR 57.2%, margin stable",
-    "quality": "CFO/PAT 0.69x, debtors 98d",
-    "balance": "debt/equity 0.22",
-    "management": "promoter 79.8% (falling)",
-    "valuation": "P/E 110 vs industry 76"
-   },
-   "price": 1902.7,
-   "rs6m": 66.5
-  },
-  {
-   "code": "CPPLUS",
-   "name": "Aditya Infotech Ltd.",
-   "band": "small",
-   "industry": "Capital Goods",
-   "score": 65.1,
-   "gates": 3,
-   "failed": [
-    "headroom",
-    "quality",
-    "management",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b949,391 Cr",
-    "reinvestment": "ROCE 28.6%",
-    "durability": "5y sales CAGR 28.2%, margin stable",
-    "quality": "CFO/PAT 0.02x, debtors 121d",
-    "balance": "debt/equity 0.11",
-    "management": "promoter 71.8% (falling)",
-    "valuation": "P/E 80 vs industry 31"
-   },
-   "price": 4194.0,
-   "rs6m": 9.8
+   "price": 2014.2,
+   "rs6m": 55.6
   },
   {
    "code": "FLUOROCHEM",
    "name": "Gujarat Fluorochemicals Ltd.",
    "band": "mid",
    "industry": "Chemicals",
-   "score": 64.8,
+   "score": 66.0,
    "gates": 1,
    "failed": [
     "headroom",
@@ -376,39 +277,88 @@
     "management": "promoter 61.4% (falling)",
     "valuation": "P/E 84 vs industry 25"
    },
-   "price": 5180.3,
-   "rs6m": 35.6
+   "price": 5667.6,
+   "rs6m": 45.3
   },
   {
-   "code": "LOTUSDEV",
-   "name": "SRI LOTUS DEVELOPERS AND REALTY Ltd.",
-   "band": "micro",
-   "industry": "Realty",
-   "score": 64.4,
+   "code": "CUPID",
+   "name": "Cupid Ltd.",
+   "band": "small",
+   "industry": "Fast Moving Consumer Goods",
+   "score": 65.8,
    "gates": 4,
    "failed": [
+    "headroom",
+    "quality",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b959,152 Cr",
+    "reinvestment": "ROCE 33.9%",
+    "durability": "5y sales CAGR 28.3%, margin stable",
+    "quality": "CFO/PAT 0.27x, debtors 103d",
+    "balance": "debt/equity 0.20",
+    "management": "promoter 47.7% (stable)",
+    "valuation": "P/E 349 vs industry 35"
+   },
+   "price": 465.2,
+   "rs6m": 181.1
+  },
+  {
+   "code": "RUBICON",
+   "name": "Rubicon Research Ltd.",
+   "band": "small",
+   "industry": "Healthcare",
+   "score": 65.0,
+   "gates": 3,
+   "failed": [
+    "headroom",
     "quality",
     "management",
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b911,484 Cr",
-    "reinvestment": "ROCE 21.2%",
-    "durability": "5y sales CAGR 60.3%, margin stable",
-    "quality": "CFO/PAT -1.07x, debtors 157d",
-    "balance": "debt/equity 0.06",
-    "management": "promoter 79.9% (falling)",
-    "valuation": "P/E 39 vs industry 24"
+    "headroom": "market cap \u20b932,800 Cr",
+    "reinvestment": "ROCE 28.4%",
+    "durability": "5y sales CAGR 46.2%, margin stable",
+    "quality": "CFO/PAT 0.63x, debtors 106d",
+    "balance": "debt/equity 0.35",
+    "management": "promoter 51.2% (falling)",
+    "valuation": "P/E 101 vs industry 32"
    },
-   "price": 234.98,
-   "rs6m": 61.3
+   "price": 1979.8,
+   "rs6m": 43.1
+  },
+  {
+   "code": "SHYAMMETL",
+   "name": "Shyam Metalics and Energy Ltd.",
+   "band": "small",
+   "industry": "Capital Goods",
+   "score": 65.0,
+   "gates": 4,
+   "failed": [
+    "headroom",
+    "reinvestment",
+    "management"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b937,691 Cr",
+    "reinvestment": "ROCE 13.0%",
+    "durability": "5y sales CAGR 15.2%, margin stable",
+    "quality": "CFO/PAT 1.48x, debtors 18d",
+    "balance": "debt/equity 0.11",
+    "management": "promoter 74.6% (falling)",
+    "valuation": "P/E 28 vs industry 20"
+   },
+   "price": 1350.3,
+   "rs6m": 27.5
   },
   {
    "code": "INDHOTEL",
    "name": "Indian Hotels Co. Ltd.",
    "band": "mid",
    "industry": "Consumer Services",
-   "score": 63.3,
+   "score": 64.2,
    "gates": 4,
    "failed": [
     "headroom",
@@ -424,87 +374,15 @@
     "management": "promoter 38.1% (stable)",
     "valuation": "P/E 64 vs industry 27"
    },
-   "price": 905.85,
-   "rs6m": 27.8
-  },
-  {
-   "code": "HAPPYFORGE",
-   "name": "Happy Forgings Ltd.",
-   "band": "micro",
-   "industry": "Capital Goods",
-   "score": 63.1,
-   "gates": 4,
-   "failed": [
-    "quality",
-    "management",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b918,051 Cr",
-    "reinvestment": "ROCE 18.0%",
-    "durability": "5y sales CAGR 15.5%, margin stable",
-    "quality": "CFO/PAT 1.27x, debtors 93d",
-    "balance": "debt/equity 0.24",
-    "management": "promoter 78.4% (falling)",
-    "valuation": "P/E 51 vs industry 26"
-   },
-   "price": 1911.7,
-   "rs6m": 27.7
-  },
-  {
-   "code": "QPOWER",
-   "name": "QUALITY POWER ELECTRICAL EQUIPMENTS Ltd.",
-   "band": "micro",
-   "industry": "Capital Goods",
-   "score": 62.1,
-   "gates": 4,
-   "failed": [
-    "quality",
-    "management",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b914,105 Cr",
-    "reinvestment": "ROCE 31.7%",
-    "durability": "5y sales CAGR 42.4%, margin stable",
-    "quality": "CFO/PAT 0.36x, debtors 93d",
-    "balance": "debt/equity 0.07",
-    "management": "promoter 73.9% (falling)",
-    "valuation": "P/E 93 vs industry 30"
-   },
-   "price": 1712.4,
-   "rs6m": 45.9
-  },
-  {
-   "code": "AEROFLEX",
-   "name": "Aeroflex Industries Ltd.",
-   "band": "micro",
-   "industry": "Capital Goods",
-   "score": 62.1,
-   "gates": 4,
-   "failed": [
-    "quality",
-    "management",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b97,098 Cr",
-    "reinvestment": "ROCE 18.9%",
-    "durability": "5y sales CAGR 20.0%, margin stable",
-    "quality": "CFO/PAT 0.74x, debtors 107d",
-    "balance": "debt/equity 0.05",
-    "management": "promoter 65.5% (falling)",
-    "valuation": "P/E 79 vs industry 21"
-   },
-   "price": 505.5,
-   "rs6m": 10.4
+   "price": 920.25,
+   "rs6m": 25.7
   },
   {
    "code": "SUDEEPPHRM",
    "name": "Sudeep Pharma Ltd.",
    "band": "micro",
    "industry": "Chemicals",
-   "score": 61.8,
+   "score": 63.0,
    "gates": 4,
    "failed": [
     "quality",
@@ -520,15 +398,15 @@
     "management": "promoter 76.2% (falling)",
     "valuation": "P/E 89 vs industry 32"
    },
-   "price": 1479.0,
-   "rs6m": 86.0
+   "price": 1524.5,
+   "rs6m": 93.7
   },
   {
    "code": "AETHER",
    "name": "Aether Industries Ltd.",
    "band": "small",
    "industry": "Chemicals",
-   "score": 61.8,
+   "score": 63.0,
    "gates": 3,
    "failed": [
     "reinvestment",
@@ -545,39 +423,63 @@
     "management": "promoter 74.9% (falling)",
     "valuation": "P/E 99 vs industry 25"
    },
-   "price": 1871.8,
-   "rs6m": 54.5
+   "price": 1925.9,
+   "rs6m": 58.8
   },
   {
-   "code": "GRWRHITECH",
-   "name": "Garware Hi-Tech Films Ltd.",
+   "code": "LOTUSDEV",
+   "name": "SRI LOTUS DEVELOPERS AND REALTY Ltd.",
    "band": "micro",
-   "industry": "Capital Goods",
-   "score": 61.1,
+   "industry": "Realty",
+   "score": 62.5,
    "gates": 4,
    "failed": [
-    "durability",
     "quality",
+    "management",
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b918,072 Cr",
-    "reinvestment": "ROCE 18.1%",
-    "durability": "5y sales CAGR 12.8%, margin stable",
-    "quality": "CFO/PAT 0.65x, debtors 9d",
-    "balance": "debt/equity 0.00",
-    "management": "promoter 60.7% (stable)",
-    "valuation": "P/E 42 vs industry 19"
+    "headroom": "market cap \u20b911,484 Cr",
+    "reinvestment": "ROCE 21.2%",
+    "durability": "5y sales CAGR 60.3%, margin stable",
+    "quality": "CFO/PAT -1.07x, debtors 157d",
+    "balance": "debt/equity 0.06",
+    "management": "promoter 79.9% (falling)",
+    "valuation": "P/E 39 vs industry 24"
    },
-   "price": 7504.5,
-   "rs6m": 17.4
+   "price": 235.33,
+   "rs6m": 65.8
   },
   {
-   "code": "ACUTAAS",
-   "name": "Acutaas Chemicals Ltd.",
+   "code": "UNIMECH",
+   "name": "Unimech Aerospace and Manufacturing Ltd.",
+   "band": "micro",
+   "industry": "Capital Goods",
+   "score": 61.0,
+   "gates": 4,
+   "failed": [
+    "reinvestment",
+    "quality",
+    "management"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b99,685 Cr",
+    "reinvestment": "ROCE 11.2%",
+    "durability": "5y sales CAGR 57.2%, margin stable",
+    "quality": "CFO/PAT 0.69x, debtors 98d",
+    "balance": "debt/equity 0.22",
+    "management": "promoter 79.8% (falling)",
+    "valuation": "P/E 110 vs industry 76"
+   },
+   "price": 1896.2,
+   "rs6m": 53.8
+  },
+  {
+   "code": "CPPLUS",
+   "name": "Aditya Infotech Ltd.",
    "band": "small",
-   "industry": "Healthcare",
-   "score": 60.8,
+   "industry": "Capital Goods",
+   "score": 61.0,
    "gates": 3,
    "failed": [
     "headroom",
@@ -586,47 +488,23 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b932,150 Cr",
-    "reinvestment": "ROCE 31.6%",
-    "durability": "5y sales CAGR 25.1%, margin stable",
-    "quality": "CFO/PAT 0.67x, debtors 99d",
-    "balance": "debt/equity 0.01",
-    "management": "promoter 32.7% (falling)",
-    "valuation": "P/E 73 vs industry 32"
+    "headroom": "market cap \u20b949,391 Cr",
+    "reinvestment": "ROCE 28.6%",
+    "durability": "5y sales CAGR 28.2%, margin stable",
+    "quality": "CFO/PAT 0.02x, debtors 121d",
+    "balance": "debt/equity 0.11",
+    "management": "promoter 71.8% (falling)",
+    "valuation": "P/E 80 vs industry 31"
    },
-   "price": 4179.9,
-   "rs6m": 15.6
-  },
-  {
-   "code": "SAILIFE",
-   "name": "Sai Life Sciences Ltd.",
-   "band": "small",
-   "industry": "Healthcare",
-   "score": 59.8,
-   "gates": 4,
-   "failed": [
-    "headroom",
-    "management",
-    "valuation"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b938,394 Cr",
-    "reinvestment": "ROCE 19.6%",
-    "durability": "5y sales CAGR 22.2%, margin stable",
-    "quality": "CFO/PAT 1.35x, debtors 62d",
-    "balance": "debt/equity 0.23",
-    "management": "promoter 34.5% (falling)",
-    "valuation": "P/E 100 vs industry 32"
-   },
-   "price": 1864.8,
-   "rs6m": 47.2
+   "price": 4309.3,
+   "rs6m": 17.9
   },
   {
    "code": "ENTERO",
    "name": "Entero Healthcare Solutions Ltd.",
    "band": "micro",
    "industry": "Consumer Services",
-   "score": 59.3,
+   "score": 60.2,
    "gates": 3,
    "failed": [
     "reinvestment",
@@ -643,40 +521,138 @@
     "management": "promoter 52.4% (falling)",
     "valuation": "P/E 54 vs industry 44"
    },
-   "price": 1768.6,
-   "rs6m": 48.8
+   "price": 1768.7,
+   "rs6m": 45.9
   },
   {
-   "code": "DYNAMATECH",
-   "name": "Dynamatic Technologies Ltd.",
+   "code": "SHREEJISPG",
+   "name": "Shreeji Shipping Global Ltd.",
    "band": "micro",
-   "industry": "Capital Goods",
-   "score": 59.1,
+   "industry": "Services",
+   "score": 60.0,
    "gates": 3,
    "failed": [
-    "reinvestment",
     "durability",
-    "balance",
+    "quality",
+    "management",
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b99,988 Cr",
-    "reinvestment": "ROCE 10.2%",
-    "durability": "5y sales CAGR 6.7%, margin compressing",
-    "quality": "CFO/PAT 1.53x, debtors 72d",
-    "balance": "debt/equity 0.82",
-    "management": "promoter 41.5% (stable)",
-    "valuation": "P/E 132 vs industry 32"
+    "headroom": "market cap \u20b915,147 Cr",
+    "reinvestment": "ROCE 27.9%",
+    "durability": "5y sales CAGR 7.5%, margin stable",
+    "quality": "CFO/PAT 1.24x, debtors 91d",
+    "balance": "debt/equity 0.32",
+    "management": "promoter 88.0% (falling)",
+    "valuation": "P/E 98 vs industry 9"
    },
-   "price": 14707.0,
-   "rs6m": 29.5
+   "price": 923.45,
+   "rs6m": 81.4
   },
   {
-   "code": "HONASA",
-   "name": "Honasa Consumer Ltd.",
+   "code": "GLENMARK",
+   "name": "Glenmark Pharmaceuticals Ltd.",
+   "band": "mid",
+   "industry": "Healthcare",
+   "score": 60.0,
+   "gates": 4,
+   "failed": [
+    "headroom",
+    "durability",
+    "quality"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b985,108 Cr",
+    "reinvestment": "ROCE 39.8%",
+    "durability": "5y sales CAGR 5.3%, margin stable",
+    "quality": "CFO/PAT 2.37x, debtors 107d",
+    "balance": "debt/equity 0.13",
+    "management": "promoter 46.6% (stable)",
+    "valuation": "P/E 42 vs industry 32"
+   },
+   "price": 3019.6,
+   "rs6m": 29.2
+  },
+  {
+   "code": "SYRMA",
+   "name": "Syrma SGS Technology Ltd.",
    "band": "small",
-   "industry": "Fast Moving Consumer Goods",
-   "score": 58.6,
+   "industry": "Capital Goods",
+   "score": 60.0,
+   "gates": 2,
+   "failed": [
+    "headroom",
+    "reinvestment",
+    "quality",
+    "management",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b931,341 Cr",
+    "reinvestment": "ROCE 16.8%",
+    "durability": "5y sales CAGR 37.9%, margin stable",
+    "quality": "CFO/PAT 0.63x, debtors 139d",
+    "balance": "debt/equity 0.27",
+    "management": "promoter 41.6% (falling)",
+    "valuation": "P/E 74 vs industry 31"
+   },
+   "price": 1637.5,
+   "rs6m": 19.5
+  },
+  {
+   "code": "AUROPHARMA",
+   "name": "Aurobindo Pharma Ltd.",
+   "band": "mid",
+   "industry": "Healthcare",
+   "score": 60.0,
+   "gates": 4,
+   "failed": [
+    "headroom",
+    "reinvestment",
+    "durability"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b996,744 Cr",
+    "reinvestment": "ROCE 12.9%",
+    "durability": "5y sales CAGR 8.3%, margin stable",
+    "quality": "CFO/PAT 1.49x, debtors 77d",
+    "balance": "debt/equity 0.21",
+    "management": "promoter 51.9% (stable)",
+    "valuation": "P/E 26 vs industry 34"
+   },
+   "price": 1901.2,
+   "rs6m": 19.4
+  },
+  {
+   "code": "UNOMINDA",
+   "name": "UNO Minda Ltd.",
+   "band": "mid",
+   "industry": "Automobile and Auto Components",
+   "score": 59.5,
+   "gates": 4,
+   "failed": [
+    "headroom",
+    "management",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b982,924 Cr",
+    "reinvestment": "ROCE 19.6%",
+    "durability": "5y sales CAGR 22.1%, margin stable",
+    "quality": "CFO/PAT 1.22x, debtors 50d",
+    "balance": "debt/equity 0.40",
+    "management": "promoter 68.4% (falling)",
+    "valuation": "P/E 62 vs industry 27"
+   },
+   "price": 1436.0,
+   "rs6m": 26.0
+  },
+  {
+   "code": "QPOWER",
+   "name": "QUALITY POWER ELECTRICAL EQUIPMENTS Ltd.",
+   "band": "micro",
+   "industry": "Capital Goods",
+   "score": 58.0,
    "gates": 4,
    "failed": [
     "quality",
@@ -684,23 +660,23 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b917,143 Cr",
-    "reinvestment": "ROCE 19.2%",
-    "durability": "5y sales CAGR 23.8%, margin stable",
-    "quality": "CFO/PAT 0.50x, debtors 30d",
-    "balance": "debt/equity 0.09",
-    "management": "promoter 35.5% (falling)",
-    "valuation": "P/E 60 vs industry 34"
+    "headroom": "market cap \u20b914,105 Cr",
+    "reinvestment": "ROCE 31.7%",
+    "durability": "5y sales CAGR 42.4%, margin stable",
+    "quality": "CFO/PAT 0.36x, debtors 93d",
+    "balance": "debt/equity 0.07",
+    "management": "promoter 73.9% (falling)",
+    "valuation": "P/E 93 vs industry 30"
    },
-   "price": 554.7,
-   "rs6m": 23.3
+   "price": 1709.1,
+   "rs6m": 45.8
   },
   {
    "code": "YATHARTH",
    "name": "Yatharth Hospital & Trauma Care Services Ltd.",
    "band": "micro",
    "industry": "Healthcare",
-   "score": 56.8,
+   "score": 57.0,
    "gates": 3,
    "failed": [
     "reinvestment",
@@ -717,15 +693,114 @@
     "management": "promoter 55.8% (falling)",
     "valuation": "P/E 54 vs industry 50"
    },
-   "price": 1145.4,
-   "rs6m": 31.6
+   "price": 1098.2,
+   "rs6m": 21.0
   },
   {
-   "code": "GLENMARK",
-   "name": "Glenmark Pharmaceuticals Ltd.",
+   "code": "GESHIP",
+   "name": "Great Eastern Shipping Co. Ltd.",
+   "band": "small",
+   "industry": "Services",
+   "score": 57.0,
+   "gates": 3,
+   "failed": [
+    "reinvestment",
+    "durability",
+    "quality",
+    "management"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b921,863 Cr",
+    "reinvestment": "ROCE 15.8%",
+    "durability": "5y sales CAGR 12.1%, margin stable",
+    "quality": "CFO/PAT 0.76x, debtors 43d",
+    "balance": "debt/equity 0.06",
+    "management": "promoter 30.1% (stable)",
+    "valuation": "P/E 6 vs industry 10"
+   },
+   "price": 1582.9,
+   "rs6m": 4.2
+  },
+  {
+   "code": "HONASA",
+   "name": "Honasa Consumer Ltd.",
+   "band": "small",
+   "industry": "Fast Moving Consumer Goods",
+   "score": 56.8,
+   "gates": 4,
+   "failed": [
+    "quality",
+    "management",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b917,143 Cr",
+    "reinvestment": "ROCE 19.2%",
+    "durability": "5y sales CAGR 23.8%, margin stable",
+    "quality": "CFO/PAT 0.50x, debtors 30d",
+    "balance": "debt/equity 0.09",
+    "management": "promoter 35.5% (falling)",
+    "valuation": "P/E 60 vs industry 34"
+   },
+   "price": 526.35,
+   "rs6m": 17.5
+  },
+  {
+   "code": "DYNAMATECH",
+   "name": "Dynamatic Technologies Ltd.",
+   "band": "micro",
+   "industry": "Capital Goods",
+   "score": 55.0,
+   "gates": 3,
+   "failed": [
+    "reinvestment",
+    "durability",
+    "balance",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b99,988 Cr",
+    "reinvestment": "ROCE 10.2%",
+    "durability": "5y sales CAGR 6.7%, margin compressing",
+    "quality": "CFO/PAT 1.53x, debtors 72d",
+    "balance": "debt/equity 0.82",
+    "management": "promoter 41.5% (stable)",
+    "valuation": "P/E 132 vs industry 32"
+   },
+   "price": 14284.0,
+   "rs6m": 30.7
+  },
+  {
+   "code": "PDSL",
+   "name": "PDS Ltd.",
+   "band": "micro",
+   "industry": "Textiles",
+   "score": 54.5,
+   "gates": 3,
+   "failed": [
+    "reinvestment",
+    "durability",
+    "balance",
+    "management"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b96,584 Cr",
+    "reinvestment": "ROCE 12.5%",
+    "durability": "5y sales CAGR 10.5%, margin compressing",
+    "quality": "CFO/PAT 3.75x, debtors 46d",
+    "balance": "debt/equity 0.65",
+    "management": "promoter 61.4% (falling)",
+    "valuation": "P/E 51 vs industry 51"
+   },
+   "price": 460.25,
+   "rs6m": 40.8
+  },
+  {
+   "code": "GLAXO",
+   "name": "Glaxosmithkline Pharmaceuticals Ltd.",
    "band": "mid",
    "industry": "Healthcare",
-   "score": 56.8,
+   "score": 54.0,
    "gates": 4,
    "failed": [
     "headroom",
@@ -733,47 +808,74 @@
     "quality"
    ],
    "detail": {
-    "headroom": "market cap \u20b985,108 Cr",
-    "reinvestment": "ROCE 39.8%",
-    "durability": "5y sales CAGR 5.3%, margin stable",
-    "quality": "CFO/PAT 2.37x, debtors 107d",
-    "balance": "debt/equity 0.13",
-    "management": "promoter 46.6% (stable)",
-    "valuation": "P/E 42 vs industry 32"
+    "headroom": "market cap \u20b948,870 Cr",
+    "reinvestment": "ROCE 61.4%",
+    "durability": "5y sales CAGR 4.9%, margin stable",
+    "quality": "CFO/PAT 0.79x, debtors 26d",
+    "balance": "debt/equity 0.02",
+    "management": "promoter 75.0% (stable)",
+    "valuation": "P/E 43 vs industry 33"
    },
-   "price": 3015.6,
-   "rs6m": 29.2
+   "price": 2884.8,
+   "rs6m": 26.2
   },
   {
-   "code": "AUROPHARMA",
-   "name": "Aurobindo Pharma Ltd.",
-   "band": "mid",
+   "code": "GLAND",
+   "name": "Gland Pharma Ltd.",
+   "band": "small",
    "industry": "Healthcare",
-   "score": 56.8,
-   "gates": 4,
+   "score": 53.0,
+   "gates": 2,
    "failed": [
     "headroom",
     "reinvestment",
-    "durability"
+    "durability",
+    "quality",
+    "management"
    ],
    "detail": {
-    "headroom": "market cap \u20b996,744 Cr",
-    "reinvestment": "ROCE 12.9%",
-    "durability": "5y sales CAGR 8.3%, margin stable",
-    "quality": "CFO/PAT 1.49x, debtors 77d",
-    "balance": "debt/equity 0.21",
-    "management": "promoter 51.9% (stable)",
-    "valuation": "P/E 26 vs industry 34"
+    "headroom": "market cap \u20b954,793 Cr",
+    "reinvestment": "ROCE 15.1%",
+    "durability": "5y sales CAGR 10.0%, margin stable",
+    "quality": "CFO/PAT 0.83x, debtors 107d",
+    "balance": "debt/equity 0.02",
+    "management": "promoter 45.8% (falling)",
+    "valuation": "P/E 44 vs industry 33"
    },
-   "price": 1901.6,
-   "rs6m": 20.1
+   "price": 3320.5,
+   "rs6m": 37.1
+  },
+  {
+   "code": "KPRMILL",
+   "name": "K.P.R. Mill Ltd.",
+   "band": "mid",
+   "industry": "Textiles",
+   "score": 51.5,
+   "gates": 3,
+   "failed": [
+    "headroom",
+    "durability",
+    "management",
+    "valuation"
+   ],
+   "detail": {
+    "headroom": "market cap \u20b938,099 Cr",
+    "reinvestment": "ROCE 19.6%",
+    "durability": "5y sales CAGR 8.1%, margin stable",
+    "quality": "CFO/PAT 1.07x, debtors 35d",
+    "balance": "debt/equity 0.05",
+    "management": "promoter 67.5% (falling)",
+    "valuation": "P/E 37 vs industry 19"
+   },
+   "price": 1241.2,
+   "rs6m": 6.7
   },
   {
    "code": "ABDL",
    "name": "Allied Blenders and Distillers Ltd.",
    "band": "small",
    "industry": "Fast Moving Consumer Goods",
-   "score": 55.6,
+   "score": 50.8,
    "gates": 2,
    "failed": [
     "durability",
@@ -791,15 +893,15 @@
     "management": "promoter 79.0% (falling)",
     "valuation": "P/E 106 vs industry 27"
    },
-   "price": 876.1,
-   "rs6m": 40.9
+   "price": 819.7,
+   "rs6m": 17.5
   },
   {
    "code": "LODHA",
    "name": "Lodha Developers Ltd.",
    "band": "mid",
    "industry": "Realty",
-   "score": 55.4,
+   "score": 50.5,
    "gates": 3,
    "failed": [
     "headroom",
@@ -816,15 +918,15 @@
     "management": "promoter 70.3% (falling)",
     "valuation": "P/E 29 vs industry 24"
    },
-   "price": 1244.0,
-   "rs6m": 29.1
+   "price": 1205.7,
+   "rs6m": 24.3
   },
   {
    "code": "JYOTICNC",
    "name": "Jyoti CNC Automation Ltd.",
    "band": "small",
    "industry": "Capital Goods",
-   "score": 54.1,
+   "score": 50.0,
    "gates": 3,
    "failed": [
     "headroom",
@@ -841,39 +943,39 @@
     "management": "promoter 62.5% (falling)",
     "valuation": "P/E 82 vs industry 32"
    },
-   "price": 1119.3,
-   "rs6m": 66.5
+   "price": 1193.8,
+   "rs6m": 65.4
   },
   {
-   "code": "PARAS",
-   "name": "Paras Defence and Space Technologies Ltd.",
-   "band": "micro",
-   "industry": "Capital Goods",
-   "score": 52.1,
+   "code": "PERSISTENT",
+   "name": "Persistent Systems Ltd.",
+   "band": "mid",
+   "industry": "Information Technology",
+   "score": 49.8,
    "gates": 4,
    "failed": [
-    "reinvestment",
-    "quality",
-    "management"
+    "headroom",
+    "management",
+    "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b910,497 Cr",
-    "reinvestment": "ROCE 17.2%",
-    "durability": "5y sales CAGR 24.9%, margin stable",
-    "quality": "CFO/PAT 0.23x, debtors 278d",
-    "balance": "debt/equity 0.04",
-    "management": "promoter 53.2% (falling)",
-    "valuation": "P/E 103 vs industry 74"
+    "headroom": "market cap \u20b992,956 Cr",
+    "reinvestment": "ROCE 34.4%",
+    "durability": "5y sales CAGR 24.1%, margin stable",
+    "quality": "CFO/PAT 0.98x, debtors 82d",
+    "balance": "debt/equity 0.07",
+    "management": "promoter 30.3% (stable)",
+    "valuation": "P/E 50 vs industry 19"
    },
-   "price": 1533.5,
-   "rs6m": 49.7
+   "price": 6361.0,
+   "rs6m": 22.5
   },
   {
    "code": "SAREGAMA",
    "name": "Saregama India Ltd",
    "band": "micro",
    "industry": "Media Entertainment & Publication",
-   "score": 50.9,
+   "score": 49.2,
    "gates": 4,
    "failed": [
     "reinvestment",
@@ -889,90 +991,15 @@
     "management": "promoter 60.8% (stable)",
     "valuation": "P/E 48 vs industry 62"
    },
-   "price": 615.65,
-   "rs6m": 19.3
-  },
-  {
-   "code": "GLAND",
-   "name": "Gland Pharma Ltd.",
-   "band": "small",
-   "industry": "Healthcare",
-   "score": 49.8,
-   "gates": 2,
-   "failed": [
-    "headroom",
-    "reinvestment",
-    "durability",
-    "quality",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b955,478 Cr",
-    "reinvestment": "ROCE 15.1%",
-    "durability": "5y sales CAGR 10.0%, margin stable",
-    "quality": "CFO/PAT 0.83x, debtors 107d",
-    "balance": "debt/equity 0.02",
-    "management": "promoter 45.8% (falling)",
-    "valuation": "P/E 44 vs industry 32"
-   },
-   "price": 3438.4,
-   "rs6m": 41.3
-  },
-  {
-   "code": "PDSL",
-   "name": "PDS Ltd.",
-   "band": "micro",
-   "industry": "Textiles",
-   "score": 49.1,
-   "gates": 3,
-   "failed": [
-    "reinvestment",
-    "durability",
-    "balance",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b96,584 Cr",
-    "reinvestment": "ROCE 12.5%",
-    "durability": "5y sales CAGR 10.5%, margin compressing",
-    "quality": "CFO/PAT 3.75x, debtors 46d",
-    "balance": "debt/equity 0.65",
-    "management": "promoter 61.4% (falling)",
-    "valuation": "P/E 51 vs industry 51"
-   },
-   "price": 465.35,
-   "rs6m": 35.4
-  },
-  {
-   "code": "PCJEWELLER",
-   "name": "PC Jeweller Ltd.",
-   "band": "micro",
-   "industry": "Consumer Durables",
-   "score": 48.4,
-   "gates": 4,
-   "failed": [
-    "reinvestment",
-    "quality",
-    "management"
-   ],
-   "detail": {
-    "headroom": "market cap \u20b914,869 Cr",
-    "reinvestment": "ROCE 9.6%",
-    "durability": "5y sales CAGR 18.4%, margin stable",
-    "quality": "CFO/PAT -0.09x, debtors 69d",
-    "balance": "debt/equity 0.04",
-    "management": "promoter 39.1% (falling)",
-    "valuation": "P/E 17 vs industry 17"
-   },
-   "price": 15.16,
-   "rs6m": 55.2
+   "price": 576.85,
+   "rs6m": 16.8
   },
   {
    "code": "KALYANKJIL",
    "name": "Kalyan Jewellers India Ltd.",
    "band": "mid",
    "industry": "Consumer Durables",
-   "score": 47.4,
+   "score": 46.2,
    "gates": 4,
    "failed": [
     "headroom",
@@ -988,9 +1015,9 @@
     "management": "promoter 62.9% (stable)",
     "valuation": "P/E 44 vs industry 17"
    },
-   "price": 677.5,
-   "rs6m": 72.2
+   "price": 689.4,
+   "rs6m": 90.2
   }
  ],
- "considered": 59
+ "considered": 60
 }
