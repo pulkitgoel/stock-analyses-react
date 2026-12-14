@@ -1095,9 +1095,14 @@ def live_intraday(symbol, interval="5minute", date=None):
                             "low": c.get("low"), "close": c.get("close"),
                             "volume": c.get("volume"), "source": "kite"})
             if out:
-                return out, "Kite Connect live (today)"
+                return out, "Kite Connect live (today)", None
+            kite_note = ("Kite returned no intraday bars for today's session "
+                         "(its 5-minute history stops at the previous close)")
         except Exception as exc:                          # noqa: BLE001
+            kite_note = "Kite unavailable: %s" % str(exc)[:80]
             log.info("live_intraday kite failed for %s: %s", sym, exc)
+    else:
+        kite_note = "Kite broker is not configured"
 
     # Yahoo fallback: free, unofficial, roughly fifteen minutes behind.
     try:
@@ -1125,10 +1130,10 @@ def live_intraday(symbol, interval="5minute", date=None):
                             "close": cell("close"), "volume": cell("volume"),
                             "source": "yahoo"})
             if out:
-                return out, "Yahoo chart API (live, ~15 min delayed)"
+                return out, "Yahoo chart API (live, ~15 min delayed)", kite_note
     except Exception as exc:                              # noqa: BLE001
         log.info("live_intraday yahoo failed for %s: %s", sym, exc)
-    return [], None
+    return [], None, kite_note
 
 
 def _obscura(url, timeout=90):
@@ -2365,7 +2370,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json_response(503, {'error': 'instrument master not built yet'})
                 return
             items = doc.get('instruments', [])
-            sym = path.split('/api/instruments/', 1)[1].upper() if path.startswith('/api/instruments/') else None
+            sym = unquote(path.split('/api/instruments/', 1)[1]).upper() if path.startswith('/api/instruments/') else None
             if sym:
                 hit = next((i for i in items if i['symbol'] == sym), None)
                 self._json_response(200 if hit else 404, hit or {'error': 'unknown symbol', 'symbol': sym})
@@ -2467,7 +2472,7 @@ class Handler(BaseHTTPRequestHandler):
         #   /api/intraday/RELIANCE?interval=1m&limit=200
         if path == '/api/intraday' or path.startswith('/api/intraday/'):
             qs = parse_qs(urlparse(self.path).query)
-            sym = path[len('/api/intraday'):].strip('/').split('/')[0].upper()
+            sym = unquote(path[len('/api/intraday'):].strip('/').split('/')[0]).upper()
             if not sym:
                 self._json_response(400, {'error': 'pass a symbol: /api/intraday/RELIANCE'})
                 return
@@ -2488,7 +2493,7 @@ class Handler(BaseHTTPRequestHandler):
                 if target == dt.date.today().isoformat():
                     kite_interval = {'1m': 'minute', '5m': '5minute',
                                      '15m': '15minute'}.get(interval, '5minute')
-                    bars, live_label = live_intraday(sym, kite_interval, target)
+                    bars, live_label, live_note = live_intraday(sym, kite_interval, target)
                     bars = bars[:max(1, min(limit, 2000))]
             if not bars:
                 self._json_response(404, {'error': 'no intraday bars for that symbol or date',
@@ -2497,10 +2502,15 @@ class Handler(BaseHTTPRequestHandler):
                                                   'pass a past date, or retry during a session '
                                                   'with a live broker token'})
                 return
+            delayed = bool(live_label and live_label.startswith("Yahoo"))
             self._json_response(200, {
                 'symbol': sym,
                 'interval': interval,
                 'live': bool(live_label),
+                'exchange_sourced': bool(live_label and live_label.startswith("Kite")),
+                'delayed_minutes': 15 if delayed else 0,
+                'hint': ((live_note + "; bars come from Yahoo and lag about fifteen "
+                          "minutes") if delayed else None),
                 'source': live_label or 'Yahoo chart API capture (prototype, unofficial)',
                 'sources': {
                     'primary': 'Yahoo Finance v8 chart, 5-minute bars captured daily',
@@ -2860,7 +2870,7 @@ class Handler(BaseHTTPRequestHandler):
 
         # GET /api/depth/SYMBOL — five-level book with spread and imbalance
         if path.startswith('/api/depth/'):
-            sym = path[len('/api/depth/'):].strip('/').split('/')[0].upper()
+            sym = unquote(path[len('/api/depth/'):].strip('/').split('/')[0]).upper()
             if not sym:
                 self._json_response(400, {'error': 'pass a symbol: /api/depth/RELIANCE'})
                 return

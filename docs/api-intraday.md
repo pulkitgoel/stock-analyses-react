@@ -40,6 +40,15 @@ the 10:35 close at ₹1286.30 — waiting, not triggered.
 bars can lag and occasionally miss one. Read `source` before treating a live bar
 as fact.
 
+**Why live still says "delayed":** Kite's five-minute history does not include the
+current session — verified on 14 December at 10:50 IST: `interval=5minute&days=5`
+returned bars only to 11 Dec 15:25, while `interval=day` already carried 14 Dec.
+So during a session the exchange path has nothing to serve and Yahoo is the only
+live source, about fifteen minutes behind. That is a property of the broker's
+history API, not a token failure; `hint` now says which case applies.
+
+Symbols with an ampersand work when encoded (`M%26M`) and when not.
+
 ## Endpoints
 
 | Call | Returns |
