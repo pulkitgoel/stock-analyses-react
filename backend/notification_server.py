@@ -1062,6 +1062,75 @@ def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
     }
 
 
+def live_intraday(symbol, interval="5minute", date=None):
+    """Today's intraday bars, fetched on demand while the session is running.
+
+    The archive only holds sessions captured after the close, so a live request
+    would otherwise 404 all day. Kite first; Yahoo as the fallback.
+    """
+    sym = symbol.upper()
+    want = date or dt.date.today().isoformat()
+    base = settings_store.get('kite.func_url')
+    key = settings_store.get('kite.func_key')
+    if base and key:
+        url = ("%s/api/historical?symbol=%s&interval=%s&days=2"
+               % (base.rstrip('/'), urllib.parse.quote(sym), interval))
+        try:
+            doc = json.loads(urllib.request.urlopen(
+                urllib.request.Request(url, headers={"X-Api-Key": key}),
+                timeout=25).read().decode("utf-8", "ignore"))
+            out = []
+            for c in doc.get("candles") or []:
+                stamp = c.get("date")
+                try:
+                    when = dt.datetime.fromisoformat(str(stamp))
+                    if when.tzinfo is None:
+                        when = when.replace(tzinfo=IST)
+                except ValueError:
+                    continue
+                if when.astimezone(IST).date().isoformat() != want:
+                    continue
+                out.append({"ts": when.astimezone(dt.timezone.utc).isoformat(),
+                            "open": c.get("open"), "high": c.get("high"),
+                            "low": c.get("low"), "close": c.get("close"),
+                            "volume": c.get("volume"), "source": "kite"})
+            if out:
+                return out, "Kite Connect live (today)"
+        except Exception as exc:                          # noqa: BLE001
+            log.info("live_intraday kite failed for %s: %s", sym, exc)
+
+    # Yahoo fallback: free, unofficial, roughly fifteen minutes behind.
+    try:
+        url = ("https://query1.finance.yahoo.com/v8/finance/chart/%s.NS"
+               "?range=1d&interval=5m" % urllib.parse.quote(sym))
+        doc = json.loads(urllib.request.urlopen(
+            urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+            timeout=20).read().decode("utf-8", "ignore"))
+        res = ((doc.get("chart") or {}).get("result") or [None])[0]
+        if res:
+            q = (res.get("indicators") or {}).get("quote") or [{}]
+            q = q[0] if q else {}
+            out = []
+            for i, ts in enumerate(res.get("timestamp") or []):
+                def cell(key):
+                    arr = q.get(key) or []
+                    return arr[i] if i < len(arr) else None
+                if None in (cell("open"), cell("high"), cell("low"), cell("close")):
+                    continue
+                when = dt.datetime.fromtimestamp(ts, dt.timezone.utc)
+                if when.astimezone(IST).date().isoformat() != want:
+                    continue
+                out.append({"ts": when.isoformat(), "open": cell("open"),
+                            "high": cell("high"), "low": cell("low"),
+                            "close": cell("close"), "volume": cell("volume"),
+                            "source": "yahoo"})
+            if out:
+                return out, "Yahoo chart API (live, ~15 min delayed)"
+    except Exception as exc:                              # noqa: BLE001
+        log.info("live_intraday yahoo failed for %s: %s", sym, exc)
+    return [], None
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -2412,14 +2481,27 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 limit = 500
             bars = intraday_query(sym, interval, date, max(1, min(limit, 2000)))
+            live_label = None
+            if not bars:
+                # Today's session is not in the archive until 15:50, so fetch it.
+                target = date or dt.date.today().isoformat()
+                if target == dt.date.today().isoformat():
+                    kite_interval = {'1m': 'minute', '5m': '5minute',
+                                     '15m': '15minute'}.get(interval, '5minute')
+                    bars, live_label = live_intraday(sym, kite_interval, target)
+                    bars = bars[:max(1, min(limit, 2000))]
             if not bars:
                 self._json_response(404, {'error': 'no intraday bars for that symbol or date',
-                                          'symbol': sym, 'interval': interval, 'date': date})
+                                          'symbol': sym, 'interval': interval, 'date': date,
+                                          'note': 'the archive holds completed sessions only; '
+                                                  'pass a past date, or retry during a session '
+                                                  'with a live broker token'})
                 return
             self._json_response(200, {
                 'symbol': sym,
                 'interval': interval,
-                'source': 'Yahoo chart API capture (prototype, unofficial)',
+                'live': bool(live_label),
+                'source': live_label or 'Yahoo chart API capture (prototype, unofficial)',
                 'sources': {
                     'primary': 'Yahoo Finance v8 chart, 5-minute bars captured daily',
                     'why': 'Free and complete per session, but unofficial: occasional gaps, no depth, no delivery, 60-day upstream window.',

@@ -10,6 +10,36 @@ This is the difference between a prototype and something usable: Kite bars are
 exchange-sourced, session-complete, unrevised, and carry real volume. Yahoo was
 a stopgap; it is now the safety net.
 
+## Today's session is served live
+
+The archive holds completed sessions, captured at 15:50. Before that, a request
+for today used to return 404 — which made a live pipeline impossible: the market
+status said open, the quote was current, and there were no bars to confirm a
+breakout.
+
+Now, when the requested date is today and the archive has nothing, the endpoint
+fetches the session on demand:
+
+1. **Kite** through the Azure function (`interval=5minute`), exchange bars
+2. **Yahoo** five-minute chart as the fallback, roughly fifteen minutes behind
+
+The response says which answered: `live: true` and a `source` naming Kite or
+Yahoo. A stored session still comes back as `live: false` from the archive.
+
+```json
+{"symbol": "RELIANCE", "live": true, "count": 19,
+ "source": "Yahoo chart API (live, ~15 min delayed)",
+ "bars": [{"ts": "2026-12-14T03:45:00+00:00", "open": 1286.1, "close": 1281.5, ...}]}
+```
+
+Verified mid-session on 14 December: RELIANCE returned 19 bars from 09:15 IST,
+and the entry timer read the opening range as high ₹1291.50 / low ₹1279.30 with
+the 10:35 close at ₹1286.30 — waiting, not triggered.
+
+**The honest difference:** Kite bars are exchange-sourced and complete; Yahoo
+bars can lag and occasionally miss one. Read `source` before treating a live bar
+as fact.
+
 ## Endpoints
 
 | Call | Returns |
@@ -18,6 +48,7 @@ a stopgap; it is now the safety net.
 | `GET /api/intraday/RELIANCE?date=2026-12-11` | one session |
 | `GET /api/intraday/RELIANCE?interval=1m` | 1-minute, where captured |
 | `?limit=2000` | cap bars returned |
+| `?date=<today>` | **live**: today's bars, fetched on demand |
 
 ```json
 {
