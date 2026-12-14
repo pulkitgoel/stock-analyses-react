@@ -121,3 +121,15 @@ meeting moves.
 files something or has a board meeting. It reads the same NSE calendar and
 announcement feeds, so what it reports and what these endpoints return cannot
 disagree.
+
+### Staleness
+
+A results page can stop updating without error. `/api/results` therefore returns
+`latest_period`, `latest_period_end`, `age_days`, `stale` and `stale_note`. When
+the newest quarter is more than **180 days** old the response still carries the
+numbers but `usable` becomes `false` with `failure_class: "stale"` and
+`retryable: false` — text it as unusable financial context, not as a fetch
+failure.
+
+Live example: JUSTDIAL ended at Mar 2024 — `stale: true`, `age_days: 988` — while
+the stock still traded daily; TCS at Sep 2026 reads `stale: false`, 75 days.

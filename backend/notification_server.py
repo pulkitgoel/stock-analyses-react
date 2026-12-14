@@ -501,11 +501,38 @@ def screener_results(symbol, quarters=8, consolidated=True):
                 "error": "quarterly table present but not parsed",
                 "hint": "the layout for this company may differ; check the URL",
                 "url": url}
+    # A results page can stop updating without failing: JUSTDIAL returned six
+    # quarters ending Mar 2024 while the stock was still trading daily. An old
+    # last quarter is a coverage gap, so it is flagged rather than served as
+    # current financial context.
+    latest = out[-1]["period"] if out else None
+    latest_end = None
+    if latest:
+        try:
+            _m = dt.datetime.strptime(latest, "%b %Y")
+            import calendar as _cal
+            latest_end = _m.replace(
+                day=_cal.monthrange(_m.year, _m.month)[1]).date().isoformat()
+        except Exception:
+            latest_end = None
+    age_days = None
+    if latest_end:
+        age_days = (dt.datetime.now(dt.timezone.utc).date()
+                    - dt.date.fromisoformat(latest_end)).days
+    stale = age_days is not None and age_days > 180
     doc = {
-        "usable": True,
-        "failure_class": None,
+        "usable": not stale,
+        "failure_class": "stale" if stale else None,
+        "retryable": False if stale else None,
         "symbol": sym,
         "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "latest_period": latest,
+        "latest_period_end": latest_end,
+        "age_days": age_days,
+        "stale": stale,
+        "stale_note": (("latest reported quarter is %s, %d days old; older than "
+                        "180 days (two quarters) reads as stale" % (latest, age_days))
+                       if stale else None),
         "company_url": url,
         "basis": "consolidated" if consolidated else "standalone",
         "count": len(out),
