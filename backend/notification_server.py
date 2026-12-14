@@ -366,6 +366,7 @@ def nse_calendar(start=None, end=None, symbol=None, index="equities", days=30):
 
 
 _results_cache = {}
+_SCREENER_LAST = 0.0
 
 
 def _cells(row_html):
@@ -391,21 +392,42 @@ def screener_results(symbol, quarters=8, consolidated=True):
         return hit[1]
     path = "consolidated/" if consolidated else ""
     url = "https://www.screener.in/company/%s/%s" % (urllib.parse.quote(sym), path)
-    try:
-        html = urllib.request.urlopen(
-            urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
-            timeout=30).read().decode("utf-8", "ignore")
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return {"symbol": sym, "status": 404,
-                    "error": "unknown symbol on Screener",
-                    "hint": "the Screener slug may differ from the NSE symbol",
-                    "url": url}
+    # Screener throttles bursts. Pace requests and retry a 429 before giving up:
+    # a 502 that hides an upstream 429 makes a scan look like a data failure.
+    global _SCREENER_LAST
+    wait = 0.8 - (time.time() - _SCREENER_LAST)
+    if wait > 0:
+        time.sleep(wait)
+    _SCREENER_LAST = time.time()
+    html, last_exc = None, None
+    for attempt in (1, 2, 3):
+        try:
+            html = urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+                timeout=30).read().decode("utf-8", "ignore")
+            break
+        except urllib.error.HTTPError as exc:
+            last_exc = exc
+            if exc.code == 404:
+                return {"symbol": sym, "status": 404,
+                        "error": "unknown symbol on Screener",
+                        "hint": "the Screener slug may differ from the NSE symbol",
+                        "url": url}
+            if exc.code == 429 and attempt < 3:
+                time.sleep(2.5 * attempt)
+                continue
+            if exc.code == 429:
+                return {"symbol": sym, "status": 429,
+                        "error": "screener is rate-limiting (upstream 429)",
+                        "retry_after_seconds": 30, "url": url}
+            return {"symbol": sym, "status": 502,
+                    "error": "screener upstream error: HTTP %s" % exc.code, "url": url}
+        except Exception as exc:                          # noqa: BLE001
+            last_exc = exc
+            break
+    if html is None:
         return {"symbol": sym, "status": 502,
-                "error": "screener upstream error: HTTP %s" % exc.code, "url": url}
-    except Exception as exc:                              # noqa: BLE001
-        return {"symbol": sym, "status": 502,
-                "error": "screener fetch failed: %s" % exc, "url": url}
+                "error": "screener fetch failed: %s" % last_exc, "url": url}
     m = re.search(r'<section[^>]*id="quarters".*?</section>', html, re.S)
     if not m:
         return {"symbol": sym, "status": 404,
@@ -419,8 +441,11 @@ def screener_results(symbol, quarters=8, consolidated=True):
         cells = _cells(row)
         if not cells:
             continue
-        if not heads and any(re.match(r"^[A-Z][a-z]{2} \d{4}$", c) for c in cells[1:]):
-            heads = [c for c in cells[1:]]
+        if not heads and any(re.match(r"^[A-Z][a-z]{2} \d{4}", c) for c in cells[1:]):
+            # Some pages suffix each column with " (S)" or " (C)" for standalone
+            # or consolidated; strip it so the period label is clean.
+            heads = [re.sub(r"\s*\([A-Z]\)\s*$", "", c).strip()
+                     for c in cells[1:] if re.match(r"^[A-Z][a-z]{2} \d{4}", c)]
             continue
     rows = {}
     for row in re.findall(r"<tr[^>]*>(.*?)</tr>", section, re.S):
@@ -462,6 +487,13 @@ def screener_results(symbol, quarters=8, consolidated=True):
             item[name] = num(vals[i]) if vals and i < len(vals) else None
         out.append(item)
     out = out[-int(quarters):]
+    if not out:
+        # The table existed but no period row was matched: do not cache or
+        # return an empty 200, which reads as "no results" rather than a parse gap.
+        return {"symbol": sym, "status": 502,
+                "error": "quarterly table present but not parsed",
+                "hint": "the layout for this company may differ; check the URL",
+                "url": url}
     doc = {
         "symbol": sym,
         "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
