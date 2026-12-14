@@ -2512,8 +2512,67 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/intraday' or path.startswith('/api/intraday/'):
             qs = parse_qs(urlparse(self.path).query)
             sym = unquote(path[len('/api/intraday'):].strip('/').split('/')[0]).upper()
+
+            # Batch form: one request for up to 25 symbols. A 100-symbol scan
+            # otherwise pays a TLS handshake and a round trip per symbol, which
+            # is most of its wall time.
+            if not sym and (qs.get('symbols') or [None])[0]:
+                raw = (qs.get('symbols') or [''])[0]
+                wanted = [s.strip().upper() for s in raw.split(',') if s.strip()][:25]
+                if not wanted:
+                    self._json_response(400, {'error': 'no symbols'})
+                    return
+                interval = (qs.get('interval') or ['5m'])[0]
+                if interval not in ('1m', '5m', '15m'):
+                    self._json_response(400, {'error': 'interval must be 1m, 5m or 15m'})
+                    return
+                date = (qs.get('date') or [None])[0]
+                try:
+                    limit = int((qs.get('limit') or ['500'])[0])
+                except ValueError:
+                    limit = 500
+                limit = max(1, min(limit, 2000))
+                kite_interval = {'1m': 'minute', '5m': '5minute',
+                                 '15m': '15minute'}.get(interval, '5minute')
+                series, errors, counts = {}, {}, {}
+                for s in wanted:
+                    bars = intraday_query(s, interval, date, limit)
+                    served_by = 'archive' if bars else None
+                    diag = {}
+                    if not bars:
+                        target = date or dt.date.today().isoformat()
+                        if target == dt.date.today().isoformat():
+                            bars, diag = live_intraday(s, kite_interval, target)
+                            bars = bars[:limit]
+                            present = sorted({b.get('source') for b in bars if b.get('source')})
+                            served_by = present[0] if present else None
+                    if not bars:
+                        errors[s] = {'error': 'no_bars', 'upstreams': diag}
+                        continue
+                    present = sorted({b.get('source') for b in bars if b.get('source')})
+                    series[s] = bars
+                    counts[s] = {
+                        'bars': len(bars),
+                        'served_by': served_by,
+                        'exchange_sourced': 'kite' in present,
+                        'delayed_minutes': 0 if 'kite' in present else (15 if 'yahoo' in present else None),
+                        'upstreams': diag,
+                    }
+                self._json_response(200, {
+                    'date': date or dt.date.today().isoformat(),
+                    'interval': interval,
+                    'requested': len(wanted),
+                    'returned': len(series),
+                    'kite_symbols': sum(1 for v in counts.values() if v['exchange_sourced']),
+                    'series': series,
+                    'meta': counts,
+                    'errors': errors,
+                })
+                return
+
             if not sym:
-                self._json_response(400, {'error': 'pass a symbol: /api/intraday/RELIANCE'})
+                self._json_response(400, {'error': 'pass a symbol: /api/intraday/RELIANCE '
+                                                    'or ?symbols=A,B,C'})
                 return
             interval = (qs.get('interval') or ['5m'])[0]
             if interval not in ('1m', '5m', '15m'):

@@ -10,6 +10,33 @@ This is the difference between a prototype and something usable: Kite bars are
 exchange-sourced, session-complete, unrevised, and carry real volume. Yahoo was
 a stopgap; it is now the safety net.
 
+## Batch requests
+
+A per-symbol loop pays a TLS handshake and a round trip for every stock; a
+100-symbol scan spends more time on that than on Kite. The batch form returns up
+to 25 symbols in one response:
+
+```
+GET /api/intraday?symbols=RELIANCE,TCS,INFY&date=2026-12-14&interval=5m
+```
+
+```json
+{"date": "2026-12-14", "interval": "5m",
+ "requested": 3, "returned": 3, "kite_symbols": 3,
+ "series": {"RELIANCE": [ {"ts": "...", "open": 1286.1, "close": 1281.5} ]},
+ "meta": {"RELIANCE": {"bars": 36, "served_by": "kite",
+                        "exchange_sourced": true, "delayed_minutes": 0,
+                        "upstreams": {"kite": {"status": "ok", "attempts": 1}}}},
+ "errors": {}}
+```
+
+Measured on 14 December: **25 symbols in 18.4 s, all Kite, no errors** — about
+0.74 s per symbol, so a hundred symbols take roughly a minute in four requests
+instead of 256 seconds in a hundred.
+
+Per-symbol failures land in `errors` with the upstream detail, so a partial batch
+is diagnosable rather than just short.
+
 ## Today's session is served live
 
 The archive holds completed sessions, captured at 15:50. Before that, a request
@@ -79,6 +106,7 @@ Symbols with an ampersand work when encoded (`M%26M`) and when not.
 | `GET /api/intraday/RELIANCE?interval=1m` | 1-minute, where captured |
 | `?limit=2000` | cap bars returned |
 | `?date=<today>` | **live**: today's bars, fetched on demand |
+| `?symbols=A,B,C` (max 25) | **batch**: one response for many symbols |
 
 ```json
 {
