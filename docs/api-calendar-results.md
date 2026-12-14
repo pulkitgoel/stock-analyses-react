@@ -133,3 +133,12 @@ failure.
 
 Live example: JUSTDIAL ended at Mar 2024 — `stale: true`, `age_days: 988` — while
 the stock still traded daily; TCS at Sep 2026 reads `stale: false`, 75 days.
+
+### `quarters`
+
+`quarters` (default 8, max 13) caps how many trailing quarters are returned; the
+full series is cached per symbol and basis, so a later request with a different
+count is served from the same fetch. Before that fix the cache key ignored the
+count, so the first caller's slice was returned to everyone for 30 minutes.
+Ask for 5 or more when comparing the current quarter with the same quarter a
+year earlier.

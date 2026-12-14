@@ -386,10 +386,19 @@ def _screener_one(symbol, quarters=8, consolidated=True):
     were. Both are needed: a date without the numbers is a reminder, not research.
     """
     sym = symbol.upper()
+    # Cache the whole series; slice to `quarters` when returning. Keying the
+    # cache on the requested count meant one caller's slice was served to all
+    # later callers for 30 minutes, and keying it per count multiplied the
+    # Screener fetches.
     key = (sym, bool(consolidated))
     hit = _results_cache.get(key)
     if hit and (time.time() - hit[0]) < 1800:
-        return hit[1]
+        doc = hit[1]
+        if "quarters" in doc:
+            doc = dict(doc)
+            doc["quarters"] = doc["quarters"][-int(quarters):]
+            doc["count"] = len(doc["quarters"])
+        return doc
     path = "consolidated/" if consolidated else ""
     url = "https://www.screener.in/company/%s/%s" % (urllib.parse.quote(sym), path)
     # Screener throttles bursts. Pace requests and retry a 429 before giving up:
@@ -492,7 +501,6 @@ def _screener_one(symbol, quarters=8, consolidated=True):
         for name, vals in series.items():
             item[name] = num(vals[i]) if vals and i < len(vals) else None
         out.append(item)
-    out = out[-int(quarters):]
     if not out:
         # The table existed but no period row was matched: do not cache or
         # return an empty 200, which reads as "no results" rather than a parse gap.
@@ -547,7 +555,10 @@ def _screener_one(symbol, quarters=8, consolidated=True):
         "quarters": out,
     }
     _results_cache[key] = (time.time(), doc)
-    return doc
+    sliced = dict(doc)
+    sliced["quarters"] = doc["quarters"][-int(quarters):]
+    sliced["count"] = len(sliced["quarters"])
+    return sliced
 
 
 def screener_results(symbol, quarters=8, consolidated=True):
