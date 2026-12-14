@@ -1251,6 +1251,68 @@ def kite_today_bar(symbol):
     return None, "no bar for today yet"
 
 
+def backfill_intraday(symbol, date):
+    """Fetch one past session's 5-minute bars from Kite and store them.
+
+    The archive only holds symbols the nightly capture knew about. A symbol
+    outside that list, or one that was added later, used to return 404 for every
+    historical date even though Kite has the bars.
+    """
+    import sqlite3
+    sym = symbol.upper()
+    try:
+        target = dt.date.fromisoformat(str(date)[:10])
+    except ValueError:
+        return []
+    today = dt.datetime.now(IST).date()
+    days = (today - target).days + 2
+    if days > 100:
+        return []                                  # Kite keeps ~100 days of 5m
+    base = settings_store.get('kite.func_url')
+    key = settings_store.get('kite.func_key')
+    if not base or not key:
+        return []
+    token = (_instrument_rows().get(sym) or {}).get("instrument_token")
+    q = ("token=%s&symbol=%s" % (token, urllib.parse.quote(sym))) if token else \
+        ("symbol=%s" % urllib.parse.quote(sym))
+    url = "%s/api/historical?%s&interval=5minute&days=%d" % (base.rstrip('/'), q, days)
+    gap = _KITE_PACE["gap"] - (time.time() - _KITE_LAST["at"])
+    if gap > 0:
+        time.sleep(gap)
+    _KITE_LAST["at"] = time.time()
+    try:
+        doc = json.loads(urllib.request.urlopen(
+            urllib.request.Request(url, headers={"X-Api-Key": key}),
+            timeout=30).read().decode("utf-8", "ignore"))
+    except Exception as exc:                              # noqa: BLE001
+        if "429" in str(exc) or "too many" in str(exc).lower():
+            _KITE_PACE["gap"] = min(_KITE_PACE["gap"] * 1.6, 1.5)
+        return []
+    rows = []
+    for c in doc.get("candles") or []:
+        try:
+            when = dt.datetime.fromisoformat(str(c.get("date")))
+        except ValueError:
+            continue
+        if when.astimezone(IST).date() != target:
+            continue
+        rows.append((sym, "5m", when.astimezone(dt.timezone.utc).isoformat(timespec="seconds"),
+                     float(c["open"]), float(c["high"]), float(c["low"]),
+                     float(c["close"]), int(c.get("volume") or 0), "kite"))
+    if not rows:
+        return []
+    try:
+        con = sqlite3.connect(INTRADAY_PATH, timeout=20)
+        con.executemany("INSERT OR REPLACE INTO bars (symbol, interval, ts, open, high,"
+                        " low, close, volume, source) VALUES (?,?,?,?,?,?,?,?,?)", rows)
+        con.commit()
+        con.close()
+    except sqlite3.Error as exc:
+        log.warning("backfill store failed for %s: %s", sym, exc)
+    keys = ("ts", "open", "high", "low", "close", "volume", "source")
+    return [dict(zip(keys, r[2:])) for r in rows]
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -2747,7 +2809,12 @@ class Handler(BaseHTTPRequestHandler):
             if not bars:
                 # The archive only holds sessions captured after the close.
                 target = date or dt.date.today().isoformat()
-                if target == dt.date.today().isoformat():
+                if target != dt.date.today().isoformat():
+                    # A past session missing from the archive: ask Kite once and
+                    # keep it, instead of 404ing on data the broker does hold.
+                    bars = backfill_intraday(sym, target)
+                    served_by = "kite" if bars else None
+                if not bars and target == dt.date.today().isoformat():
                     kite_interval = {'1m': 'minute', '5m': '5minute',
                                      '15m': '15minute'}.get(interval, '5minute')
                     bars, diag = live_intraday(sym, kite_interval, target)
