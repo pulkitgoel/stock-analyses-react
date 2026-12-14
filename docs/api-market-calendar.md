@@ -72,6 +72,19 @@ calendar would miss.
 `calendar_generated_at` tells you when the list was fetched. A list refreshed a
 year ago is still correct unless a circular changed it.
 
+## Special sessions
+
+`special_sessions` in the calendar marks days that are not normal weekdays —
+Budget Saturdays (1 Feb 2025, 1 Feb 2026, 09:15–15:30) and Muhurat trading
+(8 Nov 2026, 18:15–19:15). The status endpoint treats them as trading days and
+uses their own hours:
+
+```
+?at=2026-02-01T10:00  -> open,  special "Union Budget session (Saturday)"
+?at=2026-11-08T18:30  -> open,  special "Muhurat trading"
+?at=2026-11-08T12:00  -> pre_market (before the 18:15 open)
+```
+
 ## Refresh
 
 `~/.hermes/scripts/market-calendar-fetch.py` pulls NSE's holiday master through

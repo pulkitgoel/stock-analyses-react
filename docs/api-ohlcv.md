@@ -21,6 +21,19 @@ for 2024 and receiving June 2026 would misreport coverage.
 
 Verified: `?from=2026-12-01&to=2026-12-11` returns exactly 9 sessions.
 
+## Special sessions are ingested too
+
+Budget Saturdays (1 Feb 2025, 1 Feb 2026) and Muhurat (8 Nov 2026) are real
+sessions with real bhavcopy files. The ingester used to skip every weekend
+unconditionally; it now keeps a `SPECIAL_SESSIONS` set and `--date` always tries.
+Backfilled: 2,732 rows for 2025-02-01, 3,078 for 2026-02-01, 3,474 for 2026-11-08.
+
+Verified in the series: RELIANCE 6 Nov ₹1,320.00 → **8 Nov ₹1,324.00** → 9 Nov
+₹1,324.40.
+
+Default response is now **300 bars** (enough for a 200-day average); a range
+query returns the whole window.
+
 ## Sync health
 
 `--verify` exits **2** and prints `STALE: newest bar is <date>, N days old` when

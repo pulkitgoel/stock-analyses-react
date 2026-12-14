@@ -73,6 +73,13 @@ Worked examples, both verified:
 - **Bonus 1:1** (Reliance, 2017 and 2024): `price_factor 0.5`, `volume_factor 2.0`
 - **Dividend**: `price_factor 1.0` — no price restatement, only a total-return adjustment
 
+## Dates are ISO and the range is enforced
+
+Every `ex_date` and `record_date` is normalised to `YYYY-MM-DD`, whichever format
+the feed used, and rows outside `from`/`to` are dropped locally. Some upstream
+responses return their full history regardless of the window; the endpoint does
+not pass that through.
+
 ## record_date is filled from the raw feed
 
 The MCP returns no record date at all. The raw NSE feed does — but only when the

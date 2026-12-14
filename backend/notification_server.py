@@ -573,9 +573,9 @@ def market_status(segment="CM", now=None, simulated=False):
     if special:
         opn, close = at(special.get("open", "18:15")), at(special.get("close", "19:15"))
         pre = opn
-    if today in holidays:
+    if today in holidays and not special:
         phase, reason = "holiday", holidays[today]
-    elif today.weekday() >= 5:
+    elif today.weekday() >= 5 and not special:
         phase, reason = "weekend", "Saturday" if today.weekday() == 5 else "Sunday"
     elif now_ist < pre:
         phase, reason = "pre_market", "before the pre-open window"
@@ -599,7 +599,8 @@ def market_status(segment="CM", now=None, simulated=False):
     nxt = None
     probe = today
     for _ in range(40):
-        if probe.weekday() < 5 and probe not in holidays:
+        special_days = {s.get("date") for s in (doc.get("special_sessions") or [])}
+        if (probe.weekday() < 5 or probe.isoformat() in special_days) and probe not in holidays:
             if probe > today:
                 nxt = dt.datetime.combine(probe, dt.time(9, 15), tzinfo=IST)
                 break
@@ -1794,6 +1795,25 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
                 source = "NSE raw corporate actions (%s index)" % idx
                 break
 
+    def _iso(value):
+        txt = (value or "").strip()
+        if not txt:
+            return None
+        for fmt in ("%Y-%m-%d", "%d-%b-%Y", "%d-%m-%Y"):
+            try:
+                return dt.datetime.strptime(txt, fmt).date().isoformat()
+            except ValueError:
+                continue
+        return txt
+
+    for a in out:
+        a["ex_date"] = _iso(a.get("ex_date"))
+        if a.get("record_date"):
+            a["record_date"] = _iso(a.get("record_date"))
+    # Feeds return rows outside the requested window; filter locally so the
+    # answer matches the question.
+    out = [a for a in out if not (start and a.get("ex_date") and a["ex_date"] < str(start))]
+    out = [a for a in out if not (end and a.get("ex_date") and a["ex_date"] > str(end))]
     out = sorted(out, key=lambda a: (a.get("ex_date") or ""), reverse=True)
     return {"symbol": sym, "from": start, "to": end, "count": len(out),
             "source": source, "actions": out}
@@ -2479,9 +2499,9 @@ class Handler(BaseHTTPRequestHandler):
             series = (qs.get('series') or [None])[0]
             limit_given = 'limit' in qs
             try:
-                limit = int((qs.get('limit') or ['120'])[0])
+                limit = int((qs.get('limit') or ['300'])[0])
             except ValueError:
-                limit = 120
+                limit = 300
             if (start or end) and not limit_given:
                 # A date range should not be silently truncated to 120 rows:
                 # asking from 2024 and getting June 2026 is a lie about coverage.
@@ -2495,7 +2515,7 @@ class Handler(BaseHTTPRequestHandler):
 
             symbols = []
             if rest:
-                symbols = [rest.split('/')[0].upper()]
+                symbols = [unquote(rest.split('/')[0]).upper()]
             elif qs.get('symbols'):
                 symbols = [s.strip().upper() for s in qs['symbols'][0].split(',') if s.strip()]
             if not symbols:

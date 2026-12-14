@@ -59,7 +59,14 @@ def main() -> int:
         "session": {"pre_open": "09:00", "open": "09:15", "close": "15:30",
                     "closing_auction_end": "15:40", "matching_end": "15:45",
                     "transition_end": "15:50", "post_close_end": "16:00"},
-        "special_sessions": [],
+        "special_sessions": [
+            {"date": "2025-02-01", "open": "09:15", "close": "15:30",
+             "note": "Union Budget session (Saturday)"},
+            {"date": "2026-02-01", "open": "09:15", "close": "15:30",
+             "note": "Union Budget session (Saturday)"},
+            {"date": "2026-11-08", "open": "18:15", "close": "19:15",
+             "note": "Muhurat trading"},
+        ],
         "segments": segments,
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
