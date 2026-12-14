@@ -1062,33 +1062,27 @@ def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
     }
 
 
-_KITE_COOLDOWN = {"until": 0.0}
 _KITE_LAST = {"at": 0.0}
+_KITE_PACE = {"gap": 0.40}
 
 
 def live_intraday(symbol, interval="5minute", date=None):
     """Today's bars, fetched on demand, with machine-readable diagnostics.
 
-    Returns (bars, diag) where diag records what each upstream actually did.
-    No prose: a caller can branch on `status` values without parsing sentences.
+    Kite throttles bursts, so calls are serialised behind an adaptive gap: widen
+    on a 429, narrow on success. Falling back to Yahoo because of our own pacing
+    would be a self-inflicted wound, so a 429 is retried, not surrendered to.
     """
     sym = symbol.upper()
     want = date or dt.date.today().isoformat()
-    diag = {"kite": {"attempted": False, "bars": 0, "status": "not_tried", "error": None},
+    diag = {"kite": {"attempted": False, "bars": 0, "status": "not_tried",
+                     "error": None, "attempts": 0, "gap_ms": None},
             "yahoo": {"attempted": False, "bars": 0, "status": "not_tried", "error": None}}
 
     base = settings_store.get('kite.func_url')
     key = settings_store.get('kite.func_key')
-    if time.time() < _KITE_COOLDOWN.get("until", 0):
-        diag["kite"]["status"] = "cooldown"
-    elif base and key:
+    if base and key:
         diag["kite"]["attempted"] = True
-        # Kite allows a few historical calls a second: pace ours so a scan of a
-        # hundred symbols does not turn into a wall of 429s.
-        gap = 0.45 - (time.time() - _KITE_LAST["at"])
-        if gap > 0:
-            time.sleep(gap)
-        _KITE_LAST["at"] = time.time()
         token = (_instrument_rows().get(sym) or {}).get("instrument_token")
         if token:
             url = ("%s/api/historical?token=%s&symbol=%s&interval=%s&days=2"
@@ -1096,23 +1090,31 @@ def live_intraday(symbol, interval="5minute", date=None):
         else:
             url = ("%s/api/historical?symbol=%s&interval=%s&days=2"
                    % (base.rstrip('/'), urllib.parse.quote(sym), interval))
+
         doc, last_exc = None, None
-        for attempt in (1, 2):
+        for attempt in (1, 2, 3):
+            gap = _KITE_PACE["gap"]
+            wait = gap - (time.time() - _KITE_LAST["at"])
+            if wait > 0:
+                time.sleep(wait)
+            _KITE_LAST["at"] = time.time()
+            diag["kite"]["attempts"] = attempt
+            diag["kite"]["gap_ms"] = int(round(gap * 1000))
             try:
                 doc = json.loads(urllib.request.urlopen(
                     urllib.request.Request(url, headers={"X-Api-Key": key}),
                     timeout=25).read().decode("utf-8", "ignore"))
+                _KITE_PACE["gap"] = max(0.35, gap * 0.9)
                 break
             except Exception as exc:                      # noqa: BLE001
                 last_exc = exc
                 low = str(exc).lower()
-                if attempt == 1 and ("429" in low or "too many requests" in low):
-                    time.sleep(1.5)
+                if "429" in low or "too many requests" in low:
+                    _KITE_PACE["gap"] = min(gap * 1.6, 1.5)
                     continue
                 break
-        try:
-            if doc is None:
-                raise last_exc or RuntimeError("no response")
+
+        if doc is not None:
             out = []
             for c in doc.get("candles") or []:
                 try:
@@ -1131,14 +1133,10 @@ def live_intraday(symbol, interval="5minute", date=None):
             diag["kite"]["status"] = "ok" if out else "no_current_session_bars"
             if out:
                 return out, diag
-        except Exception as exc:                          # noqa: BLE001
+        else:
             diag["kite"]["status"] = "error"
-            diag["kite"]["error"] = str(exc)[:120]
-            low = str(exc).lower()
-            if "429" in low or "too many requests" in low:
-                # Kite is throttling: back off instead of failing every symbol.
-                _KITE_COOLDOWN["until"] = time.time() + 30
-            log.info("live_intraday kite failed for %s: %s", sym, exc)
+            diag["kite"]["error"] = str(last_exc)[:120]
+            log.info("live_intraday kite failed for %s: %s", sym, last_exc)
     else:
         diag["kite"]["status"] = "not_configured"
 
