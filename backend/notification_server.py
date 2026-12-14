@@ -1203,11 +1203,45 @@ def kite_today_bar(symbol):
         if stamp != today:
             continue
         status = market_status("CM")
+
+        # The candle carries no average price; the quote does (intraday VWAP).
+        # Its ohlc.close is the PREVIOUS session's close, not today's.
+        avg_price = prev_close = None
+        try:
+            qurl = "%s/api/quote?symbols=NSE:%s" % (base.rstrip('/'),
+                                                    urllib.parse.quote(sym))
+            qdoc = json.loads(urllib.request.urlopen(
+                urllib.request.Request(qurl, headers={"X-Api-Key": key}),
+                timeout=15).read().decode("utf-8", "ignore"))
+            q = (qdoc.get("quotes") or {}).get(sym) or {}
+            avg_price = q.get("average_price")
+            # Kite's quote ohlc.close is the PREVIOUS session's close; the
+            # running close is last_price, which this endpoint takes from the
+            # daily candle instead.
+            prev_close = ((q.get("ohlc") or {}).get("close")) or q.get("prev_close")
+        except Exception:                                 # noqa: BLE001
+            pass
+
+        avg_src = "kite quote average_price (intraday VWAP)" if avg_price is not None else None
+        if avg_price is None:
+            # NSE publishes traded value and volume; their ratio is the session's
+            # volume-weighted average price.
+            try:
+                n = nse_live(sym) or {}
+                if n.get("volume") and n.get("value_cr"):
+                    avg_price = round(n["value_cr"] * 1e7 / n["volume"], 2)
+                    avg_src = "NSE traded value / volume (session VWAP)"
+            except Exception:                             # noqa: BLE001
+                pass
+
         return {
             "date": today,
             "open": c.get("open"), "high": c.get("high"),
             "low": c.get("low"), "close": c.get("close"),
             "volume": c.get("volume"),
+            "avg_price": avg_price,
+            "prev_close": prev_close,
+            "avg_price_source": avg_src,
             "partial": bool(status.get("is_open")) or status.get("phase") in
                        ("pre_open", "closing_auction", "matching", "transition"),
             "delivery_qty": None, "delivery_pct": None,

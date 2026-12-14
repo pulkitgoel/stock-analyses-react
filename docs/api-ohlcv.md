@@ -37,6 +37,16 @@ the market is open.
 Verified at 14:27 IST: the candle matched `/api/live` (last 1278.0, O 1285.5,
 H 1294.1, L 1276.8).
 
+**Average price and previous close are filled separately.** Kite's daily candle
+has no average price; its quote does (`average_price`, the intraday VWAP), and
+when that is unavailable the endpoint computes the session VWAP from NSE's traded
+value divided by volume — `avg_price_source` says which was used (verified
+₹1,283.50 on 14 Dec).
+
+`prev_close` is the previous session's close. Note that Kite's quote
+`ohlc.close` is the **previous** day's close, not the running one — the running
+close is `last_price`, which is the candle's close here.
+
 **What Kite cannot give:** delivery quantity or percentage. Those exist only in
 the exchange's end-of-day bhavcopy — the broker publishes no delivery data at
 all, and the same is true of trade count, turnover and average price. So the
