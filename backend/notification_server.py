@@ -2511,11 +2511,21 @@ class Handler(BaseHTTPRequestHandler):
                 'delayed_minutes': 15 if delayed else 0,
                 'hint': ((live_note + "; bars come from Yahoo and lag about fifteen "
                           "minutes") if delayed else None),
-                'source': live_label or 'Yahoo chart API capture (prototype, unofficial)',
+                'source': live_label or 'Kite Connect archive (completed session)',
+                'source_note': (live_note if live_label else
+                                'Stored session captured after the close from Kite; '
+                                'exchange-sourced and complete.'),
                 'sources': {
-                    'primary': 'Yahoo Finance v8 chart, 5-minute bars captured daily',
-                    'why': 'Free and complete per session, but unofficial: occasional gaps, no depth, no delivery, 60-day upstream window.',
-                    'not_used': {'nse_mcp': 'no intraday series', 'broker': 'not connected — this becomes the source once Kite is wired'},
+                    'primary': 'Kite Connect 5-minute bars, archived after each close',
+                    'live_path': 'today: Kite first, Yahoo second; archive: Kite only',
+                    'why': ('Kite is exchange-sourced and session-complete. It publishes '
+                            'no intraday history for a session still running, so Yahoo '
+                            'is the only live path and lags about fifteen minutes.'),
+                    'limitations': {
+                        'kite_intraday_today': 'no bars for the current session until it closes',
+                        'yahoo': 'unofficial, ~15 minutes delayed, occasional gaps',
+                        'nse_mcp': 'carries no intraday series at all',
+                    },
                     'timezone': 'ts is UTC; IST is UTC+05:30',
                 },
                 'session': bars[-1]['ts'][:10],
