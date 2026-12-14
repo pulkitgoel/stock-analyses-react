@@ -21,6 +21,31 @@ for 2024 and receiving June 2026 would misreport coverage.
 
 Verified: `?from=2026-12-01&to=2026-12-11` returns exactly 9 sessions.
 
+## Today's session, before the bhavcopy lands
+
+`GET /api/ohlcv/RELIANCE/today` returns Kite's daily candle for the **running
+session**: open, high, low, close-so-far and volume, with `partial: true` while
+the market is open.
+
+```json
+{"date": "2026-12-14", "open": 1285.5, "high": 1294.1, "low": 1276.8,
+ "close": 1278.1, "volume": 6007347, "partial": true,
+ "delivery_qty": null, "delivery_pct": null, "delivery_available": false,
+ "source": "Kite Connect daily candle (current session)"}
+```
+
+Verified at 14:27 IST: the candle matched `/api/live` (last 1278.0, O 1285.5,
+H 1294.1, L 1276.8).
+
+**What Kite cannot give:** delivery quantity or percentage. Those exist only in
+the exchange's end-of-day bhavcopy — the broker publishes no delivery data at
+all, and the same is true of trade count, turnover and average price. So the
+current session has OHLCV from Kite and delivery null until the 18:45 ingest
+fills the completed row.
+
+Two endpoints, one contract: `/today` for a live partial bar, `/latest` and
+range queries for completed bhavcopy sessions with delivery.
+
 ## Special sessions are ingested too
 
 Budget Saturdays (1 Feb 2025, 1 Feb 2026) and Muhurat (8 Nov 2026) are real

@@ -1176,6 +1176,47 @@ def live_intraday(symbol, interval="5minute", date=None):
     return [], diag
 
 
+def kite_today_bar(symbol):
+    """Kite's daily candle for the running session: OHLC and volume so far.
+
+    Kite publishes no delivery data at all, so those fields stay null until the
+    bhavcopy file lands in the evening.
+    """
+    sym = symbol.upper()
+    base = settings_store.get('kite.func_url')
+    key = settings_store.get('kite.func_key')
+    if not base or not key:
+        return None, "kite function not configured"
+    token = (_instrument_rows().get(sym) or {}).get("instrument_token")
+    q = "token=%s&symbol=%s" % (token, urllib.parse.quote(sym)) if token else \
+        "symbol=%s" % urllib.parse.quote(sym)
+    url = "%s/api/historical?%s&interval=day&days=2" % (base.rstrip('/'), q)
+    try:
+        doc = json.loads(urllib.request.urlopen(
+            urllib.request.Request(url, headers={"X-Api-Key": key}),
+            timeout=25).read().decode("utf-8", "ignore"))
+    except Exception as exc:                              # noqa: BLE001
+        return None, "kite unreachable: %s" % str(exc)[:80]
+    today = dt.datetime.now(IST).date().isoformat()
+    for c in reversed(doc.get("candles") or []):
+        stamp = str(c.get("date") or "")[:10]
+        if stamp != today:
+            continue
+        status = market_status("CM")
+        return {
+            "date": today,
+            "open": c.get("open"), "high": c.get("high"),
+            "low": c.get("low"), "close": c.get("close"),
+            "volume": c.get("volume"),
+            "partial": bool(status.get("is_open")) or status.get("phase") in
+                       ("pre_open", "closing_auction", "matching", "transition"),
+            "delivery_qty": None, "delivery_pct": None,
+            "delivery_available": False,
+            "source": "Kite Connect daily candle (current session)",
+        }, None
+    return None, "no bar for today yet"
+
+
 def _obscura(url, timeout=90):
     import subprocess as _sp
     binary = os.path.expanduser("~/.hermes/bin/obscura")
@@ -2509,6 +2550,19 @@ class Handler(BaseHTTPRequestHandler):
             limit = max(1, min(limit, 5000))
 
             rest = path[len('/api/ohlcv'):].strip('/')
+            if rest and rest.endswith('/today'):
+                sym_t = unquote(rest[:-len('/today')].strip('/')).upper()
+                if not sym_t:
+                    self._json_response(400, {'error': 'pass a symbol: /api/ohlcv/RELIANCE/today'})
+                    return
+                bar, err = kite_today_bar(sym_t)
+                if not bar:
+                    self._json_response(404, {'symbol': sym_t, 'error': 'no_current_session_bar',
+                                              'detail': err})
+                    return
+                self._json_response(200, dict(bar, symbol=sym_t,
+                                              as_of=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")))
+                return
             if rest and rest.endswith('/latest'):
                 rest = rest[:-len('/latest')].strip('/')
                 limit = 1
