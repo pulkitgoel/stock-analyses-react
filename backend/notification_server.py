@@ -702,7 +702,10 @@ def _gsm_map():
             sym = (r.get("symbol") or "").upper()
             if not sym:
                 continue
-            out[sym] = {"stage": r.get("gsmStage"), "since": r.get("gsmTime"),
+            raw_stage = r.get("gsmStage")
+            out[sym] = {"stage": _gsm_stage(r.get("survDesc"), r.get("survCode"), raw_stage),
+                        "stage_code": raw_stage,
+                        "since": r.get("gsmTime"),
                         "code": r.get("survCode"), "description": r.get("survDesc"),
                         "company": r.get("companyName")}
     _con_cache["gsm"] = (time.time(), out)
@@ -810,9 +813,6 @@ def constraints(symbol, product="cash"):
 
     if gsm:
         gsm = dict(gsm)
-        gsm["stage_code"] = gsm.get("stage")
-        gsm["stage"] = _gsm_stage(gsm.get("description"), gsm.get("code"),
-                                  gsm.get("stage"))
 
     series = (inst or {}).get("series")
     delivery_only = series in ("BE", "BZ")
@@ -1503,6 +1503,7 @@ def symbol_news(symbol, limit=25, days=30, name=None, want_canonical=False):
                     key=lambda x: (x.get("published_at") or ""), reverse=True)
 
     doc_out = {
+        "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "symbol": sym,
         "company": company,
         "aliases": aliases,
@@ -1985,9 +1986,31 @@ def tv_rows(doc):
     return out
 
 
+def _resample(bars, factor):
+    """Aggregate 5-minute bars into 15-minute ones (3 per bar)."""
+    out = []
+    for i in range(0, len(bars), factor):
+        chunk = bars[i:i + factor]
+        if not chunk:
+            continue
+        out.append({
+            "ts": chunk[0]["ts"],
+            "open": chunk[0]["open"],
+            "high": max(b["high"] for b in chunk if b.get("high") is not None),
+            "low": min(b["low"] for b in chunk if b.get("low") is not None),
+            "close": chunk[-1]["close"],
+            "volume": sum(b.get("volume") or 0 for b in chunk),
+            "source": chunk[0].get("source"),
+        })
+    return out
+
+
 def intraday_query(symbol, interval='5m', date=None, limit=500):
     """Bars for one symbol, oldest first. Times are UTC; the caller converts."""
     import sqlite3
+    if interval == '15m':
+        base = intraday_query(symbol, '5m', date, limit * 3)
+        return _resample(base, 3)[-limit:] if base else []
     if not os.path.exists(INTRADAY_PATH):
         return []
     clauses = ["symbol = ?", "interval = ?"]

@@ -10,6 +10,13 @@ This is the difference between a prototype and something usable: Kite bars are
 exchange-sourced, session-complete, unrevised, and carry real volume. Yahoo was
 a stopgap; it is now the safety net.
 
+## Intervals
+
+`5m` is the stored resolution. `15m` is aggregated from it (three bars per bar,
+open of the first, high/low across the three, sum of volume) and is marked with
+the same per-bar `source`. `1m` is not captured, so it returns 404 with
+`error: no_bars` rather than an empty 200.
+
 ## Batch requests
 
 A per-symbol loop pays a TLS handshake and a round trip for every stock; a

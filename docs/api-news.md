@@ -36,6 +36,9 @@ GET /api/news/RELIANCE?resolve=1               also resolve publisher article UR
 }
 ```
 
+Every response carries a top-level `as_of` (UTC fetch time) so a consumer can
+judge freshness without reading an item.
+
 ## Timestamps are UTC
 
 NSE filings arrive in IST with no timezone; RSS arrives in GMT. Mixing them as

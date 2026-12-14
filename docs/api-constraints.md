@@ -88,8 +88,9 @@ as `blockers`. The `order_ready_note` field says this in the response.
 - **ASM** — 168 scrips: 124 long-term, 44 short-term; 150 at Stage I, 5 at
   Stage II, 2 at Stage III, 11 at Stage IV.
 - **GSM** — 68 scrips. The feed's `gsmStage` is a **serial code** (LXII, LXIV),
-  not the framework stage. The endpoint parses the real stage (I–IV, or 0) out of
-  the exchange's description and keeps the serial as `stage_code`.
+  not the framework stage. Both the single-symbol response and the bulk
+  `?type=gsm` list now expose the parsed stage in `stage` (I–IV, or 0) and keep
+  the serial in `stage_code`.
 - **ESM** — 222 scrips, with stage and the exchange's description.
 - **F&O ban** — 5 scrips for 14 December 2026: AMBUJACEM, APLAPOLLO, KAYNES,
   MANAPPURAM, SAIL.
