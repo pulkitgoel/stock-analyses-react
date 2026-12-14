@@ -379,7 +379,7 @@ def _cells(row_html):
     return out
 
 
-def screener_results(symbol, quarters=8, consolidated=True):
+def _screener_one(symbol, quarters=8, consolidated=True):
     """Quarterly results from Screener, which is public for listed companies.
 
     The exchange tells you when results are due; Screener tells you what they
@@ -547,6 +547,27 @@ def screener_results(symbol, quarters=8, consolidated=True):
         "quarters": out,
     }
     _results_cache[key] = (time.time(), doc)
+    return doc
+
+
+def screener_results(symbol, quarters=8, consolidated=True):
+    """Consolidated first; if that page has stopped updating, try standalone.
+
+    JUSTDIAL's consolidated page ends at Mar 2024 while the standalone page
+    carries Sep 2026. Serving the stale consolidated table and calling it
+    current is wrong; serving standalone with a note is honest.
+    """
+    doc = _screener_one(symbol, quarters, consolidated)
+    if not consolidated or not doc.get("stale"):
+        return doc
+    alt = _screener_one(symbol, quarters, False)
+    if (alt.get("usable") and alt.get("latest_period_end")
+            and (doc.get("latest_period_end") or "") < alt["latest_period_end"]):
+        alt["basis_fallback"] = (
+            "consolidated page stopped at %s; served standalone, latest %s"
+            % (doc.get("latest_period"), alt.get("latest_period")))
+        alt["consolidated_stale"] = True
+        return alt
     return doc
 
 
