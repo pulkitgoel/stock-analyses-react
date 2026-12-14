@@ -1062,6 +1062,10 @@ def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
     }
 
 
+_KITE_COOLDOWN = {"until": 0.0}
+_KITE_LAST = {"at": 0.0}
+
+
 def live_intraday(symbol, interval="5minute", date=None):
     """Today's bars, fetched on demand, with machine-readable diagnostics.
 
@@ -1075,14 +1079,40 @@ def live_intraday(symbol, interval="5minute", date=None):
 
     base = settings_store.get('kite.func_url')
     key = settings_store.get('kite.func_key')
-    if base and key:
+    if time.time() < _KITE_COOLDOWN.get("until", 0):
+        diag["kite"]["status"] = "cooldown"
+    elif base and key:
         diag["kite"]["attempted"] = True
-        url = ("%s/api/historical?symbol=%s&interval=%s&days=2"
-               % (base.rstrip('/'), urllib.parse.quote(sym), interval))
+        # Kite allows a few historical calls a second: pace ours so a scan of a
+        # hundred symbols does not turn into a wall of 429s.
+        gap = 0.45 - (time.time() - _KITE_LAST["at"])
+        if gap > 0:
+            time.sleep(gap)
+        _KITE_LAST["at"] = time.time()
+        token = (_instrument_rows().get(sym) or {}).get("instrument_token")
+        if token:
+            url = ("%s/api/historical?token=%s&symbol=%s&interval=%s&days=2"
+                   % (base.rstrip('/'), token, urllib.parse.quote(sym), interval))
+        else:
+            url = ("%s/api/historical?symbol=%s&interval=%s&days=2"
+                   % (base.rstrip('/'), urllib.parse.quote(sym), interval))
+        doc, last_exc = None, None
+        for attempt in (1, 2):
+            try:
+                doc = json.loads(urllib.request.urlopen(
+                    urllib.request.Request(url, headers={"X-Api-Key": key}),
+                    timeout=25).read().decode("utf-8", "ignore"))
+                break
+            except Exception as exc:                      # noqa: BLE001
+                last_exc = exc
+                low = str(exc).lower()
+                if attempt == 1 and ("429" in low or "too many requests" in low):
+                    time.sleep(1.5)
+                    continue
+                break
         try:
-            doc = json.loads(urllib.request.urlopen(
-                urllib.request.Request(url, headers={"X-Api-Key": key}),
-                timeout=25).read().decode("utf-8", "ignore"))
+            if doc is None:
+                raise last_exc or RuntimeError("no response")
             out = []
             for c in doc.get("candles") or []:
                 try:
@@ -1104,6 +1134,10 @@ def live_intraday(symbol, interval="5minute", date=None):
         except Exception as exc:                          # noqa: BLE001
             diag["kite"]["status"] = "error"
             diag["kite"]["error"] = str(exc)[:120]
+            low = str(exc).lower()
+            if "429" in low or "too many requests" in low:
+                # Kite is throttling: back off instead of failing every symbol.
+                _KITE_COOLDOWN["until"] = time.time() + 30
             log.info("live_intraday kite failed for %s: %s", sym, exc)
     else:
         diag["kite"]["status"] = "not_configured"
