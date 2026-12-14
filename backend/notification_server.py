@@ -2477,10 +2477,15 @@ class Handler(BaseHTTPRequestHandler):
             start = (qs.get('from') or [None])[0]
             end = (qs.get('to') or [None])[0]
             series = (qs.get('series') or [None])[0]
+            limit_given = 'limit' in qs
             try:
                 limit = int((qs.get('limit') or ['120'])[0])
             except ValueError:
                 limit = 120
+            if (start or end) and not limit_given:
+                # A date range should not be silently truncated to 120 rows:
+                # asking from 2024 and getting June 2026 is a lie about coverage.
+                limit = 5000
             limit = max(1, min(limit, 5000))
 
             rest = path[len('/api/ohlcv'):].strip('/')

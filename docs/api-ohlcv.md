@@ -13,6 +13,21 @@ Ingested by `~/.hermes/scripts/ohlcv-ingest.py`:
   re-reading the last three sessions so a missed run or a late-published file
   self-heals
 
+## Ranges are not silently truncated
+
+`?from=` / `?to=` return the whole window. Without an explicit `?limit=`, a range
+query is capped at 5,000 rows, not the 120 used for a bare latest request — asking
+for 2024 and receiving June 2026 would misreport coverage.
+
+Verified: `?from=2026-12-01&to=2026-12-11` returns exactly 9 sessions.
+
+## Sync health
+
+`--verify` exits **2** and prints `STALE: newest bar is <date>, N days old` when
+the newest bar is three or more days behind. That is normal before the evening
+publish — a 13:20 run during a Monday session reports stale because the exchange
+has not written today's file yet — and the 18:45 job is the one that lands it.
+
 ## Why this source
 
 Three free paths exist. This API deliberately uses only the first.
