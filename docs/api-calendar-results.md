@@ -77,8 +77,25 @@ after tax but **before minority interest**. HDFC Bank's ₹21,537 Cr is that fig
 the consolidated result attributable to owners is ₹20,700 Cr. The exchange filing
 is the authority on the headline number.
 
-An unknown symbol returns **404** with a hint, not 502. A 502 now means Screener
-itself failed.
+## Outcomes are explicit, so a failure is never mistaken for a finding
+
+Every response carries `usable` and `failure_class`:
+
+| `usable` | `failure_class` | Status | Meaning |
+|---|---|---|---|
+| true | null | 200 | quarters parsed |
+| false | `throttled` | 429 | Screener rate-limited us — `retryable: true`, retry after 30 s |
+| false | `upstream` | 502 | Screener error — `retryable: true` |
+| false | `parse` | 502 | table present, layout not recognised — `retryable: false` |
+| false | `not_found` | 404 | no such table or slug |
+
+A pipeline should exclude a candidate only on an investment finding. `throttled`,
+`upstream` and `parse` mean the data was not read — mark the candidate unverified
+and retry, do not drop it. That distinction is why APLLTD and TATACOMM looked
+rejected when they were only unread.
+
+Requests are paced at 0.8 s and a 429 is retried three times with backoff before
+the endpoint reports it.
 
 ## Why both
 

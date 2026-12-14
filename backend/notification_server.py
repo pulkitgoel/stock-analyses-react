@@ -409,7 +409,8 @@ def screener_results(symbol, quarters=8, consolidated=True):
         except urllib.error.HTTPError as exc:
             last_exc = exc
             if exc.code == 404:
-                return {"symbol": sym, "status": 404,
+                return {"symbol": sym, "status": 404, "usable": False,
+                        "failure_class": "not_found", "retryable": False,
                         "error": "unknown symbol on Screener",
                         "hint": "the Screener slug may differ from the NSE symbol",
                         "url": url}
@@ -417,20 +418,25 @@ def screener_results(symbol, quarters=8, consolidated=True):
                 time.sleep(2.5 * attempt)
                 continue
             if exc.code == 429:
-                return {"symbol": sym, "status": 429,
+                return {"symbol": sym, "status": 429, "usable": False,
+                        "failure_class": "throttled",
+                        "retryable": True,
                         "error": "screener is rate-limiting (upstream 429)",
                         "retry_after_seconds": 30, "url": url}
-            return {"symbol": sym, "status": 502,
+            return {"symbol": sym, "status": 502, "usable": False,
+                    "failure_class": "upstream", "retryable": True,
                     "error": "screener upstream error: HTTP %s" % exc.code, "url": url}
         except Exception as exc:                          # noqa: BLE001
             last_exc = exc
             break
     if html is None:
-        return {"symbol": sym, "status": 502,
+        return {"symbol": sym, "status": 502, "usable": False,
+                "failure_class": "upstream", "retryable": True,
                 "error": "screener fetch failed: %s" % last_exc, "url": url}
     m = re.search(r'<section[^>]*id="quarters".*?</section>', html, re.S)
     if not m:
-        return {"symbol": sym, "status": 404,
+        return {"symbol": sym, "status": 404, "usable": False,
+                "failure_class": "not_found",
                 "error": "no quarterly table on the page",
                 "hint": "the Screener slug may differ from the NSE symbol",
                 "url": url}
@@ -490,11 +496,14 @@ def screener_results(symbol, quarters=8, consolidated=True):
     if not out:
         # The table existed but no period row was matched: do not cache or
         # return an empty 200, which reads as "no results" rather than a parse gap.
-        return {"symbol": sym, "status": 502,
+        return {"symbol": sym, "status": 502, "usable": False,
+                "failure_class": "parse", "retryable": False,
                 "error": "quarterly table present but not parsed",
                 "hint": "the layout for this company may differ; check the URL",
                 "url": url}
     doc = {
+        "usable": True,
+        "failure_class": None,
         "symbol": sym,
         "as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "company_url": url,
