@@ -73,6 +73,23 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-15 21:05 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles for 15 Dec published and live**, all verified 200.
+
+- `policy-pulse-trump-us-15-dec-2026` — NVDA:MU:AMD:TSM:BABA:MP:USAR:DJT:AAPL:COIN
+- `policy-pulse-modi-15-dec-2026` — RAYMONDLSL:GOKEX:WELSPUNLIV:ARVIND:KITEX:PGIL:TRIDENT:GOLDIAM:VAIBHAVGBL:KALYANKJIL:TITAN:AVANTIFEED:APEX:SONACOMS:BHARATFORG:ELGIEQUIP:UNOMINDA:SUNPHARMA:CIPLA:DRREDDY
+- `policy-pulse-ministries-15-dec-2026` — JIOFIN:IIFL:CHOLAFIN:BAJFINANCE:SHRIRAMFIN:MUTHOOTFIN:COALINDIA:BHARTIARTL:IDEA:BSE
+- `policy-pulse-global-15-dec-2026` — INFY:TCS:HCLTECH:BPCL:HINDPETRO:IOC:ONGC:RELIANCE:NVDA:MU:DAL:UAL
+
+**Day in one line each.** US: Nvidia told Chinese customers it is suspending shipments of four export-compliant chips (L20, RTX Pro 5000/5500/6000D) hours before the Trump-Xi dinner; BofA cut the target to $180 from $280, NVDA $120.76 -2.31%; DJT shareholders approved the TAE merger 98.8%, DJT $2.85 -6.48%. Modi: the interim BTA was announced at 2 a.m. IST (PIB backgrounder 2:52 a.m.); the 17 per cent cap subsumes the 10 per cent paid today, so it is +7 points on covered lines with 1,850 lines / ~$16bn exempt; Raymond Lifestyle +11.72%, Apex Frozen +10.13%, Goldiam +9.09%, Gokaldas +1.04% after more than 9 per cent early. Ministries: CCI cleared BofA's NB Holdings for 49.90 per cent of Jio Credit (Rs 18,268 crore) at 7.34 p.m. after the close; RBI draft NBFC ownership rules at a 25 per cent threshold with indirect and convertible aggregation; first rare-earth magnet plant (Midwest, unlisted) with Coal India the one listed scheme beneficiary. Global: KOSPI -2.4 per cent to 5,010.04 after trading below 5,000, China's November retail +0.5 per cent / IP +4.6 per cent / FAI -8.9 per cent, five central banks this week with the BOJ fully priced for 1.50 per cent on Friday; Infosys -2.11 per cent, HPCL +1.15 per cent.
+
+**Ticker pre-flight:** 52 ticker entries across the four fields (50 distinct), 38 Indian names all resolved in `EQUITY_L.csv`, zero unknown, no ampersand. US set is NYSE/NASDAQ only, India set NSE only, Rule 2 respected both ways. Rule 7 clean; DJT carried as "excluded from a rating".
+
+**Deploy:** single 794-route run, all four pages and every company hub 200 except the documented `bse` miss. Notifications sent to 3 subscribers. SKILL.md: the 14 Dec history entry moved to references/policy-pulse-history-2026.md (99,326 bytes).
+
+**UNVERIFIED:** the DoT SIM-binding section repeats the 11 Dec direction and adds only the 1 Jan 2027 date, the 24-hour checks and the phased logout; drop it next time if it reads as thin. Yahoo's Japan/Korea daily bars and `^VIX` were a day stale this run; Asia closes taken from AP.
+
 ## 2026-12-15 00:16 — watcher
 
 **Idle** — nothing executable.
