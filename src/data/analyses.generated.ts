@@ -5,6 +5,74 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Policy Pulse — Global — 15 Dec 2026",
+    "ticker": "INFY:TCS:HCLTECH:BPCL:HINDPETRO:IOC:ONGC:RELIANCE:NVDA:MU:DAL:UAL",
+    "file": "policy-pulse-global-15-dec-2026.md",
+    "slug": "policy-pulse-global-15-dec-2026",
+    "date": "2026-12-15",
+    "tags": [
+      "policy-pulse",
+      "asia",
+      "china",
+      "central-banks",
+      "oil"
+    ],
+    "summary": "KOSPI closed 2.4 per cent lower at 5,010.04 after trading below 5,000 on a chip-led selloff, China's November retail sales grew 0.5 per cent and industrial output 4.6 per cent with fixed-asset investment down 8.9 per cent, and five central banks decide this week with the BOJ fully priced to raise to 1.50 per cent on Friday; Infosys fell 2.11 per cent while Hindustan Petroleum rose 1.15 per cent as Brent slipped to $83.93.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 15 Dec 2026",
+    "ticker": "JIOFIN:IIFL:CHOLAFIN:BAJFINANCE:SHRIRAMFIN:MUTHOOTFIN:COALINDIA:BHARTIARTL:IDEA:BSE",
+    "file": "policy-pulse-ministries-15-dec-2026.md",
+    "slug": "policy-pulse-ministries-15-dec-2026",
+    "date": "2026-12-15",
+    "tags": [
+      "policy-pulse",
+      "rbi",
+      "cci",
+      "nbfc",
+      "rare-earths"
+    ],
+    "summary": "CCI cleared Bank of America's NB Holdings to buy up to 49.90 per cent of Jio Credit for ₹18,268 crore at 7.34 p.m., after the close, with Jio Financial flat at ₹212.45; the RBI's draft NBFC ownership rules lower the approval threshold to 25 per cent and count indirect and convertible holdings, IIFL fell 1.23 per cent, and Coal India, the one listed beneficiary of the ₹7,280 crore magnet scheme, closed 0.72 per cent lower on the day the first plant was inaugurated.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Modi / India Govt — 15 Dec 2026",
+    "ticker": "RAYMONDLSL:GOKEX:WELSPUNLIV:ARVIND:KITEX:PGIL:TRIDENT:GOLDIAM:VAIBHAVGBL:KALYANKJIL:TITAN:AVANTIFEED:APEX:SONACOMS:BHARATFORG:ELGIEQUIP:UNOMINDA:SUNPHARMA:CIPLA:DRREDDY",
+    "file": "policy-pulse-modi-15-dec-2026.md",
+    "slug": "policy-pulse-modi-15-dec-2026",
+    "date": "2026-12-15",
+    "tags": [
+      "policy-pulse",
+      "india-us",
+      "trade-deal",
+      "textiles",
+      "pharma"
+    ],
+    "summary": "India and the US announced the substantial conclusion of the interim trade agreement at 2 a.m. IST, before the open, and the Nifty opened above 26,000 and closed 30.90 points lower at 25,900.60; Raymond Lifestyle rose 11.7 per cent, Apex Frozen 10.1 and Goldiam 9.1 while Gokaldas gave back a 9 per cent start to close up 1.0, and the proposed 17 per cent rate is seven points above the 10 per cent most lines pay today.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 15 Dec 2026",
+    "ticker": "NVDA:MU:AMD:TSM:BABA:MP:USAR:DJT:AAPL:COIN",
+    "file": "policy-pulse-trump-us-15-dec-2026.md",
+    "slug": "policy-pulse-trump-us-15-dec-2026",
+    "date": "2026-12-15",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "export-controls",
+      "nvidia",
+      "china"
+    ],
+    "summary": "Nvidia told Chinese customers it is suspending shipments of four export-compliant AI chips hours before Trump dines with Xi, and after BofA cut its target to $180 from $280 NVDA traded at $120.76, down 2.3 per cent; Micron rose 2.6 per cent on Oracle's 38 per cent revenue growth, while Trump Media fell 6.5 per cent to $2.85 after shareholders approved the TAE Technologies merger.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global — 14 Dec 2026",
     "ticker": "DAL:UAL:CCL:XOM:CVX:MSFT:BPCL:HINDPETRO:IOC:ONGC:INDIGO",
     "file": "policy-pulse-global-14-dec-2026.md",
