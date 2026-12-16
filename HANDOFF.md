@@ -72,6 +72,22 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 
 ---
 
+## 2026-12-16 21:00 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles for 16 Dec published and live**, all verified 200.
+
+- `policy-pulse-trump-us-16-dec-2026` — NVDA:MU:AMD:TSM:WDC:SNDK:DJT:ABTC:COIN:MP:USAR
+- `policy-pulse-modi-16-dec-2026` — WELSPUNLIV:KITEX:GOKEX:ARVIND:RAYMONDLSL:TRIDENT:PAGEIND:VTL:GOLDIAM:MARUTI:TMPV:BHARATFORG:SONACOMS:UNOMINDA:TITAN
+- `policy-pulse-ministries-16-dec-2026` — MAHABANK:SBIN:UNIONBANK:BANKBARODA:INDIANB:CENTRALBK:BSE:CDSL:CAMS:ANGELONE:MOTILALOFS:JIOFIN
+- `policy-pulse-global-16-dec-2026` — INFY:HCLTECH:TCS:WIPRO:TECHM:NVDA:MU:AMD:COIN:MARA
+
+**Day in one line each.** US: China's readout of the Tuesday dinner said Trump told Xi the US would export more chips and that the two sides would "cooperate in the chip sector" — no product named, White House gave only the two-and-a-half-hour duration; MU +6.02 per cent to $788.04, WDC +6.8, SNDK +8.8, AMD +6.4, NVDA only +0.9 to $120.29 after closing at a 52-week low of $119.22. CNBC put the paper loss on the family's three crypto holdings at close to $4bn this year (88 per cent, $4.5bn to $540m), WLFI from 14 cents to under a penny, USD1 circulation halved, Eric Trump's ABTC stake at $23m from near $1bn, DJT $2.75 -6.1 per cent with the TAE merger closing by 18 Dec; USTR's Mexico Section 301 determination went to the Federal Register (91 FR 83074) with no responsive action proposed. Modi: the India-EU FTA was signed in Brussels at 8.30 p.m. IST — after the close, eleven months after the 27 January conclusion — 97 per cent of EU tariff lines / 99.5 per cent of export value, 70.4 per cent immediate, $33bn of labour-intensive exports to zero on entry into force, implementation 2027 after European Parliament consent, plus a €500m CBAM funding platform; the exporter basket fell with the index (RAYMONDLSL -2.78, WELSPUNLIV -1.68, GOKEX +0.23). Ministries: Maharashtra's Rs 57,557 crore drought package for 316 of 358 talukas and Rs 69,450 crore farm-power arrears waiver, announced in the Assembly Tuesday, took Nifty PSU Bank -3.75 per cent; Bank of Maharashtra settled Rs 94.85 -9.03 per cent on a Rs 30,517 crore farm book (intraday low Rs 92.25, -11.5); Reuters reported the 22 December SEBI board is likely to scrap the extra FPI disclosure rules; SEBI issued the electronic gold receipt and vaulting SOP; RBI's new BC-BT framework from 1 April 2027 allows account opening and KYC updation. Global: the 9 December Fed hike to 4.00-4.25 per cent with two more projected for 2027 and Williams and Bowman both pointing the same way (85 per cent January odds) drove Nifty IT -2.71 per cent (HCLTECH -4.37, INFY -3.12); Nikkei 57,419.19 -1.3, Kospi +0.6 per cent to 5,039.02 after a 3 per cent fall reversed, bitcoin $42,881 -3.1 per cent, gold -2.3 per cent, US retail sales flat m/m.
+
+**Ticker pre-flight:** 48 entries across the four fields (44 distinct: 32 Indian, 12 US), every Indian name resolved in `EQUITY_L.csv`, zero unknown, no ampersand. All company hubs 200 lowercase except the documented `bse` gap (article renders it as plain text; 12 of 15 Modi tickers link because three tickers are plain, 11 of 12 for Ministries). Rule 2 respected: US article carries no Indian symbol; Global mixes with section headers. Rule 7 clean.
+
+**Deploy:** single 799-route run (reused 0), all four pages 200, API `/api/analyses` lists all four, analyses.json copied to /var/www/stock-analyses, vault-notify restarted after daemon-reload, nginx reloaded. Notifications: 3 of 6 subscriptions delivered (201); 3 failed with "subscription_info missing endpoint URL" — malformed stored records, pre-existing, not new today. SKILL.md: the 15 Dec history entry moved to references/policy-pulse-history-2026.md, 16 Dec added.
+
+**UNVERIFIED:** Asia closes came from AP because Yahoo's Japan/Korea/Taiwan daily bars have been a day stale — AP's Nikkei 57,419.19 (-1.3 per cent) is internally consistent with the 58,198.21 prior close but Yahoo's live tick said 58,033, and AP gave Taiex +1.5 per cent against Yahoo's +2.12; if next run can reconcile, do. The reported 3 subscription failures should be pruned from the notify store (owner action) or the counter will keep reading "sent 3, failed 3".
 
 ## 2026-12-16 00:01 — watcher
 
