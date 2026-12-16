@@ -5,6 +5,75 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Policy Pulse — Global — 16 Dec 2026",
+    "ticker": "INFY:HCLTECH:TCS:WIPRO:TECHM:NVDA:MU:AMD:COIN:MARA",
+    "file": "policy-pulse-global-16-dec-2026.md",
+    "slug": "policy-pulse-global-16-dec-2026",
+    "date": "2026-12-16",
+    "tags": [
+      "policy-pulse",
+      "fed",
+      "asia",
+      "crypto",
+      "chips"
+    ],
+    "summary": "The Fed's 9 December hike to 4.00-4.25 per cent and two more increases projected for 2027 set the tone: HCL Tech fell 4.37 per cent and Infosys 3.12 as the Nifty IT index lost 2.71 per cent, Japan's Nikkei 225 fell 1.3 per cent to 57,419.19 while Korea's Kospi reversed a 3 per cent fall to close 0.6 per cent higher, and bitcoin slid 3.1 per cent to $42,881.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 16 Dec 2026",
+    "ticker": "MAHABANK:SBIN:UNIONBANK:BANKBARODA:INDIANB:CENTRALBK:BSE:CDSL:CAMS:ANGELONE:MOTILALOFS:JIOFIN",
+    "file": "policy-pulse-ministries-16-dec-2026.md",
+    "slug": "policy-pulse-ministries-16-dec-2026",
+    "date": "2026-12-16",
+    "tags": [
+      "policy-pulse",
+      "rbi",
+      "sebi",
+      "psu-banks",
+      "agriculture"
+    ],
+    "summary": "Maharashtra's ₹57,557 crore drought package and a ₹69,450 crore farm-power arrears waiver, announced in the Assembly on Tuesday, cut the Nifty PSU Bank index 3.75 per cent and left Bank of Maharashtra 9.03 per cent lower at ₹94.85 on a ₹30,517 crore agricultural book; Reuters reported SEBI's 22 December board is likely to scrap the extra FPI disclosure rules, and the RBI will let business correspondents open accounts and update KYC from 1 April 2027.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Modi / India Govt — 16 Dec 2026",
+    "ticker": "WELSPUNLIV:KITEX:GOKEX:ARVIND:RAYMONDLSL:TRIDENT:PAGEIND:VTL:GOLDIAM:MARUTI:TMPV:BHARATFORG:SONACOMS:UNOMINDA:TITAN",
+    "file": "policy-pulse-modi-16-dec-2026.md",
+    "slug": "policy-pulse-modi-16-dec-2026",
+    "date": "2026-12-16",
+    "tags": [
+      "policy-pulse",
+      "india-eu",
+      "fta",
+      "textiles",
+      "auto"
+    ],
+    "summary": "India and the EU signed the free trade agreement in Brussels at 8.30 p.m. IST, five hours after the close and eleven months after the terms were concluded, and the exporters it favours fell with the market — Raymond Lifestyle 2.8 per cent, Welspun Living 1.7 and Kitex 1.4 — while the phased cut in EU car tariffs to 10 per cent lands on Maruti and Tata Motors PV.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 16 Dec 2026",
+    "ticker": "NVDA:MU:AMD:TSM:WDC:SNDK:DJT:ABTC:COIN:MP:USAR",
+    "file": "policy-pulse-trump-us-16-dec-2026.md",
+    "slug": "policy-pulse-trump-us-16-dec-2026",
+    "date": "2026-12-16",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "export-controls",
+      "chips",
+      "leader-trades",
+      "crypto"
+    ],
+    "summary": "China's readout of Tuesday's dinner said Trump told Xi the US was willing to export more chips, and with no product named Micron rose 6.02 per cent to $788.04, AMD 6.4 and SanDisk 8.8 while Nvidia gained only 0.9 per cent after closing at a 52-week low; separately CNBC estimated the family's three crypto holdings lost close to $4 billion of paper value this year, and Trump Media fell 6.1 per cent to $2.75 before the TAE merger closes on 18 December.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global — 15 Dec 2026",
     "ticker": "INFY:TCS:HCLTECH:BPCL:HINDPETRO:IOC:ONGC:RELIANCE:NVDA:MU:DAL:UAL",
     "file": "policy-pulse-global-15-dec-2026.md",
