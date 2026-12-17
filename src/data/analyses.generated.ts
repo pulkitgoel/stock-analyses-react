@@ -5,6 +5,74 @@ import type { Analysis } from '../types/analysis';
 
 export const ANALYSES: Analysis[] = [
   {
+    "title": "Policy Pulse — Global — 17 Dec 2026",
+    "ticker": "HDFCBANK:ICICIBANK:SBIN:KOTAKBANK:BAJFINANCE:TCS:INFY:HCLTECH:TECHM:NVDA:MU:AMD:TSM:COIN",
+    "file": "policy-pulse-global-17-dec-2026.md",
+    "slug": "policy-pulse-global-17-dec-2026",
+    "date": "2026-12-17",
+    "tags": [
+      "policy-pulse",
+      "ecb",
+      "bank-of-england",
+      "rates",
+      "chips"
+    ],
+    "summary": "The ECB raised its deposit rate to 2.75 per cent and the Bank of England held at 4 per cent on a 5-4 vote that markets had put at an 80 per cent chance of a hike, while the US 10-year rose to 4.967 per cent; ICICI Bank gained 1.60 per cent and HDFC Bank slipped 0.17 as TCS fell 2.62 per cent and Infosys 2.89, and the chip bid ran a second day in Seoul and Taipei.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Ministries & Regulators — 17 Dec 2026",
+    "ticker": "HAL:BEL:BDL:MTARTECH:IDEAFORGE:DATAPATTNS:ASTRAMICRO:PARAS:BEML:MAZDOCK:BHEL:GRSE:COCHINSHIP:IREDA:PFC:RECLTD:HUDCO:NTPCGREEN:JSWSTEEL:SAIL:TATASTEEL:HINDCOPPER",
+    "file": "policy-pulse-ministries-17-dec-2026.md",
+    "slug": "policy-pulse-ministries-17-dec-2026",
+    "date": "2026-12-17",
+    "tags": [
+      "policy-pulse",
+      "defence",
+      "climate-finance",
+      "steel",
+      "procurement"
+    ],
+    "summary": "The Defence Ministry's DFPM-2026, released at 12.13 p.m. IST and effective 21 December, raises the Secretary DMA's financial powers to ₹1,000 crore and covers more than ₹1.25 lakh crore of revenue-route procurement, but HAL fell 1.08 per cent and BEML 1.44 per cent while MTAR Technologies rose 3.16 per cent; the finance ministry's voluntary Climate Finance Taxonomy landed at 7.50 p.m., four hours after the close, so IREDA and PFC closed before it existed and Friday is the first session that can price it.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Modi / India Govt — 17 Dec 2026",
+    "ticker": "RAYMONDLSL:TRIDENT:WELSPUNLIV:KITEX:GOKEX:ARVIND:VTL:PAGEIND:DIXON:SYRMA:CGPOWER:AMBER:KAYNES:SRF:AARTIIND:JSWSTEEL:TATASTEEL:HINDALCO:VEDL:TATAPOWER:SUZLON:HAL:BEL:MAZDOCK:COCHINSHIP",
+    "file": "policy-pulse-modi-17-dec-2026.md",
+    "slug": "policy-pulse-modi-17-dec-2026",
+    "date": "2026-12-17",
+    "tags": [
+      "policy-pulse",
+      "india-eu",
+      "fta",
+      "textiles",
+      "cbam"
+    ],
+    "summary": "The exporters that fell on the day India and the EU signed rose the day after, with Raymond Lifestyle up 12.34 per cent to ₹649.85, Trident 2.34 per cent and Welspun Living 2.13 per cent against a flat Sensex, as PIB published the six-instrument outcomes list and put 70.4 per cent of tariff lines covering 90.7 per cent of India's export value on immediate duty elimination while steel got a quota and aluminium got a CBAM dialogue; Tata Steel is excluded from any rating.",
+    "market": "india",
+    "model": "deepseek-v4-flash"
+  },
+  {
+    "title": "Policy Pulse — Trump / US — 17 Dec 2026",
+    "ticker": "NVDA:MU:DELL:SMCI:AMD:WDC:TSM:AVGO:AAPL:USAR:MP",
+    "file": "policy-pulse-trump-us-17-dec-2026.md",
+    "slug": "policy-pulse-trump-us-17-dec-2026",
+    "date": "2026-12-17",
+    "tags": [
+      "policy-pulse",
+      "us-only",
+      "export-controls",
+      "chips",
+      "leader-trades"
+    ],
+    "summary": "Howard Lutnick told the Senate Banking Committee that Nvidia's chips likely went through assemblers such as Dell and Supermicro to shell companies, naming both and then clearing both, while Nvidia rose 7.70 per cent to $132.77 and Dell 7.28 per cent; the same morning TSMC filed a $22.6 billion 2-nanometre Texas fab and USA Rare Earth rose 11.77 per cent with its $1.6 billion Commerce package and Cantor's placement fee under congressional questioning.",
+    "market": "global",
+    "model": "deepseek-v4-flash"
+  },
+  {
     "title": "Policy Pulse — Global — 16 Dec 2026",
     "ticker": "INFY:HCLTECH:TCS:WIPRO:TECHM:NVDA:MU:AMD:COIN:MARA",
     "file": "policy-pulse-global-16-dec-2026.md",

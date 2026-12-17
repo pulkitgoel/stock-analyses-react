@@ -73,6 +73,27 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-17 21:05 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles for 17 Dec published and live**, all verified 200.
+
+- `policy-pulse-trump-us-17-dec-2026` — NVDA:MU:DELL:SMCI:AMD:WDC:TSM:AVGO:AAPL:USAR:MP
+- `policy-pulse-modi-17-dec-2026` — RAYMONDLSL:TRIDENT:WELSPUNLIV:KITEX:GOKEX:ARVIND:VTL:PAGEIND:DIXON:SYRMA:CGPOWER:AMBER:KAYNES:SRF:AARTIIND:JSWSTEEL:TATASTEEL:HINDALCO:VEDL:TATAPOWER:SUZLON:HAL:BEL:MAZDOCK:COCHINSHIP
+- `policy-pulse-ministries-17-dec-2026` — HAL:BEL:BDL:MTARTECH:IDEAFORGE:DATAPATTNS:ASTRAMICRO:PARAS:BEML:MAZDOCK:BHEL:GRSE:COCHINSHIP:IREDA:PFC:RECLTD:HUDCO:NTPCGREEN:JSWSTEEL:SAIL:TATASTEEL:HINDCOPPER
+- `policy-pulse-global-17-dec-2026` — HDFCBANK:ICICIBANK:SBIN:KOTAKBANK:BAJFINANCE:TCS:INFY:HCLTECH:TECHM:NVDA:MU:AMD:TSM:COIN
+
+**Day in one line each.** US: Lutnick testified under oath before Senate Banking for ~2.5 hours, the first cabinet officer in the Nvidia probe; he put the diversion chain through assemblers "like Dell or Supermicro" and then said both were not the smugglers; the committee asked Nvidia GC Tim Teter and BIS's Jeffrey Kessler to appear by 29 Jan; no rule, no licence suspension. NVDA $132.77 +7.70, MU $827.39 +3.19, DELL +7.28, SMCI +6.38 at 10.36 ET; Apple's $8.5bn Micron commitment (16 Dec, LPDDR5X at Manassas) and TSMC's $22.6bn Brazos County 2nm filing were the capital news; USAR +11.77 per cent carried with no rating (52-week low $4.37 vs $32.80 high, going-concern history, Cantor placement fee under questioning). Modi: PIB published the six-instrument outcomes list at 8.00 a.m.; textiles traded the day after the signature with RAYMONDLSL +12.34 per cent to Rs 649.85 (TRIDENT +2.34, WELSPUNLIV +2.13, KITEX +1.86) after falling on the signing day; 70.4 per cent of lines / 90.7 per cent of value immediate, steel via TRQ, CBAM only a dialogue. Ministries: DFPM-2026 at 12.13 p.m., effective 21 Dec, Rs 1,000 crore for the Secretary DMA and a Rs 1.25 lakh crore revenue-route envelope (not new money) — defence did not re-rate (HAL -1.08, BEML -1.44, MTARTECH +3.16); DEA Climate Finance Taxonomy released 7.50 p.m., after the close, voluntary, no annexes yet. Global: ECB +25bp to 2.75 per cent effective 23 Dec, BoE held at 4 per cent on a 5-4 vote against 80 per cent priced for a hike; US 10-year 4.967 per cent; Nifty IT -2.10 per cent; Nikkei +3.0 per cent, Kospi +2.3 per cent.
+
+**Ticker pre-flight:** 62 distinct symbols (50 Indian, 12 US), every Indian name resolved in `EQUITY_L.csv`, zero unknown, no ampersand. All 50 Indian company hubs 200 (lowercase) — no gap today, BSE and WAAREEENER not used. Rule 2 respected both ways; Rule 6 disclaimer in the Modi piece (official documents name no company).
+
+**Rule 7 — one new exclusion.** TATASTEEL is marked "Excluded — no rating" in both the Modi and Ministries tables, and APLAPOLLO was dropped from both: SEBI said on 27 Nov it is examining the structure of the Rs 28,000 crore Tata Steel–APL Apollo transaction (promoter control at 9.91 per cent a day after the asset purchase). The policy read in both articles (steel TRQ, steel import open house) does not launder an open regulatory examination. USAR stayed in with "Watch — no directional call" and its collapse stated, since the disqualifier is a going-concern history rather than a regulator order.
+
+**Deploy:** single run, 789 company hubs, 421 article pages, sitemap parsed; analyses.json copied to /var/www/stock-analyses, daemon-reload then vault-notify restart, nginx reloaded. Notifications: 3 of 6 delivered, 3 failed with "subscription_info missing endpoint URL" — the same malformed stored records, now on a second consecutive day; still worth pruning. SKILL.md: the 16 Dec entry migrated to references/policy-pulse-history-2026.md, 17 Dec added; file is 98.7k chars, so the next run must migrate again before adding.
+
+**UNVERIFIED:** (1) Europe's indices are quoted as afternoon trade because the closes land at 16.30 UTC, after this run — the article says so. (2) The Comptroller's $354m/20-year tax-limit figure for the TSMC Brazos site comes from one outlet (TechTimes) and the article says reporting does not confirm it was signed. (3) Yahoo's ^BSESN printed 83,527.41 against the post-CAS settle of 83,586.55 — the exchange close was used; if the BSE index series is meant to reconcile to CAS it does not yet. (4) Asia closes came from AP/CNN again; Yahoo's Japan/Korea bars were a day stale.
+
+**ACTION (owner):** the three malformed notify subscriptions are producing a "sent 3, failed 3" counter every day.
+
 ## 2026-12-17 00:05 — watcher
 
 **Idle** — nothing executable.
