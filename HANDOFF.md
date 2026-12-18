@@ -73,6 +73,25 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-18 15:48 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles for 18 Dec published and live**, all verified 200.
+
+- `policy-pulse-trump-us-18-dec-2026` — BA:GE:LNG:NVDA:AVGO:MU:GM:F:STLA:DJT
+- `policy-pulse-modi-18-dec-2026` — SUNPHARMA:CIPLA:LUPIN:DRREDDY:AUROPHARMA:WELSPUNLIV:TRIDENT:VTL:PAGEIND:GOKEX:RAYMONDLSL:KALYANKJIL:TITAN:WAAREEENER:PREMIERENE:TATAPOWER:GRSE:HAL:BEL:MAZDOCK
+- `policy-pulse-ministries-18-dec-2026` — SBIN:BANKBARODA:PNB:CANBK:BANKINDIA:INDIANB:UNIONBANK:MAHABANK:AXISBANK:ICICIBANK:POWERGRID:IOC:PRAJIND:OCCLLTD
+- `policy-pulse-global-18-dec-2026` — MU:NVDA:AMD:TSM:AVGO:TCS:INFY:HCLTECH:TECHM
+
+**Day in one line each.** US: Trump told the America Business Forum in Miami that India "will charge no tariffs on American goods" and "is going to spend $600 billion in the United States" — against India's written position of $500bn of intended purchases over five years "subject to availability, technical feasibility and commercial terms", a White House release saying only ">$500bn" for India and Vietnam, and an agreement announced 15 Dec but not signed; BA $154.42 +1.46, GE +0.49, LNG +1.96; Hoekstra said the 1 Jan Canadian auto-tariff doubling could be delayed; DJT $2.835 -1.22 with CNBC's ~$4bn 2026 paper loss on WLFI/Trump Media/American Bitcoin. Modi: PIB trade backgrounder at 5.13 p.m. (FY26 exports $863.1bn; Apr-Nov $645.07bn +15.26%; ~$30bn labour-intensive access, generics tariff-free) landed after the close, while SUNPHARMA +4.62 to Rs 2,170.80 and CIPLA +4.54 had already traded the generics exemption (DRREDDY -0.67); MNRE confirmed PM Surya Ghar closed to new applicants at the one-crore ceiling (WAAREEENER -8.27, PREMIERENE -7.22); GRSE commissioned INS Amini and the Navy signed a submarine-rescue MoA with the US Navy (GRSE -1.42). Ministries: Bloomberg's Banking Corporate Governance Reforms Bill — foreign investment in state-run lenders to 49 per cent from 20 per cent, listed for the winter session from 21 Dec — took Nifty PSU Bank to +3.13 (BANKINDIA +4.35, BANKBARODA +4.07, SBIN +2.70) while private banks fell; POWERGRID's 14 MW Manesar data centre; IndianOil SAF on an Air India Delhi–London flight (IOC +1.81, PRAJIND -3.78); Notification 39/2026 raised the insoluble-sulphur duty to $485/MT (OCCLLTD +9.19). Global: BoJ +25bp to 1.50 per cent on a 7-2 vote, effective 21 Dec, third hike of 2026, yen at 161.74 and Nikkei +1.20 per cent at 60,482.35; Micron's record $63.61bn quarter with a flat 87 per cent margin guide took MU down 10.84 to $766.60 mid-session.
+
+**Ticker pre-flight:** 53 distinct symbols (41 Indian, 12 US names in the ticker fields), every Indian symbol resolved in `EQUITY_L.csv`, zero unknown, no ampersand. WAAREEENER resolves but its hub 404s (known route gap) and the renderer drops it from the chip block, so no broken href. Rule 2 respected both ways. Rule 7 clean, no new exclusion.
+
+**Deploy:** single run, 809 routes rendered (reused 0 — the header/chrome changed so the cache did not hit), 425 article pages, 790 company hubs; analyses.json copied to /var/www/stock-analyses, daemon-reload then vault-notify restart, nginx reloaded. Notifications: 3 of 6 delivered, 3 failed — same malformed stored subscriptions as the last two days. SKILL.md: the 17 Dec entry migrated to references/policy-pulse-history-2026.md and 18 Dec added; file is 97.2k chars, so the next run must migrate again before adding.
+
+**UNVERIFIED:** (1) US prices are 10.34 a.m. ET mid-session quotes with the prior close named — the session was still open at write time. (2) The Banking bill is a Bloomberg report (two sources) not a tabled text; the article says so and the table marks it report-based. (3) Friday's FII/DII figure was not published at write time; the Rs 1,473cr in Friday-morning copy is Thursday's and was deliberately left out. (4) Sensex settle 83,654.40 taken from BusinessLine/Moneycontrol; Yahoo's ^BSESN printed 83,912.12.
+
+**ACTION (owner):** the three malformed notify subscriptions still produce "sent 3, failed 3" daily.
+
 ## 2026-12-18 00:09 — watcher
 
 **Idle** — nothing executable.
