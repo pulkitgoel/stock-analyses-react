@@ -1365,7 +1365,7 @@ def backfill_intraday(symbol, date):
     except ValueError:
         return []
     today = dt.datetime.now(IST).date()
-    days = (today - target).days + 2
+    days = (today - target).days + 3
     if days > 100:
         return []                                  # Kite keeps ~100 days of 5m
     base = settings_store.get('kite.func_url')
@@ -2047,6 +2047,20 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
         a["ex_date"] = _iso(a.get("ex_date"))
         if a.get("record_date"):
             a["record_date"] = _iso(a.get("record_date"))
+    # Consolidations that reach the market through announcements but never
+    # appear in the corporate-action feed (CCAVENUE, Oct 2026). Kept in a file
+    # with the announcement URL and flagged as derived rather than exchange-fed.
+    try:
+        with open("/var/www/stock-analyses/data/corporate_action_announcements.json") as _f:
+            _ov = json.load(_f).get(sym) or []
+        for a in _ov:
+            if any(x.get("ex_date") == a.get("ex_date") and x.get("type") == a.get("type")
+                   for x in out):
+                continue
+            out.append(dict(a))
+    except Exception as exc:                               # noqa: BLE001
+        log.warning("corporate_action_announcements %s: %s", sym, exc)
+
     # Feeds return rows outside the requested window; filter locally so the
     # answer matches the question.
     out = [a for a in out if not (start and a.get("ex_date") and a["ex_date"] < str(start))]
@@ -2054,6 +2068,170 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
     out = sorted(out, key=lambda a: (a.get("ex_date") or ""), reverse=True)
     return {"symbol": sym, "from": start, "to": end, "count": len(out),
             "source": source, "actions": out}
+
+
+def data_health():
+    """One call that answers: is every dataset current, and if not, what is off.
+
+    Silent ingest failures (expired token, a wrapper that exits 0 with zero
+    rows, a date-parse slip) used to surface only in an external audit. This
+    checks the local stores against the expected last session.
+    """
+    import sqlite3 as _sq
+    issues, checks = [], {}
+    now = dt.datetime.now(IST)
+    try:
+        cal = json.load(open("/var/www/stock-analyses/data/market_calendar.json"))
+        hol = {dt.datetime.strptime(h["date"], "%d-%b-%Y").date().isoformat()
+               for h in (cal.get("segments", {}).get("CM") or [])}
+        special = {s["date"] for s in (cal.get("special_sessions") or [])}
+    except Exception:                                      # noqa: BLE001
+        hol, special = set(), set()
+
+    d = now.date()
+    if now.hour < 18:            # bhavcopy lands around 18:00 IST
+        d -= dt.timedelta(days=1)
+    def _prev_session(day):
+        dd = day - dt.timedelta(days=1)
+        for _ in range(12):
+            ds = dd.isoformat()
+            if ds in special or (dd.weekday() < 5 and ds not in hol):
+                return ds
+            dd -= dt.timedelta(days=1)
+        return None
+
+    expected = None
+    for _ in range(12):
+        ds = d.isoformat()
+        if ds in special or (d.weekday() < 5 and ds not in hol):
+            expected = ds
+            break
+        d -= dt.timedelta(days=1)
+    prior = _prev_session(dt.date.fromisoformat(expected)) if expected else None
+
+    # 1. Daily OHLCV (bhavcopy)
+    try:
+        con = _sq.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True)
+        latest = con.execute("SELECT MAX(date) FROM ohlcv").fetchone()[0]
+        n = con.execute("SELECT COUNT(*) FROM ohlcv WHERE date=?", (latest,)).fetchone()[0]
+        con.close()
+        good = earlier_ok = (latest == expected and n > 2000)
+        checks["ohlcv"] = {"latest": latest, "expected": expected,
+                           "rows_latest": n, "ok": good}
+        if latest != expected:
+            issues.append("ohlcv: latest %s, expected %s" % (latest, expected))
+        if n <= 2000:
+            issues.append("ohlcv: only %d rows on %s" % (n, latest))
+    except Exception as exc:                               # noqa: BLE001
+        checks["ohlcv"] = {"ok": False, "error": str(exc)}
+        issues.append("ohlcv: %s" % exc)
+
+    # 2. Intraday 5-minute archive
+    try:
+        con = _sq.connect("file:%s?mode=ro" % INTRADAY_PATH, uri=True)
+        days = [r[0] for r in con.execute(
+            "SELECT DISTINCT substr(ts,1,10) FROM bars ORDER BY 1 DESC LIMIT 4")]
+        per = {}
+        for day in days:
+            rows = con.execute(
+                "SELECT source, COUNT(DISTINCT symbol), COUNT(*) FROM bars"
+                " WHERE substr(ts,1,10)=? GROUP BY source", (day,)).fetchall()
+            per[day] = {r[0]: {"symbols": r[1], "bars": r[2]} for r in rows}
+        con.close()
+        top = days[0] if days else None
+        kite_syms = ((per.get(top) or {}).get("kite") or {}).get("symbols", 0)
+        yahoo_bars = ((per.get(top) or {}).get("yahoo") or {}).get("bars", 0)
+        ok = kite_syms >= 500 and yahoo_bars == 0
+        checks["intraday"] = {"latest": top, "expected": expected,
+                              "sessions": per, "ok": ok}
+        if not days:
+            issues.append("intraday: empty")
+        elif kite_syms < 500:
+            issues.append("intraday %s: only %d kite symbols" % (top, kite_syms))
+        elif yahoo_bars:
+            issues.append("intraday %s: %d yahoo bars mixed in" % (top, yahoo_bars))
+    except Exception as exc:                               # noqa: BLE001
+        checks["intraday"] = {"ok": False, "error": str(exc)}
+        issues.append("intraday: %s" % exc)
+
+    # 3. Index store coverage against bhavcopy sessions
+    try:
+        a = _sq.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True)
+        b = _sq.connect("file:%s?mode=ro" % INDICES_PATH, uri=True)
+        od = {r[0] for r in a.execute("SELECT DISTINCT date FROM ohlcv")}
+        idt = {r[0] for r in b.execute("SELECT DISTINCT date FROM index_daily")}
+        a.close(); b.close()
+        missing = sorted(od - idt)
+        latest_idx = max(idt) if idt else None
+        ok = (not missing) and latest_idx == expected
+        checks["indices"] = {"latest": latest_idx, "expected": expected,
+                             "missing_vs_ohlcv": len(missing),
+                             "missing_sample": missing[:5], "ok": ok}
+        if missing:
+            issues.append("indices: %d sessions missing vs bhavcopy (%s)"
+                          % (len(missing), ", ".join(missing[:3])))
+        if latest_idx != expected:
+            issues.append("indices: latest %s, expected %s" % (latest_idx, expected))
+    except Exception as exc:                               # noqa: BLE001
+        checks["indices"] = {"ok": False, "error": str(exc)}
+        issues.append("indices: %s" % exc)
+
+    # 4. Instrument master
+    try:
+        inst = json.load(open("/var/www/stock-analyses/data/instruments.json"))
+        rows = inst.get("instruments") if isinstance(inst, dict) else inst
+        checks["instruments"] = {"count": len(rows or []),
+                                 "mtime": dt.datetime.fromtimestamp(
+                                     os.path.getmtime("/var/www/stock-analyses/data/instruments.json"),
+                                     dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                                 "ok": len(rows or []) > 2000}
+        if len(rows or []) <= 2000:
+            issues.append("instruments: only %d rows" % len(rows or []))
+    except Exception as exc:                               # noqa: BLE001
+        checks["instruments"] = {"ok": False, "error": str(exc)}
+        issues.append("instruments: %s" % exc)
+
+    # 5. FII/DII state
+    try:
+        fii = json.load(open(os.path.expanduser("~/.hermes/state/fii-dii.json")))
+        last = sorted(fii.keys())[-1] if fii else None
+        try:
+            last_iso = dt.datetime.strptime(last, "%d-%b-%Y").date().isoformat()
+        except Exception:                                  # noqa: BLE001
+            last_iso = None
+        # Provisional flows for a session land the next morning, so one-session
+        # lag (the weekend case) is current, not a failure.
+        ok = last_iso in (expected, prior)
+        checks["fii_dii"] = {"latest": last, "latest_iso": last_iso,
+                             "expected": expected, "ok": ok}
+        if expected and not ok:
+            issues.append("fii-dii: latest %s, expected %s or %s"
+                          % (last, expected, prior))
+    except Exception as exc:                               # noqa: BLE001
+        checks["fii_dii"] = {"ok": False, "error": str(exc)}
+        issues.append("fii-dii: %s" % exc)
+
+    # 6. Broker token (only matters for exchange-grade intraday / depth)
+    try:
+        base = (settings_store.get("kite.func_url") or "").rstrip("/")
+        key = settings_store.get("kite.func_key") or ""
+        doc = json.loads(urllib.request.urlopen(
+            urllib.request.Request(base + "/api/status", headers={"X-Api-Key": key}),
+            timeout=10).read())
+        present = bool(doc.get("token_present"))
+        checks["kite_token"] = {"present": present,
+                                "set_at": doc.get("set_at"), "ok": present}
+        if not present:
+            issues.append("kite token: expired — intraday falls back to Yahoo")
+    except Exception as exc:                               # noqa: BLE001
+        checks["kite_token"] = {"ok": None, "error": str(exc)[:120]}
+
+    return {"as_of": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "expected_session": expected,
+            "status": "ok" if not issues else "degraded",
+            "healthy": not issues,
+            "issues": issues,
+            "checks": checks}
 
 
 def mcp_index_snapshot(date=None):
@@ -2877,16 +3055,29 @@ class Handler(BaseHTTPRequestHandler):
                             bars = bars[:limit]
                             present = sorted({b.get('source') for b in bars if b.get('source')})
                             served_by = present[0] if present else None
+                        else:
+                            # A past session missing from the archive: fetch it
+                            # from Kite once and keep it, same as the single-symbol
+                            # route, so a batch does not silently omit symbols.
+                            bars = backfill_intraday(s, target)
+                            served_by = 'kite' if bars else None
                     if not bars:
                         errors[s] = {'error': 'no_bars', 'upstreams': diag}
                         continue
                     present = sorted({b.get('source') for b in bars if b.get('source')})
                     series[s] = bars
+                    src_counts = {}
+                    for b in bars:
+                        k = b.get('source') or 'unknown'
+                        src_counts[k] = src_counts.get(k, 0) + 1
+                    pure_kite = present == ['kite']
                     counts[s] = {
                         'bars': len(bars),
                         'served_by': served_by,
-                        'exchange_sourced': 'kite' in present,
-                        'delayed_minutes': 0 if 'kite' in present else (15 if 'yahoo' in present else None),
+                        'exchange_sourced': pure_kite,
+                        'delayed_minutes': 0 if pure_kite else (15 if 'yahoo' in present else None),
+                        'sources_present': present,
+                        'source_counts': src_counts,
                         'upstreams': diag,
                     }
                 self._json_response(200, {
@@ -2943,7 +3134,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
 
             present = sorted({b.get('source') for b in bars if b.get('source')})
-            exchange_sourced = 'kite' in present
+            src_counts = {}
+            for b in bars:
+                k = b.get('source') or 'unknown'
+                src_counts[k] = src_counts.get(k, 0) + 1
+            # A mixed session is NOT exchange-sourced: one Kite bar among many
+            # Yahoo bars must not be reported as exchange-grade.
+            exchange_sourced = present == ['kite']
             self._json_response(200, {
                 'symbol': sym,
                 'interval': interval,
@@ -2956,6 +3153,7 @@ class Handler(BaseHTTPRequestHandler):
                     'delayed_minutes': 0 if exchange_sourced else (15 if 'yahoo' in present else None),
                     'archive_bars': len(archive_bars),
                     'sources_present': present,
+                    'source_counts': src_counts,
                     'upstreams': diag or {},
                     'timezone': 'bar ts is UTC; IST is UTC+05:30',
                 },
@@ -3104,6 +3302,12 @@ class Handler(BaseHTTPRequestHandler):
                 "type": "asm", "count": len(rows),
                 "source": "NSE corporate surveillance (ASM)",
                 "items": [dict(symbol=k, **v) for k, v in sorted(rows.items())]})
+            return
+
+        # GET /api/health/data — are all datasets current? one call, no audit needed
+        if path == '/api/health/data':
+            doc = data_health()
+            self._json_response(200, doc)
             return
 
         # GET /api/market/status and /api/market/holidays
@@ -3287,6 +3491,15 @@ class Handler(BaseHTTPRequestHandler):
             # file store is the fallback when the endpoint is unreachable.
             bars = mcp_index_history(raw, months)
             source = 'NSE MCP get_index_history (live query)'
+            if bars:
+                # NSE's MCP history omits the special sessions (Budget Saturdays,
+                # Muhurat) that the local index store carries, so fill those gaps.
+                local = index_history(raw, bars[0]['date'], bars[-1]['date'], 3000)
+                have = {b['date'] for b in bars}
+                extra = [b for b in local if b['date'] not in have]
+                if extra:
+                    bars = sorted(bars + extra, key=lambda b: b['date'])
+                    source += ' + local store for %d special session(s)' % len(extra)
             if not bars:
                 bars = index_history(raw, (qs.get('from') or [None])[0],
                                      (qs.get('to') or [None])[0], max(1, min(limit, 3000)))
