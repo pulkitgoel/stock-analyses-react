@@ -2490,6 +2490,36 @@ def _resample(bars, factor):
     return out
 
 
+def session_grid_missing(bars, day):
+    """IST 5-minute slots (09:15-15:25) with no bar.
+
+    Kite publishes no candle for a window with no trades, and on 30 Nov-4 Dec
+    F&O stocks stopped continuous trading at 15:15 for the closing auction, so
+    their last three slots are empty by design rather than lost.
+    """
+    import datetime as _dt
+    if not day:
+        return []
+    try:
+        have = set()
+        for b in bars:
+            try:
+                have.add(_dt.datetime.fromisoformat(str(b["ts"])).astimezone(IST).strftime("%H:%M"))
+            except Exception:                              # noqa: BLE001
+                continue
+        out = []
+        cur = _dt.datetime.strptime(str(day)[:10] + " 09:15", "%Y-%m-%d %H:%M")
+        end = _dt.datetime.strptime(str(day)[:10] + " 15:25", "%Y-%m-%d %H:%M")
+        while cur <= end:
+            hm = cur.strftime("%H:%M")
+            if hm not in have:
+                out.append(hm)
+            cur += _dt.timedelta(minutes=5)
+        return out
+    except Exception:                                      # noqa: BLE001
+        return []
+
+
 def intraday_query(symbol, interval='5m', date=None, limit=500):
     """Bars for one symbol, oldest first. Times are UTC; the caller converts."""
     import sqlite3
@@ -3222,11 +3252,18 @@ class Handler(BaseHTTPRequestHandler):
             # A mixed session is NOT exchange-sourced: one Kite bar among many
             # Yahoo bars must not be reported as exchange-grade.
             exchange_sourced = present == ['kite']
+            missing_slots = session_grid_missing(bars, bars[-1]['ts'][:10])
             self._json_response(200, {
                 'symbol': sym,
                 'interval': interval,
                 'session': bars[-1]['ts'][:10],
                 'count': len(bars),
+                'missing_slots': missing_slots,
+                'grid_note': (("no candle exists at %s IST: Kite omits a 5-minute window "
+                               "with no trades. On 30 Nov-4 Dec F&O stocks moved to the "
+                               "closing auction at 15:15, so their last three slots are "
+                               "empty by design." % ", ".join(missing_slots[:6]))
+                              if missing_slots else None),
                 'bars': bars,
                 'provenance': {
                     'served_by': served_by,
