@@ -1165,9 +1165,10 @@ def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
 
 _KITE_LAST = {"at": 0.0}
 _KITE_PACE = {"gap": 0.40}
+_KITE_LOCK = __import__("threading").Lock()
 
 
-def live_intraday(symbol, interval="5minute", date=None):
+def _live_intraday(symbol, interval="5minute", date=None):
     """Today's bars, fetched on demand, with machine-readable diagnostics.
 
     Kite throttles bursts, so calls are serialised behind an adaptive gap: widen
@@ -1194,11 +1195,12 @@ def live_intraday(symbol, interval="5minute", date=None):
 
         doc, last_exc = None, None
         for attempt in (1, 2, 3):
-            gap = _KITE_PACE["gap"]
-            wait = gap - (time.time() - _KITE_LAST["at"])
-            if wait > 0:
-                time.sleep(wait)
-            _KITE_LAST["at"] = time.time()
+            with _KITE_LOCK:
+                gap = _KITE_PACE["gap"]
+                wait = gap - (time.time() - _KITE_LAST["at"])
+                if wait > 0:
+                    time.sleep(wait)
+                _KITE_LAST["at"] = time.time()
             diag["kite"]["attempts"] = attempt
             diag["kite"]["gap_ms"] = int(round(gap * 1000))
             try:
@@ -1274,6 +1276,28 @@ def live_intraday(symbol, interval="5minute", date=None):
         diag["yahoo"]["error"] = str(exc)[:120]
         log.info("live_intraday yahoo failed for %s: %s", sym, exc)
     return [], diag
+
+
+_LIVE_CACHE: dict = {}
+_LIVE_CACHE_LOCK = __import__("threading").Lock()
+
+
+def live_intraday(symbol, interval="5minute", date=None):
+    """45-second cache over the live fetch.
+
+    Five-minute bars only change every five minutes, so a short cache is
+    harmless — and it makes the repeated batch polls a client sends while
+    retrying (every ~15 s) instant instead of re-paying 25 Kite round trips.
+    """
+    key = (str(symbol).upper(), interval, date or "")
+    with _LIVE_CACHE_LOCK:
+        hit = _LIVE_CACHE.get(key)
+    if hit and (time.time() - hit[0]) < 45:
+        return hit[1], hit[2]
+    bars, diag = _live_intraday(symbol, interval, date)
+    with _LIVE_CACHE_LOCK:
+        _LIVE_CACHE[key] = (time.time(), bars, diag)
+    return bars, diag
 
 
 def kite_today_bar(symbol):
@@ -1376,10 +1400,11 @@ def backfill_intraday(symbol, date):
     q = ("token=%s&symbol=%s" % (token, urllib.parse.quote(sym))) if token else \
         ("symbol=%s" % urllib.parse.quote(sym))
     url = "%s/api/historical?%s&interval=5minute&days=%d" % (base.rstrip('/'), q, days)
-    gap = _KITE_PACE["gap"] - (time.time() - _KITE_LAST["at"])
-    if gap > 0:
-        time.sleep(gap)
-    _KITE_LAST["at"] = time.time()
+    with _KITE_LOCK:
+        gap = _KITE_PACE["gap"] - (time.time() - _KITE_LAST["at"])
+        if gap > 0:
+            time.sleep(gap)
+        _KITE_LAST["at"] = time.time()
     try:
         doc = json.loads(urllib.request.urlopen(
             urllib.request.Request(url, headers={"X-Api-Key": key}),
@@ -3043,8 +3068,9 @@ class Handler(BaseHTTPRequestHandler):
                 limit = max(1, min(limit, 2000))
                 kite_interval = {'1m': 'minute', '5m': '5minute',
                                  '15m': '15minute'}.get(interval, '5minute')
-                series, errors, counts = {}, {}, {}
-                for s in wanted:
+                from concurrent.futures import ThreadPoolExecutor
+
+                def _load_one(s):
                     bars = intraday_query(s, interval, date, limit)
                     served_by = 'archive' if bars else None
                     diag = {}
@@ -3061,6 +3087,15 @@ class Handler(BaseHTTPRequestHandler):
                             # route, so a batch does not silently omit symbols.
                             bars = backfill_intraday(s, target)
                             served_by = 'kite' if bars else None
+                    return s, bars, diag, served_by
+
+                series, errors, counts = {}, {}, {}
+                # Parallel fetch: a 25-symbol live batch took ~20s sequentially
+                # and timed out on the client. Pacing still serialises the starts
+                # (live_intraday holds the lock), but network latency overlaps.
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    loaded = list(pool.map(_load_one, wanted))
+                for s, bars, diag, served_by in loaded:
                     if not bars:
                         errors[s] = {'error': 'no_bars', 'upstreams': diag}
                         continue
