@@ -1,6 +1,73 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 21 Dec 2026",
+      "ticker": "ONGC:OIL:IOC:BPCL:HINDPETRO:XOM:CVX:OXY:DAL:UAL",
+      "file": "policy-pulse-global-21-dec-2026.md",
+      "slug": "policy-pulse-global-21-dec-2026",
+      "date": "2026-12-21",
+      "tags": [
+        "policy-pulse",
+        "boj",
+        "oil",
+        "fed",
+        "china"
+      ],
+      "summary": "The Bank of Japan's hike to 1.50 per cent took effect on Monday and the yen stayed at 161.63 to the dollar, with fed funds futures pricing an 83 per cent chance of a January hike; Brent near $90 after a 6 per cent week lifted Exxon up 0.75 per cent and Chevron 1.10 per cent mid-session, while ONGC closed flat at ₹216.87 and Oil India fell 1.39 per cent as the import-bill read beat the realisation read.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 21 Dec 2026",
+      "ticker": "HAL:PARAS:MIDHANI:ZENTEC:MAZDOCK:BDL:DATAPATTNS:BEL:GRSE:MTARTECH:BEML:COCHINSHIP:SOLARINDS:MAHABANK:BANKINDIA:INDIANB:UNIONBANK:PNB:BANKBARODA:CANBK:SBIN",
+      "file": "policy-pulse-ministries-21-dec-2026.md",
+      "slug": "policy-pulse-ministries-21-dec-2026",
+      "date": "2026-12-21",
+      "tags": [
+        "policy-pulse",
+        "defence",
+        "psu-banks",
+        "cyber",
+        "sebi"
+      ],
+      "summary": "The IAF cleared the Tejas Mk1A for induction with radar concessions, a report published nine minutes after Friday's close, and HAL rose 3.61 per cent to ₹5,762.50 after a record ₹5,967.25 while Paras Defence gained 8.47 per cent and the defence index hit a record; in the same session Nifty PSU Bank fell 4.30 per cent as Bank of India dropped 6.51 per cent and Bank of Maharashtra 6.55 per cent on a committee referral and a ₹92.55 crore cyber fraud.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 21 Dec 2026",
+      "ticker": "KAYNES:CGPOWER:TATAELXSI:MOSCHIP:AMBER:DIXON:SYRMA:UNOMINDA",
+      "file": "policy-pulse-modi-21-dec-2026.md",
+      "slug": "policy-pulse-modi-21-dec-2026",
+      "date": "2026-12-21",
+      "tags": [
+        "policy-pulse",
+        "semiconductors",
+        "electronics",
+        "trade-deal"
+      ],
+      "summary": "Gujarat launched a Viksit Gujarat Semiconductor Policy 2.0 that adds 30 per cent capex support over and above India Semiconductor Mission approvals for the first five projects in each sub-category, yet the listed semiconductor names did not trade it: Kaynes closed up 0.27 per cent at ₹2,632 while Dixon fell 1.56 per cent and Syrma 2.66 per cent, and the Government Resolution had not been published by Monday evening.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 21 Dec 2026",
+      "ticker": "NVDA:AMD:MU:AVGO:TSM:CRWV:ORCL:MSFT:GOOGL:GM:F",
+      "file": "policy-pulse-trump-us-21-dec-2026.md",
+      "slug": "policy-pulse-trump-us-21-dec-2026",
+      "date": "2026-12-21",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "export-controls",
+        "semiconductors",
+        "leader-trades"
+      ],
+      "summary": "The Senate passed the Export Control Modernization Act by unanimous consent at about 3:30 a.m. Sunday, after the defence bill it was attached to failed, and the President's September disclosure showed he bought up to $265,000 of Nvidia that month; Nvidia was up 1.56 per cent at $143.42 mid-session while AMD fell 2.15 per cent and CoreWeave 3.13 per cent as capital rotated into Alphabet, up 4.53 per cent, and Microsoft, up 2.78 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 18 Dec 2026",
       "ticker": "MU:NVDA:AMD:TSM:AVGO:TCS:INFY:HCLTECH:TECHM",
       "file": "policy-pulse-global-18-dec-2026.md",

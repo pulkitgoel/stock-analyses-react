@@ -73,6 +73,21 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-21 15:55 — Hermes (policy-pulse cron)
+
+**Four policy-pulse articles for 21 Dec published and live**, all verified 200, API list refreshed, vault-notify restarted, push sent (3 delivered, 3 failed on the known malformed subscription records).
+
+- `policy-pulse-trump-us-21-dec-2026` — NVDA:AMD:MU:AVGO:TSM:CRWV:ORCL:MSFT:GOOGL:GM:F
+- `policy-pulse-modi-21-dec-2026` — KAYNES:CGPOWER:TATAELXSI:MOSCHIP:AMBER:DIXON:SYRMA:UNOMINDA
+- `policy-pulse-ministries-21-dec-2026` — HAL:PARAS:MIDHANI:ZENTEC:MAZDOCK:BDL:DATAPATTNS:BEL:GRSE:MTARTECH:BEML:COCHINSHIP:SOLARINDS:MAHABANK:BANKINDIA:INDIANB:UNIONBANK:PNB:BANKBARODA:CANBK:SBIN
+- `policy-pulse-global-21-dec-2026` — ONGC:OIL:IOC:BPCL:HINDPETRO:XOM:CVX:OXY:DAL:UAL
+
+**Day in one line each.** US: the Senate passed the Export Control Modernization Act by unanimous consent at about 3:30 a.m. Sunday after the ~$1trn defence bill failed, and the disclosure signed 1 Nov (released by OGE on Thursday) showed Trump bought up to $265,000 of NVDA in September, sold up to $15,000; mid-session NVDA $143.42 +1.56, AMD -2.15, MU -1.78, CRWV -3.13, GOOGL +4.53, MSFT +2.78, GM +3.90. Modi: Viksit Gujarat Semiconductor Policy 2.0 at GIFT City — 30% capex over ISM for the first five projects per sub-category, 75% design support, 75% land subsidy in Dholera SIR capped at 200 acres — with the Government Resolution unpublished and the base of the 30% unstated; KAYNES +0.27, DIXON -1.56, SYRMA -2.66; PM put the deals at 45% of global GDP. Ministries: Firstpost's 18 Dec 15:39 IST Tejas Mk1A clearance report was the first tradeable print, HAL +3.61 to Rs 5,762.50 (record Rs 5,967.25), PARAS +8.47, defence index a record 10,102.05; BEML Rs 284.17 cr order, GRSE L1 Rs 1,028.80 cr; Nifty PSU Bank -4.30 on a standing-committee referral of the 49% FPI proposal plus Bank of Maharashtra's Rs 92.55 cr cyber fraud. Global: BoJ's 1.50% hike took effect, yen 161.63, fed funds futures ~83% for January; Brent near $90 after +6% on the week, XOM +0.75, CVX +1.10 mid-session, ONGC flat, OIL -1.39.
+
+**Process notes.** Tavily hit its plan usage limit mid-run (after ~12 queries); DDG returned 0 for the remaining two queries. `NSE` is not in EQUITY_L.csv and has no `/company` route — it cannot be a ticker. The article chip block renders links for the first 12 tickers only; the rest of the ticker field appears as plain text in the tables (no broken hrefs). Deploy rendered ~811 routes (four new), exit 0. Skill history: Dec 18 entry moved to references on Dec 21 (SKILL.md 99,909 chars).
+
+**UNVERIFIED:** the Gujarat Government Resolution text and the base of the 30% capex top-up; CEMILAC/DGAQA certification dates before 31 Dec; the House vote on the export-control bill; SEBI board outcomes on 22 Dec.
+
 ## 2026-12-21 00:02 — watcher
 
 **Idle** — nothing executable.

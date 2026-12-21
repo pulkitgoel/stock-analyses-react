@@ -1,0 +1,38 @@
+---
+title: "Policy Pulse — Trump / US — 21 Dec 2026"
+ticker: "NVDA:AMD:MU:AVGO:TSM:CRWV:ORCL:MSFT:GOOGL:GM:F"
+date: "2026-12-21"
+tags: ["policy-pulse","us-only","export-controls","semiconductors","leader-trades"]
+summary: "The Senate passed the Export Control Modernization Act by unanimous consent at about 3:30 a.m. Sunday, after the defence bill it was attached to failed, and the President's September disclosure showed he bought up to $265,000 of Nvidia that month; Nvidia was up 1.56 per cent at $143.42 mid-session while AMD fell 2.15 per cent and CoreWeave 3.13 per cent as capital rotated into Alphabet, up 4.53 per cent, and Microsoft, up 2.78 per cent."
+model: "deepseek-v4-flash"
+---
+
+The Senate passed the Export Control Modernization Act at roughly 3:30 a.m. on Sunday by unanimous consent, minutes after a one-trillion-dollar defence spending bill failed to advance — the first time in more than six decades that the annual defence authorisation has collapsed. The chip measure was pulled out of the defence bill and passed on its own. It consolidates three bills that had each been introduced and never moved: the AI Overwatch Act, which restricts exports of advanced AI chips to China and other countries of concern; the Chip Security Act, which requires location verification on advanced AI chips after export; and the MATCH Act, which blocks sales of chipmaking equipment to companies in adversary countries and penalises allies that do not mirror the curbs. The bill text itself has not been released. It now goes to the House, which could take it up this week.
+
+The timing is the story. It passed in the week after Nvidia's chief executive, Jensen Huang, told a closed congressional hearing that he had an affair with Alice Huang, a former executive at the Singapore-based data-centre operator Megaspeed whom US intelligence suspects of being a Chinese spy — and after Commerce Secretary Howard Lutnick told the Senate Banking Committee on Thursday that the Justice Department would "very soon" indict her. Lutnick also said his department is drafting a rule that would require software to disable export-restricted chips that turn up in China. Separately, on Saturday the House passed the Connected Vehicle Security Act of 2026, which writes the existing Chinese-vehicle ban into law until 2042 and now awaits the President's signature.
+
+## What the bill would do, and what it would not
+
+The AI Overwatch language is a China-revenue restriction on the chipmakers. Nvidia's own guidance already excludes mainland China data-centre revenue, so the direct income line is small. The larger exposure is the indirect one: the House text, as summarised by TradingKey, would require Commerce to write rules within 60 days imposing licensing requirements on users in restricted countries who remotely access controlled chips above a compute threshold — explicitly including internet and cloud services. That is aimed at Chinese firms renting American compute abroad, and it lands on the neocloud operators that have been leasing capacity to them. The MATCH Act is the equipment arm: it hits the toolmakers and the allied countries that sell them.
+
+Rule 5 of this series treats presidential money as a signal, so the other half of this story belongs in the same note. The financial disclosure signed by Trump on 1 November and made public by the Office of Government Ethics on Thursday shows that he bought as much as $265,000 of Nvidia stock and sold as much as $15,000 of it in September, in a month in which he made hundreds of trades. In August he bought as much as $1.6 million of the stock and sold as much as $1 million, Reuters reported previously. The September trades therefore land weeks before the Megaspeed reporting, and in the same window in which the administration was weighing the export rules the Senate has now voted on. A CNBC analysis published on 8 December estimated that his holdings in Nvidia and 24 companies tied to the chipmaker would have gained as much as $38.5 million in paper value on the day Huang's reinstatement was announced, assuming no change in holdings after September. Trump openly took credit for Huang's return in a 23 November interview. The White House says third-party institutions manage the portfolio independently, replicating indexes such as the Schwab 1000, and that there are no conflicts of interest. No evidence has been published that the financial interest drove the intervention; the disclosure is a disclosure, not a finding.
+
+What it does change is the usefulness of the signal. A filing released on 17 December for trades made in September tells a copy trader what the president owned three months ago, after the stock has moved on the news the trades are being read against.
+
+## What moved
+
+Quotes are mid-session on Monday, 10.30 a.m. ET, against Friday's close, because the US session is still open as this is written. Friday was the third straight gain: the S&P 500 rose 1.5 per cent to 7,301.33, its best three-day run since April 2025, and the Philadelphia semiconductor index gained 11.2 per cent last week. Monday morning the S&P 500 was 7,342.40, up 0.56 per cent, and the Nasdaq Composite 24,979.18, up 0.37 per cent.
+
+| Stock | Impact | Reason |
+|---|---|---|
+| NVDA | Negative — regulatory overhang | $143.42, up 1.56 per cent, against a sector that was mixed rather than weak. The stock has rallied three sessions into the vote; the bill's China and remote-access provisions are the first structural curb written since the Megaspeed story broke |
+| AMD | Negative | $501.79, down 2.15 per cent mid-session, one of the weakest large chip names. Same China and compute-access channel, with more of the revenue in the affected tier than Nvidia discloses |
+| MU | Negative — already re-rated | $791.98, down 1.78 per cent. Memory was last week's leadership and is giving some back; export-control headlines add to the memory-specific air pocket from Micron's flat margin guide |
+| AVGO, TSM | Neutral | $392.67, up 0.41 per cent, and $356.17, up 0.31 per cent. Both hold gains; Broadcom's custom-accelerator business and TSMC's foundry book are not the text's named target |
+| CRWV | Negative — inferred | $53.77, down 3.13 per cent. Neocloud operator, removed from the Nasdaq 100 in Monday's reconstitution, and the remote-access licensing provision is aimed squarely at renting compute to restricted-country users |
+| ORCL, MSFT, GOOGL, AMZN | Positive — rotation | $122.11 up 1.37, $464.73 up 2.78, $295.29 up 4.53, $268.17 up 1.43 per cent. Capital is rotating out of the restricted chip exposure into the software and hyperscaler complex; Alphabet's move is amplified by a broker target raise |
+| GM, F | Positive — inferred | $88.42, up 3.90 per cent, and $12.22, up 3.04 per cent. The House passed the Connected Vehicle Security Act on Saturday, keeping Chinese-brand vehicles out until 2042. GM's move also follows a reported agreement to make cruise-missile parts for RTX, so the bill is not the only driver |
+
+## What to watch
+
+A House vote on the export-control bill, which the Senate pushed for this week. The Commerce rule on remote access and the software-disable rule, both of which would land before any statute. Whether the released bill text carries a compute threshold or a country list, because that decides which neoclouds and which chip tiers are hit. Ten-year Treasury yield at 4.99 per cent into Wednesday's core PCE print, with fed funds futures pricing about an 83 per cent chance of a January hike. The 45-to-64-day reporting lag means the September disclosure is the last window in which the president's holdings were read against a decision still pending.
