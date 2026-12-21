@@ -2135,7 +2135,9 @@ def data_health():
         hol, special = set(), set()
 
     d = now.date()
-    if now.hour < 18:            # bhavcopy lands around 18:00 IST
+    # Daily ingests run at 18:45 (bhavcopy) and 19:00 (index) IST, so today's
+    # session only becomes "expected" after those have had time to run.
+    if now.hour < 19 or (now.hour == 19 and now.minute < 20):
         d -= dt.timedelta(days=1)
     def _prev_session(day):
         dd = day - dt.timedelta(days=1)
@@ -2161,10 +2163,10 @@ def data_health():
         latest = con.execute("SELECT MAX(date) FROM ohlcv").fetchone()[0]
         n = con.execute("SELECT COUNT(*) FROM ohlcv WHERE date=?", (latest,)).fetchone()[0]
         con.close()
-        good = earlier_ok = (latest == expected and n > 2000)
+        good = earlier_ok = (latest >= expected and n > 2000)
         checks["ohlcv"] = {"latest": latest, "expected": expected,
                            "rows_latest": n, "ok": good}
-        if latest != expected:
+        if latest < expected:
             issues.append("ohlcv: latest %s, expected %s" % (latest, expected))
         if n <= 2000:
             issues.append("ohlcv: only %d rows on %s" % (n, latest))
@@ -2211,14 +2213,14 @@ def data_health():
         a.close(); b.close()
         missing = sorted(od - idt)
         latest_idx = max(idt) if idt else None
-        ok = (not missing) and latest_idx == expected
+        ok = (not missing) and latest_idx >= expected
         checks["indices"] = {"latest": latest_idx, "expected": expected,
                              "missing_vs_ohlcv": len(missing),
                              "missing_sample": missing[:5], "ok": ok}
         if missing:
             issues.append("indices: %d sessions missing vs bhavcopy (%s)"
                           % (len(missing), ", ".join(missing[:3])))
-        if latest_idx != expected:
+        if latest_idx < expected:
             issues.append("indices: latest %s, expected %s" % (latest_idx, expected))
     except Exception as exc:                               # noqa: BLE001
         checks["indices"] = {"ok": False, "error": str(exc)}
