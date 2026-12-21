@@ -1235,6 +1235,22 @@ def _live_intraday(symbol, interval="5minute", date=None):
             diag["kite"]["bars"] = len(out)
             diag["kite"]["status"] = "ok" if out else "no_current_session_bars"
             if out:
+                # Store today's partial bars so the next request (or the batch
+                # route) reads them from the archive instead of paying another
+                # Kite round trip. The evening capture overwrites them whole.
+                if interval == "5minute":
+                    try:
+                        import sqlite3 as _sq
+                        con = _sq.connect(INTRADAY_PATH, timeout=10)
+                        con.executemany(
+                            "INSERT OR REPLACE INTO bars (symbol, interval, ts, open,"
+                            " high, low, close, volume, source) VALUES (?,?,?,?,?,?,?,?,?)",
+                            [(sym, "5m", b["ts"], b["open"], b["high"], b["low"],
+                              b["close"], b["volume"], "kite") for b in out])
+                        con.commit()
+                        con.close()
+                    except Exception as exc:               # noqa: BLE001
+                        log.warning("live store failed for %s: %s", sym, exc)
                 return out, diag
         else:
             diag["kite"]["status"] = "error"
@@ -1807,9 +1823,14 @@ def nse_announcements(symbol, limit=25, days=None):
                  if days else "01-01-2015")
     to_date = dt.date.today().strftime("%d-%m-%Y")
     for idx in ("equities", "sme"):
-        raw = _obscura("https://www.nseindia.com/api/corporate-announcements"
-                       "?index=%s&from_date=%s&to_date=%s&symbol=%s"
-                       % (idx, from_date, to_date, sym))
+        raw = None
+        for _try in (1, 2):
+            raw = _obscura("https://www.nseindia.com/api/corporate-announcements"
+                           "?index=%s&from_date=%s&to_date=%s&symbol=%s"
+                           % (idx, from_date, to_date, sym))
+            if raw:
+                break
+            time.sleep(1.0)
         if not raw:
             continue
         try:
@@ -1821,7 +1842,7 @@ def nse_announcements(symbol, limit=25, days=None):
             source = "NSE corporate announcements (%s index) via stealth fetch" % idx
             break
     if not rows:
-        return {"symbol": sym, "count": 0, "source": None, "announcements": []}
+        return {"symbol": sym, "total": 0, "count": 0, "source": None, "announcements": []}
 
     items = []
     for r in rows:
@@ -2163,7 +2184,9 @@ def data_health():
                 " WHERE substr(ts,1,10)=? GROUP BY source", (day,)).fetchall()
             per[day] = {r[0]: {"symbols": r[1], "bars": r[2]} for r in rows}
         con.close()
-        top = days[0] if days else None
+        # During market hours the newest date is a partial, live session; the
+        # check belongs on the last completed session (expected).
+        top = expected if expected in per else (days[0] if days else None)
         kite_syms = ((per.get(top) or {}).get("kite") or {}).get("symbols", 0)
         yahoo_bars = ((per.get(top) or {}).get("yahoo") or {}).get("bars", 0)
         ok = kite_syms >= 500 and yahoo_bars == 0
@@ -3021,6 +3044,23 @@ class Handler(BaseHTTPRequestHandler):
                     self._json_response(404, {'error': 'no bars for that symbol or range',
                                               'symbol': symbols[0], 'from': start, 'to': end})
                     return
+                # Sessions in the window where bhavcopy has no row for this
+                # symbol: the stock did not trade that day. Listing them lets a
+                # scanner tell "no trade" apart from "our data is missing".
+                no_trade = []
+                try:
+                    import sqlite3 as _sq
+                    con = _sq.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True)
+                    lo = start or bars[0]['date']
+                    hi = end or bars[-1]['date']
+                    sess = [r[0] for r in con.execute(
+                        "SELECT DISTINCT date FROM ohlcv WHERE date BETWEEN ? AND ?",
+                        (lo, hi))]
+                    con.close()
+                    have = {b['date'] for b in bars}
+                    no_trade = [d for d in sess if d not in have]
+                except Exception:                            # noqa: BLE001
+                    pass
                 self._json_response(200, {
                     'symbol': symbols[0],
                     'source': 'NSE bhavcopy (sec_bhavdata_full)',
@@ -3028,6 +3068,10 @@ class Handler(BaseHTTPRequestHandler):
                     'from': bars[0]['date'],
                     'to': bars[-1]['date'],
                     'count': len(bars),
+                    'no_trade_dates': no_trade,
+                    'no_trade_count': len(no_trade),
+                    'no_trade_note': ("dates where NSE bhavcopy has no row for this "
+                                      "symbol: the stock did not trade, not a data gap"),
                     'bars': bars,
                 })
                 return
@@ -3447,7 +3491,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:
                 offset = 0
             limit = max(1, min(limit, 1000))
-            doc = nse_announcements(sym, 1000, (qs.get('days') or [None])[0])
+            doc = nse_announcements(sym, 1000, (qs.get('days') or ['365'])[0])
             if not doc['total']:
                 self._json_response(404, {'error': 'no announcements found', 'symbol': sym})
                 return
@@ -3788,10 +3832,36 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
 
+def _intraday_warmer():
+    """Keep today's 5-minute bars warm during market hours.
+
+    A 500-symbol scan took ~7 minutes of live Kite calls, so breakout signals
+    were already older than the client's 30-minute limit by the time the entry
+    check ran. Pulling the universe continuously means the batch endpoint
+    answers from the archive in milliseconds.
+    """
+    sym_file = os.path.expanduser("~/.hermes/state/intraday-symbols.txt")
+    while True:
+        try:
+            now = dt.datetime.now(IST)
+            if now.weekday() < 5 and dt.time(9, 14) <= now.time() <= dt.time(15, 33):
+                if os.path.exists(sym_file):
+                    syms = [l.strip().upper() for l in open(sym_file) if l.strip()]
+                    for s in syms:
+                        try:
+                            _live_intraday(s, "5minute", now.date().isoformat())
+                        except Exception:                    # noqa: BLE001
+                            pass
+        except Exception as exc:                             # noqa: BLE001
+            log.warning("intraday warmer: %s", exc)
+        time.sleep(30)
+
+
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8081
     server = ThreadingHTTPServer(('0.0.0.0', port), Handler)
     server.daemon_threads = True
+    __import__("threading").Thread(target=_intraday_warmer, daemon=True).start()
     log.info(f"📡 API + Notification server running on port {port}")
     log.info(f"   {len(load_subs())} subscriber(s) loaded")
     log.info(f"   GET  /api/analyses          - List all analyses")
