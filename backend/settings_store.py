@@ -23,6 +23,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import sys
+from contextlib import closing
 
 DEFAULT_DB_PATH = "/var/www/stock-analyses/api.db"
 DB_PATH = os.environ.get("SITE_API_DB", DEFAULT_DB_PATH)
@@ -101,7 +102,7 @@ def connect() -> sqlite3.Connection:
 
 
 def init_db() -> None:
-    with connect() as connection:
+    with closing(connect()) as connection, connection:
         connection.executescript(SCHEMA)
         # Approval gate (2026-10-25): a request is not workable until the owner
         # approves it. Added with ALTER rather than in SCHEMA so an existing
@@ -120,7 +121,7 @@ def init_db() -> None:
 
 def get(key: str, default: str | None = None) -> str | None:
     try:
-        with connect() as connection:
+        with closing(connect()) as connection, connection:
             row = connection.execute(
                 "SELECT value FROM settings WHERE key = ?", (key,)
             ).fetchone()
@@ -134,7 +135,7 @@ def get(key: str, default: str | None = None) -> str | None:
 
 def set_value(key: str, value: str) -> None:  # noqa: A001 - matches dict-ish API
     init_db()
-    with connect() as connection:
+    with closing(connect()) as connection, connection:
         connection.execute(
             "INSERT INTO settings (key, value, updated_at) "
             "VALUES (?, ?, datetime('now')) "
@@ -145,12 +146,12 @@ def set_value(key: str, value: str) -> None:  # noqa: A001 - matches dict-ish AP
 
 
 def delete(key: str) -> None:
-    with connect() as connection:
+    with closing(connect()) as connection, connection:
         connection.execute("DELETE FROM settings WHERE key = ?", (key,))
 
 
 def all_values() -> dict:
-    with connect() as connection:
+    with closing(connect()) as connection, connection:
         rows = connection.execute(
             "SELECT key, value, updated_at FROM settings ORDER BY key"
         ).fetchall()
@@ -169,7 +170,7 @@ def all_values() -> dict:
 def audio_map() -> dict:
     """slug -> {"blob_name": ..., "sas": ...} for every mapped audio file."""
     try:
-        with connect() as connection:
+        with closing(connect()) as connection, connection:
             rows = connection.execute(
                 "SELECT slug, blob_name, sas FROM audio_files ORDER BY added_at"
             ).fetchall()
@@ -183,7 +184,7 @@ def audio_map() -> dict:
 def audio_map_set(slug: str, blob_name: str, sas: str | None = None) -> None:
     """Attach a blob to a slug. `sas` is an optional per-file signature."""
     init_db()
-    with connect() as connection:
+    with closing(connect()) as connection, connection:
         connection.execute(
             "INSERT INTO audio_files (slug, blob_name, sas, added_at) "
             "VALUES (?, ?, ?, datetime('now')) "
@@ -194,5 +195,5 @@ def audio_map_set(slug: str, blob_name: str, sas: str | None = None) -> None:
 
 
 def audio_map_delete(slug: str) -> None:
-    with connect() as connection:
+    with closing(connect()) as connection, connection:
         connection.execute("DELETE FROM audio_files WHERE slug = ?", (slug,))
