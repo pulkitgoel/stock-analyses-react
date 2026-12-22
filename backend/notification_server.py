@@ -1164,7 +1164,7 @@ def costs_calc(qty, price, product="delivery", side="buy", exit_price=None,
 
 
 _KITE_LAST = {"at": 0.0}
-_KITE_PACE = {"gap": 0.40}
+_KITE_PACE = {"gap": 0.35}
 _KITE_LOCK = __import__("threading").Lock()
 
 
@@ -1207,7 +1207,7 @@ def _live_intraday(symbol, interval="5minute", date=None):
                 doc = json.loads(urllib.request.urlopen(
                     urllib.request.Request(url, headers={"X-Api-Key": key}),
                     timeout=25).read().decode("utf-8", "ignore"))
-                _KITE_PACE["gap"] = max(0.35, gap * 0.9)
+                _KITE_PACE["gap"] = max(0.32, gap * 0.9)
                 break
             except Exception as exc:                      # noqa: BLE001
                 last_exc = exc
@@ -1251,6 +1251,7 @@ def _live_intraday(symbol, interval="5minute", date=None):
                         con.close()
                     except Exception as exc:               # noqa: BLE001
                         log.warning("live store failed for %s: %s", sym, exc)
+                note_live_fetch(sym, True)
                 return out, diag
         else:
             diag["kite"]["status"] = "error"
@@ -1286,11 +1287,13 @@ def _live_intraday(symbol, interval="5minute", date=None):
                             "source": "yahoo"})
         diag["yahoo"]["bars"] = len(out)
         diag["yahoo"]["status"] = "ok" if out else "empty"
+        note_live_fetch(sym, True)
         return out, diag
     except Exception as exc:                              # noqa: BLE001
         diag["yahoo"]["status"] = "error"
         diag["yahoo"]["error"] = str(exc)[:120]
         log.info("live_intraday yahoo failed for %s: %s", sym, exc)
+    note_live_fetch(sym, False)
     return [], diag
 
 
@@ -2520,6 +2523,182 @@ def session_grid_missing(bars, day):
         return []
 
 
+# ---------------------------------------------------------------------------
+# Intraday freshness: what is current, what is late, and why.
+#
+# A candle that is simply not there yet (the warmer has not reached this symbol)
+# must not look like a candle that will never exist (no trades in that window),
+# and a window that has not closed yet is not missing at all. Every response
+# therefore carries the session clock, the last completed slot, the newest
+# candle we hold, the bar lag and a status per absent slot.
+# ---------------------------------------------------------------------------
+
+_INTERVAL_MIN = {"1m": 1, "5m": 5, "15m": 15}
+
+# Last live pull per symbol: {symbol: {"at": epoch, "ok": bool}}. A slot whose
+# window closed before `at` and still has no bar is confirmed no-trade when the
+# pull succeeded, an upstream failure when it did not, otherwise pending.
+_LIVE_FETCH = {}
+_LIVE_FETCH_LOCK = __import__("threading").Lock()
+
+
+def note_live_fetch(sym, ok):
+    with _LIVE_FETCH_LOCK:
+        _LIVE_FETCH[str(sym).upper()] = {"at": time.time(), "ok": bool(ok)}
+
+
+def _session_slots(day, step):
+    """Slot start times (IST, naive) for one trading day."""
+    d = str(day)[:10]
+    cur = dt.datetime.strptime(d + " 09:15", "%Y-%m-%d %H:%M")
+    last = dt.datetime.strptime(d + " 15:30", "%Y-%m-%d %H:%M") - dt.timedelta(minutes=step)
+    out = []
+    while cur <= last:
+        out.append(cur)
+        cur += dt.timedelta(minutes=step)
+    return out
+
+
+def intraday_freshness(bars, day, symbol=None, step=5):
+    """Compare the candles we have with the session clock.
+
+    status is one of:
+      current            newest bar is the last completed slot
+      refresh_pending    a completed slot has no bar and no pull covered it yet
+      confirmed_no_trade a pull completed after the slot closed and Kite had none
+      upstream_failure   the pull covering the slot failed
+      pre_open           the session has not started (or has no slots yet)
+    Slots that have not closed yet are future_candle and never missing.
+    """
+    now = dt.datetime.now(IST).replace(tzinfo=None)
+    day = str(day)[:10]
+    slots = _session_slots(day, step)
+    out = {
+        "as_of_ist": now.strftime("%H:%M:%S"),
+        "session": day,
+        "interval": "%dm" % step,
+        "last_completed_slot_ist": None,
+        "last_candle_ist": None,
+        "last_completed_candle": None,
+        "last_candle": None,
+        "lag_bars": 0,
+        "status": "pre_open",
+        "missing_slots": [],
+        "future_candles": {"status": "future_candle", "count": 0,
+                           "from_ist": None, "to_ist": None},
+    }
+    if not slots:
+        return out
+
+    have, last_slot = {}, None
+    for b in bars or []:
+        try:
+            t = dt.datetime.fromisoformat(str(b["ts"])).astimezone(IST).replace(tzinfo=None)
+        except Exception:                                  # noqa: BLE001
+            continue
+        s = t.replace(second=0, microsecond=0,
+                      minute=(t.minute // step) * step)
+        have[s] = b
+        if last_slot is None or s > last_slot:
+            last_slot = s
+
+    today = now.date().isoformat()
+    if day < today:
+        completed = slots                          # closed session
+    elif day > today:
+        completed = []
+    else:
+        cur = now.replace(second=0, microsecond=0,
+                          minute=(now.minute // step) * step) - dt.timedelta(minutes=step)
+        completed = [s for s in slots if s <= cur]
+    if not completed:
+        out["last_candle_ist"] = last_slot.strftime("%H:%M") if last_slot else None
+        out["last_candle"] = (bars or [None])[-1] if bars else None
+        return out
+
+    last_completed = completed[-1]
+    out["last_completed_slot_ist"] = last_completed.strftime("%H:%M")
+    out["last_candle_ist"] = last_slot.strftime("%H:%M") if last_slot else None
+    out["last_candle"] = (bars or [None])[-1] if bars else None
+    if last_completed in have:
+        b = dict(have[last_completed])
+        b["slot_ist"] = last_completed.strftime("%H:%M")
+        out["last_completed_candle"] = b
+
+    fs = _LIVE_FETCH.get(str(symbol).upper()) if symbol else None
+    fetched_ist = (dt.datetime.fromtimestamp(fs["at"], IST).replace(tzinfo=None)
+                   if fs else None)
+    missing, slot_status = [], {}
+    for s in completed:
+        if s in have:
+            continue
+        if day < today:
+            st = "confirmed_no_trade"          # archive is post-close
+        elif fs and fetched_ist and (s + dt.timedelta(minutes=step)) <= fetched_ist:
+            st = "confirmed_no_trade" if fs["ok"] else "upstream_failure"
+        else:
+            st = "refresh_pending"
+        missing.append(s)
+        slot_status[s] = st
+    out["missing_slots"] = [{"slot_ist": s.strftime("%H:%M"), "status": slot_status[s]}
+                            for s in missing]
+    out["lag_bars"] = sum(1 for s in missing if last_slot is None or s > last_slot)
+    if out["lag_bars"] == 0:
+        out["status"] = "current"
+    else:
+        sts = {slot_status[s] for s in missing if last_slot is None or s > last_slot}
+        out["status"] = ("refresh_pending" if "refresh_pending" in sts else
+                         "upstream_failure" if "upstream_failure" in sts else
+                         "confirmed_no_trade")
+    future = [s for s in slots if s > last_completed]
+    if future:
+        out["future_candles"] = {"status": "future_candle", "count": len(future),
+                                 "from_ist": future[0].strftime("%H:%M"),
+                                 "to_ist": future[-1].strftime("%H:%M")}
+    return out
+
+
+# Refresh queue: a request that sees a lagging symbol asks for it to be pulled
+# ahead of the next warm pass. Deduped per symbol per 15 seconds.
+_REFRESH_Q = __import__("queue").Queue()
+_REFRESH_QUEUED = {}
+_REFRESH_LOCK = __import__("threading").Lock()
+
+
+_DEMAND_UNTIL = {"at": 0.0}
+
+
+def note_demand():
+    """A client request is in flight: the warm pass yields the rate budget."""
+    _DEMAND_UNTIL["at"] = time.time() + 3.0
+
+
+def queue_intraday_refresh(sym, interval="5minute", date=None):
+    sym = str(sym).upper()
+    now = time.time()
+    with _REFRESH_LOCK:
+        if now - _REFRESH_QUEUED.get(sym, 0) < 15:
+            return False
+        _REFRESH_QUEUED[sym] = now
+    _REFRESH_Q.put((sym, interval, date))
+    return True
+
+
+def _intraday_refresh_worker():
+    while True:
+        sym, interval, date = _REFRESH_Q.get()
+        note_demand()
+        try:
+            _live_intraday(sym, interval, date)
+        except Exception as exc:                           # noqa: BLE001
+            log.info("intraday refresh failed for %s: %s", sym, exc)
+
+
+def _refresh_queued(sym):
+    with _REFRESH_LOCK:
+        return str(sym).upper() in _REFRESH_QUEUED
+
+
 def intraday_query(symbol, interval='5m', date=None, limit=500):
     """Bars for one symbol, oldest first. Times are UTC; the caller converts."""
     import sqlite3
@@ -3166,14 +3345,46 @@ class Handler(BaseHTTPRequestHandler):
                     return s, bars, diag, served_by
 
                 series, errors, counts = {}, {}, {}
+                step = _INTERVAL_MIN.get(interval, 5)
+                day = date or dt.date.today().isoformat()
                 # Parallel fetch: a 25-symbol live batch took ~20s sequentially
                 # and timed out on the client. Pacing still serialises the starts
                 # (live_intraday holds the lock), but network latency overlaps.
+                note_demand()
                 with ThreadPoolExecutor(max_workers=4) as pool:
                     loaded = list(pool.map(_load_one, wanted))
+                # A request that sees candles behind the session clock pulls the
+                # laggards now when the batch is small enough to answer inside a
+                # client timeout; a wider batch queues them instead.
+                today_s = dt.date.today().isoformat()
+                if day == today_s and interval in ('5m', '15m'):
+                    lagging = [s for s, bars, _d, _sv in loaded
+                               if intraday_freshness(bars, day, s, step)['lag_bars'] > 0]
+                    if lagging:
+                        from concurrent.futures import wait as _fut_wait
+                        pool = ThreadPoolExecutor(max_workers=8)
+                        futs = [pool.submit(_live_intraday, s, kite_interval, day)
+                                for s in lagging[:25]]
+                        _fut_wait(futs, timeout=7)
+                        pool.shutdown(wait=False)   # the rest finishes in the queue
+                        lag_set = set(lagging)
+                        reloaded = []
+                        for s, bars, diag, served_by in loaded:
+                            if s in lag_set:
+                                nb = intraday_query(s, interval, date,
+                                                    max(1, min(limit, 2000)))
+                                if nb:
+                                    bars = nb
+                            reloaded.append((s, bars, diag, served_by))
+                        loaded = reloaded
                 for s, bars, diag, served_by in loaded:
                     if not bars:
-                        errors[s] = {'error': 'no_bars', 'upstreams': diag}
+                        fresh = intraday_freshness([], day, s, step)
+                        if fresh['lag_bars'] > 0:
+                            fresh['refresh_queued'] = (queue_intraday_refresh(s, kite_interval, day)
+                                                       or _refresh_queued(s))
+                        errors[s] = {'error': 'no_bars', 'upstreams': diag,
+                                     'freshness': fresh}
                         continue
                     present = sorted({b.get('source') for b in bars if b.get('source')})
                     series[s] = bars
@@ -3182,11 +3393,22 @@ class Handler(BaseHTTPRequestHandler):
                         k = b.get('source') or 'unknown'
                         src_counts[k] = src_counts.get(k, 0) + 1
                     pure_kite = present == ['kite']
+                    fresh = intraday_freshness(bars, day, s, step)
+                    if fresh['lag_bars'] > 0:
+                        fresh['refresh_queued'] = (queue_intraday_refresh(s, kite_interval, day)
+                                                   or _refresh_queued(s))
+                    source_delay = 0 if pure_kite else (15 if 'yahoo' in present else None)
                     counts[s] = {
                         'bars': len(bars),
                         'served_by': served_by,
                         'exchange_sourced': pure_kite,
-                        'delayed_minutes': 0 if pure_kite else (15 if 'yahoo' in present else None),
+                        # A stale archive must never read as real-time: the
+                        # delay claim only stands while the candle is current.
+                        'delayed_minutes': source_delay if fresh['lag_bars'] == 0 else None,
+                        'source_delayed_minutes': source_delay,
+                        'lag_bars': fresh['lag_bars'],
+                        'status': fresh['status'],
+                        'freshness': fresh,
                         'sources_present': present,
                         'source_counts': src_counts,
                         'upstreams': diag,
@@ -3216,6 +3438,7 @@ class Handler(BaseHTTPRequestHandler):
                 limit = int((qs.get('limit') or ['500'])[0])
             except ValueError:
                 limit = 500
+            note_demand()
             archive_bars = intraday_query(sym, interval, date, max(1, min(limit, 2000)))
             bars = archive_bars
             diag = None
@@ -3252,23 +3475,66 @@ class Handler(BaseHTTPRequestHandler):
             # A mixed session is NOT exchange-sourced: one Kite bar among many
             # Yahoo bars must not be reported as exchange-grade.
             exchange_sourced = present == ['kite']
-            missing_slots = session_grid_missing(bars, bars[-1]['ts'][:10])
+            step = _INTERVAL_MIN.get(interval, 5)
+            day = str(date or bars[-1]['ts'][:10])[:10]
+            fresh = intraday_freshness(bars, day, sym, step)
+            if fresh['lag_bars'] > 0 and day == dt.date.today().isoformat() \
+                    and interval in ('5m', '15m'):
+                # Single symbol: one pull is cheap, so finish the refresh here
+                # rather than handing back yesterday's tail and a retry code.
+                kite_interval = {'5m': '5minute', '15m': '15minute'}[interval]
+                live_bars, live_diag = _live_intraday(sym, kite_interval, day)
+                if live_bars:
+                    bars = (intraday_query(sym, interval, date, max(1, min(limit, 2000)))
+                            or live_bars)
+                    present = sorted({b.get('source') for b in bars if b.get('source')})
+                    src_counts = {}
+                    for b in bars:
+                        k = b.get('source') or 'unknown'
+                        src_counts[k] = src_counts.get(k, 0) + 1
+                    exchange_sourced = present == ['kite']
+                fresh = intraday_freshness(bars, day, sym, step)
+                if fresh['lag_bars'] > 0:
+                    fresh['refresh_queued'] = (queue_intraday_refresh(sym, kite_interval, day)
+                                               or _refresh_queued(sym))
+            pending = [m['slot_ist'] for m in fresh['missing_slots']
+                       if m['status'] == 'refresh_pending']
+            notrade = [m['slot_ist'] for m in fresh['missing_slots']
+                       if m['status'] == 'confirmed_no_trade']
+            failed = [m['slot_ist'] for m in fresh['missing_slots']
+                      if m['status'] == 'upstream_failure']
+            note_bits = []
+            if pending:
+                note_bits.append("%s IST have no candle yet: the pull for this "
+                                 "symbol has not covered that window (refresh pending)"
+                                 % ", ".join(pending[:6]))
+            if notrade:
+                note_bits.append("%s IST: Kite publishes no candle for a window "
+                                 "with no trades (on 30 Nov-4 Dec F&O names stopped "
+                                 "continuous trading at 15:15 for the closing auction)"
+                                 % ", ".join(notrade[:6]))
+            if failed:
+                note_bits.append("%s IST: the pull covering that window failed "
+                                 "upstream" % ", ".join(failed[:6]))
+            source_delay = 0 if exchange_sourced else (15 if 'yahoo' in present else None)
             self._json_response(200, {
                 'symbol': sym,
                 'interval': interval,
-                'session': bars[-1]['ts'][:10],
+                'session': day,
                 'count': len(bars),
-                'missing_slots': missing_slots,
-                'grid_note': (("no candle exists at %s IST: Kite omits a 5-minute window "
-                               "with no trades. On 30 Nov-4 Dec F&O stocks moved to the "
-                               "closing auction at 15:15, so their last three slots are "
-                               "empty by design." % ", ".join(missing_slots[:6]))
-                              if missing_slots else None),
+                'last_completed_candle': fresh['last_completed_candle'],
+                'lag_bars': fresh['lag_bars'],
+                'status': fresh['status'],
+                'freshness': fresh,
+                # kept for older clients; completed slots only, never futures
+                'missing_slots': [m['slot_ist'] for m in fresh['missing_slots']],
+                'grid_note': "; ".join(note_bits) if note_bits else None,
                 'bars': bars,
                 'provenance': {
                     'served_by': served_by,
                     'exchange_sourced': exchange_sourced,
-                    'delayed_minutes': 0 if exchange_sourced else (15 if 'yahoo' in present else None),
+                    'delayed_minutes': source_delay if fresh['lag_bars'] == 0 else None,
+                    'source_delayed_minutes': source_delay,
                     'archive_bars': len(archive_bars),
                     'sources_present': present,
                     'source_counts': src_counts,
@@ -3886,12 +4152,30 @@ def _intraday_warmer():
             if now.weekday() < 5 and dt.time(9, 14) <= now.time() <= dt.time(15, 33):
                 if os.path.exists(sym_file):
                     syms = [l.strip().upper() for l in open(sym_file) if l.strip()]
+                    # The scanner asks for ~900 names, not just the Nifty-500
+                    # list; anything it touched today belongs in the warm pool
+                    # or it stays frozen at the first bar it got.
+                    try:
+                        _con = sqlite3.connect("file:%s?mode=ro" % INTRADAY_PATH,
+                                               uri=True, timeout=10)
+                        _seen = {r[0] for r in _con.execute(
+                            "SELECT DISTINCT symbol FROM bars WHERE ts LIKE ?",
+                            (now.date().isoformat() + "%",)).fetchall()}
+                        _con.close()
+                        syms = sorted(set(syms) | _seen)
+                    except Exception:                    # noqa: BLE001
+                        pass
                     # One thread per few symbols: with 4 concurrent calls the
                     # Azure hop pipelines (measured 8 parallel in 1.8s vs 5.4s
                     # serial), so a full pass fits in ~3 minutes instead of ~8.
                     from concurrent.futures import ThreadPoolExecutor
 
                     def _warm_one(sym):
+                        if time.time() < _DEMAND_UNTIL["at"]:
+                            return          # a request needs the rate budget first
+                        st = _LIVE_FETCH.get(sym)
+                        if st and (time.time() - st["at"]) < 240:
+                            return          # fresh enough; feed the stale ones
                         try:
                             _live_intraday(sym, "5minute", now.date().isoformat())
                         except Exception:                # noqa: BLE001
@@ -3901,7 +4185,7 @@ def _intraday_warmer():
                         list(pool.map(_warm_one, syms))
         except Exception as exc:                             # noqa: BLE001
             log.warning("intraday warmer: %s", exc)
-        time.sleep(30)
+        time.sleep(3)
 
 
 if __name__ == '__main__':
@@ -3909,6 +4193,7 @@ if __name__ == '__main__':
     server = ThreadingHTTPServer(('0.0.0.0', port), Handler)
     server.daemon_threads = True
     __import__("threading").Thread(target=_intraday_warmer, daemon=True).start()
+    __import__("threading").Thread(target=_intraday_refresh_worker, daemon=True).start()
     log.info(f"📡 API + Notification server running on port {port}")
     log.info(f"   {len(load_subs())} subscriber(s) loaded")
     log.info(f"   GET  /api/analyses          - List all analyses")

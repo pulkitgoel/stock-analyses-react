@@ -163,3 +163,39 @@ to Yahoo, so nothing breaks, it just gets thinner.
 - **Ticks** — Kite's WebSocket would give them; not wired yet
 - **Redistribution rights** — Kite data is for personal use, not for republishing
   or for pricing orders on someone else's behalf
+
+## Freshness (live sessions)
+
+Every `5m` response — single symbol and batch — carries a session-clock check so
+a bar that is merely late can never be mistaken for a bar that will never exist.
+
+Single symbol: top-level `last_completed_candle`, `lag_bars`, `status` and the
+full `freshness` object. Batch: the same fields per symbol under `meta.<SYM>`
+(and under `errors.<SYM>.freshness` when no bars were returned).
+
+| field | meaning |
+|---|---|
+| `freshness.last_completed_slot_ist` | newest 5-minute window that has closed (09:15–15:25 IST grid) |
+| `freshness.last_candle_ist` | start of the newest candle returned (may be the window still forming) |
+| `last_completed_candle` | the candle for the last closed window, or `null` if it is not in yet |
+| `lag_bars` | closed windows with no candle after the newest candle we hold |
+| `freshness.status` | `current`, `refresh_pending`, `confirmed_no_trade`, `upstream_failure`, `pre_open` |
+| `freshness.missing_slots[]` | each closed window without a candle and its own `status` |
+| `freshness.future_candles` | windows that have not closed yet — `status: future_candle`, never "missing" |
+| `freshness.refresh_queued` | `true` when the request put this symbol on the refresh queue |
+
+Rules:
+
+- **Refresh on lag** — if `lag_bars > 0` the route pulls the symbol from Kite
+  immediately (single symbol always; a batch for up to 25 lagging symbols inside a
+  7-second deadline) and anything left over is queued ahead of the warm pass.
+- **No-trade vs pending** — a closed window with no candle is
+  `confirmed_no_trade` only when a pull that finished *after* that window closed
+  returned no bar for it. Until then it is `refresh_pending`; if the pull failed it
+  is `upstream_failure`. Future windows are `future_candle`, never missing.
+- **Stale is never real-time** — `provenance.delayed_minutes` is `null` while
+  `lag_bars > 0` (the source delay itself stays in `source_delayed_minutes`).
+- **Warm universe** — `~/.hermes/state/intraday-symbols.txt` holds every symbol
+  the scanner asks for (916, not the 516 Nifty-500 subset), plus any symbol seen
+  today. The warmer refreshes one symbol per 0.32 s (Kite's 3-per-second ceiling),
+  yields to live requests, and skips symbols fetched in the last four minutes.
