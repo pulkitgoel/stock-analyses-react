@@ -366,7 +366,46 @@ def nse_calendar(start=None, end=None, symbol=None, index="equities", days=30):
 
 
 _results_cache = {}
+_RESULTS_DISK = "/var/www/stock-analyses/results-cache.db"
+_RESULTS_TTL = 86400          # quarterly data; a day old is still the latest quarter
 _SCREENER_LAST = [0.0]
+
+
+def _rc_conn():
+    import sqlite3 as _sq
+    con = _sq.connect(_RESULTS_DISK, timeout=10)
+    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("CREATE TABLE IF NOT EXISTS results_cache ("
+                "symbol TEXT, basis INTEGER, fetched_at REAL, doc TEXT, "
+                "PRIMARY KEY (symbol, basis))")
+    return con
+
+
+def _rc_load():
+    try:
+        con = _rc_conn()
+        for sym, basis, ts, doc in con.execute(
+                "SELECT symbol, basis, fetched_at, doc FROM results_cache"):
+            try:
+                _results_cache[(sym, bool(basis))] = (float(ts), json.loads(doc))
+            except Exception:                              # noqa: BLE001
+                continue
+        con.close()
+        log.info("results cache loaded: %d symbols", len(_results_cache))
+    except Exception as exc:                               # noqa: BLE001
+        log.warning("results cache load failed: %s", exc)
+
+
+def _rc_store(sym, basis, ts, doc):
+    try:
+        con = _rc_conn()
+        con.execute("INSERT OR REPLACE INTO results_cache"
+                    " (symbol, basis, fetched_at, doc) VALUES (?,?,?,?)",
+                    (sym, 1 if basis else 0, ts, json.dumps(doc)))
+        con.commit()
+        con.close()
+    except Exception as exc:                               # noqa: BLE001
+        log.warning("results cache store failed for %s: %s", sym, exc)
 # Screener throttles bursts: a 6-name review at 0.8 s spacing came back 429.
 # Pace at 3 s, widen on a 429 (to 8 s), narrow on success (floor 2.5 s).
 _SCREENER_GAP = [3.0]
@@ -396,10 +435,10 @@ def _screener_one(symbol, quarters=8, consolidated=True):
     # Screener fetches.
     key = (sym, bool(consolidated))
     hit = _results_cache.get(key)
-    # Results change quarterly; a 30-minute TTL forced a Screener refetch on every
-    # review and Screener throttles after ~2 quick hits. Six hours, plus the
-    # single-flight below, keeps repeat requests instant.
-    if hit and (time.time() - hit[0]) < 21600:
+    # Results change quarterly; a short TTL forced a Screener refetch on every
+    # review and Screener throttles after ~2 quick hits. A day, plus disk
+    # persistence, keeps repeat requests instant across restarts.
+    if hit and (time.time() - hit[0]) < _RESULTS_TTL:
         doc = hit[1]
         if "quarters" in doc:
             doc = dict(doc)
@@ -564,6 +603,7 @@ def _screener_one(symbol, quarters=8, consolidated=True):
         "quarters": out,
     }
     _results_cache[key] = (time.time(), doc)
+    _rc_store(sym, consolidated, _results_cache[key][0], doc)
     sliced = dict(doc)
     sliced["quarters"] = doc["quarters"][-int(quarters):]
     sliced["count"] = len(sliced["quarters"])
@@ -601,19 +641,82 @@ def _screener_shared(symbol, quarters=8, consolidated=True):
     return _screener_one(symbol, quarters, consolidated)
 
 
-def screener_results(symbol, quarters=8, consolidated=True):
+_RESULTS_Q = __import__("queue").Queue()
+_RESULTS_Q_SET = set()
+_RESULTS_Q_LOCK = __import__("threading").Lock()
+
+
+def queue_results_symbol(sym, basis=True):
+    """Add a symbol to the Screener fetch queue (deduped)."""
+    k = (str(sym).upper(), bool(basis))
+    with _RESULTS_Q_LOCK:
+        if k in _RESULTS_Q_SET:
+            return False
+        _RESULTS_Q_SET.add(k)
+    _RESULTS_Q.put(k)
+    return True
+
+
+def _results_fetch_worker():
+    while True:
+        sym, basis = _RESULTS_Q.get()
+        try:
+            _screener_shared(sym, 13, basis)
+        except Exception as exc:                           # noqa: BLE001
+            log.info("results queue fetch failed for %s: %s", sym, exc)
+        finally:
+            with _RESULTS_Q_LOCK:
+                _RESULTS_Q_SET.discard((sym, basis))
+
+
+def _results_cached(symbol, quarters=8, consolidated=True):
+    hit = _results_cache.get((str(symbol).upper(), bool(consolidated)))
+    if hit and (time.time() - hit[0]) < _RESULTS_TTL:
+        doc = dict(hit[1])
+        if "quarters" in doc:
+            doc["quarters"] = doc["quarters"][-int(quarters):]
+            doc["count"] = len(doc["quarters"])
+        return doc
+    return None
+
+
+def screener_results(symbol, quarters=8, consolidated=True, wait=4.0):
     """Consolidated first; if that page has stopped updating, try standalone.
 
-    JUSTDIAL's consolidated page ends at Mar 2024 while the standalone page
-    carries Sep 2026. Serving the stale consolidated table and calling it
-    current is wrong; serving standalone with a note is honest.
+    A cold symbol is queued for a Screener pull and the caller waits briefly.
+    Screener allows about two quick hits before 429, so a sweep of hundreds of
+    symbols cannot be answered synchronously; rather than hang until the client
+    times out, a symbol not ready inside `wait` seconds gets a 202 "warming"
+    body telling the caller to retry.
     """
-    doc = _screener_shared(symbol, quarters, consolidated)
+    doc = _results_cached(symbol, quarters, consolidated)
+    if doc is None:
+        queue_results_symbol(symbol, consolidated)
+        deadline = time.time() + float(wait)
+        while time.time() < deadline:
+            doc = _results_cached(symbol, quarters, consolidated)
+            if doc is not None:
+                break
+            time.sleep(0.2)
+    if doc is None:
+        return {"symbol": str(symbol).upper(), "status": 202, "usable": False,
+                "failure_class": "warming", "retryable": True,
+                "retry_after_seconds": 20,
+                "error": "quarterly results are being fetched from Screener; "
+                         "retry in a few seconds",
+                "source": "Screener quarterly results page"}
     if not consolidated or not doc.get("stale"):
         return doc
-    alt = _screener_shared(symbol, quarters, False)
-    if (alt.get("usable") and alt.get("latest_period_end")
+    alt = _results_cached(symbol, quarters, False)
+    if alt is None:
+        queue_results_symbol(symbol, False)
+        deadline = time.time() + float(wait)
+        while time.time() < deadline and alt is None:
+            time.sleep(0.2)
+            alt = _results_cached(symbol, quarters, False)
+    if alt and (alt.get("usable") and alt.get("latest_period_end")
             and (doc.get("latest_period_end") or "") < alt["latest_period_end"]):
+        alt = dict(alt)
         alt["basis_fallback"] = (
             "consolidated page stopped at %s; served standalone, latest %s"
             % (doc.get("latest_period"), alt.get("latest_period")))
@@ -2771,25 +2874,50 @@ def queue_intraday_refresh(sym, interval="5minute", date=None):
     return True
 
 
-def _results_prewarmer():
-    """Keep the holdings' quarterly results warm so a review never waits on Screener.
+_PREWARM_UNIVERSE = {"at": 0.0, "syms": []}
 
-    Screener allows about two quick hits before 429s, so a cold review of six
-    symbols takes ~15 s and times out on the client. Prefetching the list in
-    ~/.hermes/state/results-prewarm.txt makes those lookups cache hits.
+
+def _results_prewarmer():
+    """Keep results warm so a sweep never waits on Screener.
+
+    One symbol at a time, only when the demand queue is empty: holdings first,
+    then the whole EQ universe (refreshed when a cached copy is over 20 hours).
+    Screener allows about two quick hits before 429, so the pace is deliberate.
     """
     path = os.path.expanduser("~/.hermes/state/results-prewarm.txt")
     while True:
         try:
-            if os.path.exists(path):
-                syms = [l.strip().upper() for l in open(path) if l.strip()]
-                for s in syms:
+            if _RESULTS_Q.empty():
+                holdings = []
+                if os.path.exists(path):
+                    holdings = [l.strip().upper() for l in open(path) if l.strip()]
+                pick = None
+                for s in holdings:
                     hit = _results_cache.get((s, True))
-                    if not hit or time.time() - hit[0] > 4 * 3600:
-                        _screener_shared(s, 8, True)
+                    if not hit or time.time() - hit[0] > 3600:
+                        pick = s
+                        break
+                if pick is None:
+                    if time.time() - _PREWARM_UNIVERSE["at"] > 6 * 3600:
+                        try:
+                            inst = json.load(
+                                open("/var/www/stock-analyses/data/instruments.json"))
+                            rows = inst.get("instruments") if isinstance(inst, dict) else inst
+                            _PREWARM_UNIVERSE["syms"] = [r["symbol"] for r in (rows or [])
+                                                         if r.get("series") == "EQ"]
+                        except Exception:                  # noqa: BLE001
+                            _PREWARM_UNIVERSE["syms"] = []
+                        _PREWARM_UNIVERSE["at"] = time.time()
+                    for s in _PREWARM_UNIVERSE["syms"]:
+                        hit = _results_cache.get((s, True))
+                        if not hit or time.time() - hit[0] > 20 * 3600:
+                            pick = s
+                            break
+                if pick:
+                    queue_results_symbol(pick, True)
         except Exception as exc:                           # noqa: BLE001
             log.warning("results prewarmer: %s", exc)
-        time.sleep(900)
+        time.sleep(2)
 
 
 def _intraday_refresh_worker():
@@ -4329,6 +4457,8 @@ if __name__ == '__main__':
         request_queue_size = 256
         allow_reuse_address = True
 
+    _rc_load()
+    __import__("threading").Thread(target=_results_fetch_worker, daemon=True).start()
     server = _Server(('0.0.0.0', port), Handler)
     server.daemon_threads = True
     __import__("threading").Thread(target=_intraday_warmer, daemon=True).start()
