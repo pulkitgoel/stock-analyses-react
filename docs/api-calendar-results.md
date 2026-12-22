@@ -142,3 +142,15 @@ count is served from the same fetch. Before that fix the cache key ignored the
 count, so the first caller's slice was returned to everyone for 30 minutes.
 Ask for 5 or more when comparing the current quarter with the same quarter a
 year earlier.
+
+### Results caching and Screener pacing
+
+Screener allows about two quick page hits before answering 429, so a cold burst of
+results requests is slow by nature. The endpoint now:
+
+- caches a symbol's full quarterly series for **6 hours** (it changes quarterly);
+- deduplicates concurrent requests for the same symbol (single-flight);
+- paces Screener at **3 s**, widening to 8 s on a 429, narrowing on success;
+- pre-warms the list in `~/.hermes/state/results-prewarm.txt` every 15 minutes when the
+  cached copy is older than four hours — the current holdings are in that list, so their
+  reviews read from cache instead of waiting on Screener.

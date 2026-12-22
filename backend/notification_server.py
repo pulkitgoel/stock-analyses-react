@@ -366,7 +366,11 @@ def nse_calendar(start=None, end=None, symbol=None, index="equities", days=30):
 
 
 _results_cache = {}
-_SCREENER_LAST = 0.0
+_SCREENER_LAST = [0.0]
+# Screener throttles bursts: a 6-name review at 0.8 s spacing came back 429.
+# Pace at 3 s, widen on a 429 (to 8 s), narrow on success (floor 2.5 s).
+_SCREENER_GAP = [3.0]
+_SCREENER_LOCK = __import__("threading").Lock()
 
 
 def _cells(row_html):
@@ -392,7 +396,10 @@ def _screener_one(symbol, quarters=8, consolidated=True):
     # Screener fetches.
     key = (sym, bool(consolidated))
     hit = _results_cache.get(key)
-    if hit and (time.time() - hit[0]) < 1800:
+    # Results change quarterly; a 30-minute TTL forced a Screener refetch on every
+    # review and Screener throttles after ~2 quick hits. Six hours, plus the
+    # single-flight below, keeps repeat requests instant.
+    if hit and (time.time() - hit[0]) < 21600:
         doc = hit[1]
         if "quarters" in doc:
             doc = dict(doc)
@@ -403,17 +410,18 @@ def _screener_one(symbol, quarters=8, consolidated=True):
     url = "https://www.screener.in/company/%s/%s" % (urllib.parse.quote(sym), path)
     # Screener throttles bursts. Pace requests and retry a 429 before giving up:
     # a 502 that hides an upstream 429 makes a scan look like a data failure.
-    global _SCREENER_LAST
-    wait = 0.8 - (time.time() - _SCREENER_LAST)
-    if wait > 0:
-        time.sleep(wait)
-    _SCREENER_LAST = time.time()
+    with _SCREENER_LOCK:
+        wait = _SCREENER_GAP[0] - (time.time() - _SCREENER_LAST[0])
+        if wait > 0:
+            time.sleep(wait)
+        _SCREENER_LAST[0] = time.time()
     html, last_exc = None, None
     for attempt in (1, 2, 3):
         try:
             html = urllib.request.urlopen(
                 urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
                 timeout=30).read().decode("utf-8", "ignore")
+            _SCREENER_GAP[0] = max(2.5, _SCREENER_GAP[0] * 0.9)
             break
         except urllib.error.HTTPError as exc:
             last_exc = exc
@@ -424,7 +432,8 @@ def _screener_one(symbol, quarters=8, consolidated=True):
                         "hint": "the Screener slug may differ from the NSE symbol",
                         "url": url}
             if exc.code == 429 and attempt < 3:
-                time.sleep(2.5 * attempt)
+                _SCREENER_GAP[0] = min(_SCREENER_GAP[0] * 1.5, 8.0)
+                time.sleep(4.0 * attempt)
                 continue
             if exc.code == 429:
                 return {"symbol": sym, "status": 429, "usable": False,
@@ -561,6 +570,37 @@ def _screener_one(symbol, quarters=8, consolidated=True):
     return sliced
 
 
+_RESULTS_INFLIGHT = {}
+_RESULTS_INFLIGHT_LOCK = __import__("threading").Lock()
+
+
+def _screener_shared(symbol, quarters=8, consolidated=True):
+    """One Screener fetch per (symbol, basis) even if several clients ask twice."""
+    sym = symbol.upper()
+    k = (sym, bool(consolidated))
+    with _RESULTS_INFLIGHT_LOCK:
+        ev = _RESULTS_INFLIGHT.get(k)
+        owner = ev is None
+        if owner:
+            ev = __import__("threading").Event()
+            _RESULTS_INFLIGHT[k] = ev
+    if owner:
+        try:
+            return _screener_one(symbol, quarters, consolidated)
+        finally:
+            with _RESULTS_INFLIGHT_LOCK:
+                _RESULTS_INFLIGHT.pop(k, None)
+            ev.set()
+    ev.wait(45)
+    hit = _results_cache.get(k)
+    if hit and "quarters" in hit[1]:
+        doc = dict(hit[1])
+        doc["quarters"] = doc["quarters"][-int(quarters):]
+        doc["count"] = len(doc["quarters"])
+        return doc
+    return _screener_one(symbol, quarters, consolidated)
+
+
 def screener_results(symbol, quarters=8, consolidated=True):
     """Consolidated first; if that page has stopped updating, try standalone.
 
@@ -568,10 +608,10 @@ def screener_results(symbol, quarters=8, consolidated=True):
     carries Sep 2026. Serving the stale consolidated table and calling it
     current is wrong; serving standalone with a note is honest.
     """
-    doc = _screener_one(symbol, quarters, consolidated)
+    doc = _screener_shared(symbol, quarters, consolidated)
     if not consolidated or not doc.get("stale"):
         return doc
-    alt = _screener_one(symbol, quarters, False)
+    alt = _screener_shared(symbol, quarters, False)
     if (alt.get("usable") and alt.get("latest_period_end")
             and (doc.get("latest_period_end") or "") < alt["latest_period_end"]):
         alt["basis_fallback"] = (
@@ -2731,6 +2771,27 @@ def queue_intraday_refresh(sym, interval="5minute", date=None):
     return True
 
 
+def _results_prewarmer():
+    """Keep the holdings' quarterly results warm so a review never waits on Screener.
+
+    Screener allows about two quick hits before 429s, so a cold review of six
+    symbols takes ~15 s and times out on the client. Prefetching the list in
+    ~/.hermes/state/results-prewarm.txt makes those lookups cache hits.
+    """
+    path = os.path.expanduser("~/.hermes/state/results-prewarm.txt")
+    while True:
+        try:
+            if os.path.exists(path):
+                syms = [l.strip().upper() for l in open(path) if l.strip()]
+                for s in syms:
+                    hit = _results_cache.get((s, True))
+                    if not hit or time.time() - hit[0] > 4 * 3600:
+                        _screener_shared(s, 8, True)
+        except Exception as exc:                           # noqa: BLE001
+            log.warning("results prewarmer: %s", exc)
+        time.sleep(900)
+
+
 def _intraday_refresh_worker():
     while True:
         sym, interval, date = _REFRESH_Q.get()
@@ -2759,6 +2820,18 @@ def intraday_query(symbol, interval='5m', date=None, limit=500):
     if date:
         clauses.append("substr(ts,1,10) = ?")
         args.append(date)
+    else:
+        # Undated means "latest session" (as documented), not the last 500 bars
+        # across a week: that payload was 7x larger for no extra meaning.
+        try:
+            con0 = sqlite3.connect("file:%s?mode=ro" % INTRADAY_PATH, uri=True, timeout=10)
+            row = con0.execute("SELECT substr(MAX(ts),1,10) FROM bars").fetchone()
+            con0.close()
+            if row and row[0]:
+                clauses.append("substr(ts,1,10) = ?")
+                args.append(row[0])
+        except sqlite3.Error:
+            pass
     sql = ("SELECT ts, open, high, low, close, volume, source FROM bars WHERE "
            + " AND ".join(clauses) + " ORDER BY ts")
     try:
@@ -3101,11 +3174,20 @@ class Handler(BaseHTTPRequestHandler):
         return '{}'
 
     def _json_response(self, status, data):
+        body = json.dumps(data).encode()
+        gz = 'gzip' in (self.headers.get('Accept-Encoding') or '').lower() and len(body) > 1024
+        if gz:
+            import gzip as _gz
+            body = _gz.compress(body, 5)
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Access-Control-Allow-Origin', '*')
+        if gz:
+            self.send_header('Content-Encoding', 'gzip')
+            self.send_header('Vary', 'Accept-Encoding')
+        self.send_header('Content-Length', str(len(body)))
         self.end_headers()
-        self.wfile.write(json.dumps(data).encode())
+        self.wfile.write(body)
 
     def _parse_path(self, path):
         """Parse /api/analyses or /api/analyses/slug from path."""
@@ -3354,7 +3436,8 @@ class Handler(BaseHTTPRequestHandler):
             # is most of its wall time.
             if not sym and (qs.get('symbols') or [None])[0]:
                 raw = (qs.get('symbols') or [''])[0]
-                wanted = [s.strip().upper() for s in raw.split(',') if s.strip()][:25]
+                all_wanted = [s.strip().upper() for s in raw.split(',') if s.strip()]
+                wanted = all_wanted[:25]   # hard cap; the response says what it dropped
                 if not wanted:
                     self._json_response(400, {'error': 'no symbols'})
                     return
@@ -3464,6 +3547,9 @@ class Handler(BaseHTTPRequestHandler):
                     'date': date or dt.date.today().isoformat(),
                     'interval': interval,
                     'requested': len(wanted),
+                    'requested_total': len(all_wanted),
+                    'truncated': len(all_wanted) > len(wanted),
+                    'omitted': max(0, len(all_wanted) - len(wanted)),
                     'returned': len(series),
                     'kite_symbols': sum(1 for v in counts.values() if v['exchange_sourced']),
                     'series': series,
@@ -4247,6 +4333,7 @@ if __name__ == '__main__':
     server.daemon_threads = True
     __import__("threading").Thread(target=_intraday_warmer, daemon=True).start()
     __import__("threading").Thread(target=_intraday_refresh_worker, daemon=True).start()
+    __import__("threading").Thread(target=_results_prewarmer, daemon=True).start()
     log.info(f"📡 API + Notification server running on port {port}")
     log.info(f"   {len(load_subs())} subscriber(s) loaded")
     log.info(f"   GET  /api/analyses          - List all analyses")

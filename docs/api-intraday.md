@@ -199,3 +199,17 @@ Rules:
   the scanner asks for (916, not the 516 Nifty-500 subset), plus any symbol seen
   today. The warmer refreshes one symbol per 0.32 s (Kite's 3-per-second ceiling),
   yields to live requests, and skips symbols fetched in the last four minutes.
+
+## Request shapes worth knowing
+
+- **No `date` means the latest session only** (75 bars at the close). An undated
+  request used to return the last 500 bars across six or seven sessions — the same
+  data in a seven-times larger payload, and it mixed sources across days.
+- **Batch caps at 25 symbols.** The response says what it dropped:
+  `requested_total`, `truncated`, `omitted`.
+- **Compression** — if the client sends `Accept-Encoding: gzip`, bodies over 1 KB are
+  gzipped (`Content-Encoding: gzip`). A 5-symbol dated batch is ~5 KB gzipped vs 37 KB raw.
+- **Concurrency** — the listener backlog is 256. Measured: 20 concurrent 25-symbol
+  dated batches ~1.1 s worst case; 100 concurrent `/api/health/data` calls all 200.
+  The server is one Python process; avoid firing dozens of undated 500-bar batches
+  at once.
