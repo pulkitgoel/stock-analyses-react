@@ -1,0 +1,48 @@
+---
+title: "Policy Pulse — Ministries & Regulators — 22 Dec 2026"
+ticker: "BEL:BSE:ANGELONE:MOTILALOFS:IIFLCAPS:CDSL:KFINTECH:CAMS:MAHABANK:IIFL"
+date: "2026-12-22"
+tags: ["policy-pulse","sebi","defence","capital-markets","ipo"]
+summary: "SEBI's board scrapped the FPI additional-disclosure framework, cut the SME IPO application to ₹1 lakh and capped market-infrastructure tenures in a set of decisions released after the 15:30 close, while the Ministry of Defence signed a ₹440 crore BEL contract for two Shakti electronic-warfare systems at 17:01 IST."
+model: "deepseek-v4-flash"
+---
+
+The SEBI board met on Tuesday and released its decisions in the evening — the SME IPO release was updated at 18:50 IST — which is more than three hours after the 15:30 close. Nothing in this note was tradable on Tuesday. Wednesday's session is the first that can price it, and the oil-and-yields tape in the second half of this note is what Tuesday actually traded.
+
+## What the board approved
+
+**The FPI additional disclosure framework is gone.** Introduced in 2023 after the Adani short-seller report, it forced granular, full look-through disclosure of every entity holding any ownership or economic interest in an FPI, with no threshold, for two classes: funds holding more than 50 per cent of their Indian equity AUM in a single corporate group, and funds holding more than ₹50,000 crore of Indian equity AUM individually or with their investor group. Segregated portfolios and subscribers of offshore derivative instruments were brought in in 2024. The board has now removed it for all of them, and approved forbearance for entities that were already under an obligation to realign holdings, disclose or liquidate as on the date of the circular.
+
+SEBI's stated reason is that the ground moved under the framework: the government's Press Note 2 (2 of 2026) of 15 March 2026 aligned the beneficial-ownership thresholds in Press Note 3 with the Prevention of Money Laundering Rules, so the Press Note 3 concern the disclosures existed to answer no longer applies. It also concedes the commercial argument — the requirements were "unique to the Indian market" and were "considered an entry barrier for foreign investors". Beneficial-ownership disclosure under the money-laundering rules stays, and SEBI notes FPI holdings in a listed company are capped at 10 per cent under FEMA, so an investor-based approach was replaced by an investee-company one: extra affirmations from promoters, promoter group members and acquirers with persons acting in concert who cross SAST thresholds. Existing FPIs answered the concern with a formal framework; the new one answers it with paperwork at the company level. Implementation is by amendment to the FPI Regulations and repeal of the relevant clauses of the master circular.
+
+**SME IPOs are being rebuilt, not tweaked.** The minimum retail application drops to ₹1 lakh from ₹2 lakh. The eligible-platform test moves from paid-up capital to post-issue market capitalisation: up to ₹1,000 crore must list on the SME platform; ₹1,000 to 4,000 crore can choose either, and voluntary migration to the mainboard is allowed in that band; above ₹4,000 crore must go to the mainboard. The minimum trading lot for SME-listed shares falls to one share. Compulsory market-making and 100 per cent underwriting are removed, and a 90 per cent minimum subscription is introduced. Profitability eligibility becomes an average operating profit of at least ₹3 crore over the preceding three financial years; a company that fails it can still come through an alternative route with mandatory book-building and at least 75 per cent of the net offer allocated to qualified institutional buyers. The framework gives a 90-day transition from notification, with single-share trading and the end of mandatory market-making arriving on dates set by separate circulars.
+
+**IPO proceeds monitoring is universal.** Monitoring agencies become mandatory for all relevant capital issuances irrespective of size, excluding offers for sale by existing shareholders. The old thresholds were ₹100 crore on the mainboard and ₹50 crore for SME issues. Agencies will report directly to stock exchanges on fund utilisation, and a listed company that does not cooperate faces a ₹50,000 fine per instance.
+
+**Market infrastructure governance tightens.** The maximum age for public interest directors at exchanges, clearing corporations and depositories falls from 75 to 70, capped at two terms across institutions. Managing directors get eight years at one institution and twelve across them; executive directors are capped at 65 years of age with eight years at one institution and sixteen overall. Exchanges and depositories may undertake core-business activities without prior SEBI approval, subject to conditions — clearing corporations are excluded from that relaxation.
+
+**Smaller items.** A uniform 75 per cent investor consent threshold for alternative investment funds; a wider definition of related parties; custodians holding physical gold or silver for gold and silver ETF schemes must use SEBI-registered vault managers; an application to the UGC for deemed-to-be-university status for the National Institute of Securities Markets.
+
+## The defence contract, nine minutes after the close
+
+The Ministry of Defence signed a ₹440 crore contract with Bharat Electronics, Hyderabad, for two Shakti electronic warfare systems for the Indian Navy. PIB published at 17:01 IST, and the signing was in the presence of Defence Secretary Rajesh Kumar Singh. The release says the project generates 3,200 manhours and involves 75 MSMEs. Two systems is a small order against BEL's book, and the electronic-warfare line is not new — Shakti is an established indigenous family — so the read is a confirmation of the Navy's EW pipeline rather than a re-rating; BEL also closed lower on the day.
+
+## The tape: two days, ₹8 lakh crore
+
+Tuesday was the second straight loss and it was not a policy session. The Sensex fell 446.26 points, or 0.54 per cent, to 82,831.56, having been down 1,125.11 points or 1.35 per cent at the low of 82,152.71 before a recovery in banks. The Nifty was down 97.35 points, or 0.38 per cent, at 25,465.20. Both opened at one-month lows intraday and are down more than 3 per cent in December. About ₹8 lakh crore of market value went in the two sessions. The Nifty Midcap index fell 389 points to 61,264; advance-decline was 1:3 and 35 Nifty stocks closed red. The weekly derivatives expiry fell on Tuesday, which added to the swing.
+
+| Stock | Impact | Reason |
+|---|---|---|
+| BEL | 🟡 Neutral — order confirmed, small against the book | The ₹440 crore Shakti EW award published at 17:01 IST, after the close. Two systems is a small order and Shakti is an established indigenous line, so this confirms the Navy's electronic-warfare pipeline rather than re-rating the stock. First session to price it is Wednesday |
+| BSE | 🟢 Positive — structural, delayed | Two of the four main decisions raise or protect listing and trading volume: the SME framework lowers the retail ticket to ₹1 lakh and the market-cap bands push several sizeable issuers through the exchange's listing pipeline, and the FPI framework removal is direct relief for a large foreign holder base. No announcement to BSE. Nothing traded on it on Tuesday |
+| ANGELONE | 🟡 Mixed | The SME changes are a volume positive for a retail-heavy broker, but the stock fell nearly 5 per cent on Tuesday on reports of a promoter share sale — a supply event, not a regulatory one, and it dominated the session |
+| MOTILALOFS, IIFLCAPS | 🟢 Positive — inferred | ⚠️ Inferred. Brokerages with SME IPO franchises and distribution revenue are the direct beneficiaries of a lower ticket and a 90-day transition; no company-specific filing |
+| CDSL, KFINTECH, CAMS | 🟡 Neutral to positive — inferred | ⚠️ Inferred. KFINTECH and CAMS sit in the registrar and transfer-agent chain that the new issue-proceeds reporting and the bigger SME pipeline feed. CDSL is the depository read on the FPI-isolation change: the framework removal does not alter beneficial-ownership obligations, so do not model a foreign custody step-change |
+| MAHABANK | 🔴 Negative — cyber, not policy | Fell 4 per cent, extending last week's loss after a ₹92.55 crore cyber fraud spanning 1,113 transactions and 14 to 17 December. The regulator's board decisions are not the reason |
+| IIFL | 🔴 Negative — broker downgrade | Slipped nearly 5 per cent after a JPMorgan downgrade. No link to the board meeting |
+
+The session's own drivers were outside Indian policy: crude above $90, the US ten-year back above 5 per cent, and concern about FPI investment limits in PSU banks — the last point being a policy rumour doing more work than today's policy actually did, given the board has just removed a foreign disclosure burden. FIIs sold a net ₹2,388.77 crore on Tuesday, per NSE data, against DII buying of ₹3,175.61 crore; Monday's FII sale was ₹9,429.67 crore.
+
+## What to watch
+
+The SEBI circulars and, for SME listings, the 90-day clock and then the separate dates for single-share trading and the end of market-making: those are the operative signals for volumes, not the board note. Whether any listed exchange or depository is named in the MII tenure transition — SEBI mentioned transitional provisions for existing officeholders without giving them, and that determines which incumbents get a short tenure. Wednesday is the first session in which the FPI change can trade. The next scheduled market event is the 23 December steel open house, then the 31 December deadline for RBI's NBFC draft comments and the DoT SIM-binding deadline.
