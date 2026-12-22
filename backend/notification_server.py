@@ -2119,7 +2119,24 @@ def corporate_actions(symbol, start="2015-01-01", end=None):
             "source": source, "actions": out}
 
 
+_HEALTH_CACHE = {"at": 0.0, "doc": None}
+_HEALTH_LOCK = __import__("threading").Lock()
+
+
 def data_health():
+    """Cached for 10 s: the checks scan the stores, a burst must not repeat them."""
+    with _HEALTH_LOCK:
+        hit = _HEALTH_CACHE["doc"]
+        if hit is not None and time.time() - _HEALTH_CACHE["at"] < 10:
+            return hit
+    doc = _data_health_compute()
+    with _HEALTH_LOCK:
+        _HEALTH_CACHE["at"] = time.time()
+        _HEALTH_CACHE["doc"] = doc
+    return doc
+
+
+def _data_health_compute():
     """One call that answers: is every dataset current, and if not, what is off.
 
     Silent ingest failures (expired token, a wrapper that exits 0 with zero
@@ -2180,13 +2197,19 @@ def data_health():
     # 2. Intraday 5-minute archive
     try:
         con = _sq.connect("file:%s?mode=ro" % INTRADAY_PATH, uri=True)
+        # Range predicates on ts use idx_bars_ts; substr(ts,1,10)=? scanned
+        # the whole 2.5M-row table on every health check.
+        lo = (dt.date.fromisoformat(expected) - dt.timedelta(days=10)).isoformat() \
+            if expected else "2000-01-01"
         days = [r[0] for r in con.execute(
-            "SELECT DISTINCT substr(ts,1,10) FROM bars ORDER BY 1 DESC LIMIT 4")]
+            "SELECT DISTINCT substr(ts,1,10) FROM bars WHERE ts >= ?"
+            " ORDER BY 1 DESC LIMIT 4", (lo,))]
         per = {}
         for day in days:
             rows = con.execute(
                 "SELECT source, COUNT(DISTINCT symbol), COUNT(*) FROM bars"
-                " WHERE substr(ts,1,10)=? GROUP BY source", (day,)).fetchall()
+                " WHERE ts >= ? AND ts <= ? GROUP BY source",
+                (day + "T00", day + "T99")).fetchall()
             per[day] = {r[0]: {"symbols": r[1], "bars": r[2]} for r in rows}
         con.close()
         # During market hours the newest date is a partial, live session; the
@@ -2673,6 +2696,30 @@ def note_demand():
     _DEMAND_UNTIL["at"] = time.time() + 3.0
 
 
+_FETCH_INFLIGHT = {}
+_FETCH_INFLIGHT_LOCK = __import__("threading").Lock()
+
+
+def fetch_shared(sym, interval="5minute", date=None):
+    """One live pull per symbol even if several requests ask at once."""
+    key = (str(sym).upper(), interval, date or "")
+    with _FETCH_INFLIGHT_LOCK:
+        ev = _FETCH_INFLIGHT.get(key)
+        owner = ev is None
+        if owner:
+            ev = __import__("threading").Event()
+            _FETCH_INFLIGHT[key] = ev
+    if owner:
+        try:
+            return _live_intraday(sym, interval, date)
+        finally:
+            with _FETCH_INFLIGHT_LOCK:
+                _FETCH_INFLIGHT.pop(key, None)
+            ev.set()
+    ev.wait(25)
+    return [], {}
+
+
 def queue_intraday_refresh(sym, interval="5minute", date=None):
     sym = str(sym).upper()
     now = time.time()
@@ -2689,7 +2736,7 @@ def _intraday_refresh_worker():
         sym, interval, date = _REFRESH_Q.get()
         note_demand()
         try:
-            _live_intraday(sym, interval, date)
+            fetch_shared(sym, interval, date)
         except Exception as exc:                           # noqa: BLE001
             log.info("intraday refresh failed for %s: %s", sym, exc)
 
@@ -3363,9 +3410,9 @@ class Handler(BaseHTTPRequestHandler):
                     if lagging:
                         from concurrent.futures import wait as _fut_wait
                         pool = ThreadPoolExecutor(max_workers=8)
-                        futs = [pool.submit(_live_intraday, s, kite_interval, day)
+                        futs = [pool.submit(fetch_shared, s, kite_interval, day)
                                 for s in lagging[:25]]
-                        _fut_wait(futs, timeout=7)
+                        _fut_wait(futs, timeout=3)
                         pool.shutdown(wait=False)   # the rest finishes in the queue
                         lag_set = set(lagging)
                         reloaded = []
@@ -3483,7 +3530,7 @@ class Handler(BaseHTTPRequestHandler):
                 # Single symbol: one pull is cheap, so finish the refresh here
                 # rather than handing back yesterday's tail and a retry code.
                 kite_interval = {'5m': '5minute', '15m': '15minute'}[interval]
-                live_bars, live_diag = _live_intraday(sym, kite_interval, day)
+                live_bars, live_diag = fetch_shared(sym, kite_interval, day)
                 if live_bars:
                     bars = (intraday_query(sym, interval, date, max(1, min(limit, 2000)))
                             or live_bars)
@@ -4190,7 +4237,13 @@ def _intraday_warmer():
 
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8081
-    server = ThreadingHTTPServer(('0.0.0.0', port), Handler)
+    class _Server(ThreadingHTTPServer):
+        # socketserver's default listen backlog is 5; a scanner fan-out of 20-40
+        # concurrent requests then dropped SYNs and looked like a dead server.
+        request_queue_size = 256
+        allow_reuse_address = True
+
+    server = _Server(('0.0.0.0', port), Handler)
     server.daemon_threads = True
     __import__("threading").Thread(target=_intraday_warmer, daemon=True).start()
     __import__("threading").Thread(target=_intraday_refresh_worker, daemon=True).start()
