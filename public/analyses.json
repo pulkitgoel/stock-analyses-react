@@ -1,6 +1,57 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 22 Dec 2026",
+      "ticker": "ONGC:OIL:IOC:BPCL:HINDPETRO:INDIGO:ASIANPAINT:XOM:CVX:OXY:DAL:UAL",
+      "file": "policy-pulse-global-22-dec-2026.md",
+      "slug": "policy-pulse-global-22-dec-2026",
+      "date": "2026-12-22",
+      "tags": [
+        "policy-pulse",
+        "crude",
+        "oil",
+        "yields",
+        "global"
+      ],
+      "summary": "Brent jumped 3 per cent to $93.22 after Houthi strikes on Saudi energy sites and four tankers reported on fire in Hormuz, with the US ten-year back at 5.01 per cent; ONGC and Oil India gain the realisation read while IOC, BPCL and HPCL carry the import bill and InterGlobe Aviation fell with Asian Paints among the Nifty's worst.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 22 Dec 2026",
+      "ticker": "BEL:BSE:ANGELONE:MOTILALOFS:IIFLCAPS:CDSL:KFINTECH:CAMS:MAHABANK:IIFL",
+      "file": "policy-pulse-ministries-22-dec-2026.md",
+      "slug": "policy-pulse-ministries-22-dec-2026",
+      "date": "2026-12-22",
+      "tags": [
+        "policy-pulse",
+        "sebi",
+        "defence",
+        "capital-markets",
+        "ipo"
+      ],
+      "summary": "SEBI's board scrapped the FPI additional-disclosure framework, cut the SME IPO application to ₹1 lakh and capped market-infrastructure tenures in a set of decisions released after the 15:30 close, while the Ministry of Defence signed a ₹440 crore BEL contract for two Shakti electronic-warfare systems at 17:01 IST.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 22 Dec 2026",
+      "ticker": "NVDA:AMD:MU:INTC:QCOM:AVGO:TSM:ASML:AMAT:LRCX:KLAC:TSLA:ALB:MP",
+      "file": "policy-pulse-trump-us-22-dec-2026.md",
+      "slug": "policy-pulse-trump-us-22-dec-2026",
+      "date": "2026-12-22",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "export-controls",
+        "semiconductors",
+        "section-232"
+      ],
+      "summary": "The House passed the Export Controls Modernization Act 331-0 on Monday and sent it to the President; in the first hour on Tuesday Nvidia was down about 4 per cent and AMD about 7 per cent while ASML, down 5 per cent, warned the MATCH Act puts its China servicing at risk and Micron lost 5 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 21 Dec 2026",
       "ticker": "ONGC:OIL:IOC:BPCL:HINDPETRO:XOM:CVX:OXY:DAL:UAL",
       "file": "policy-pulse-global-21-dec-2026.md",
