@@ -1,6 +1,23 @@
 {
   "analyses": [
     {
+      "title": "eClerx Services — Deep Dive Analysis: Cheap, But Not Yet a Buy",
+      "ticker": "ECLERX:NSE",
+      "file": "eclerx-services-deep-dive-analysis.md",
+      "slug": "eclerx-services-deep-dive-analysis",
+      "date": "2026-12-23",
+      "tags": [
+        "deep-dive",
+        "it-services",
+        "bpm",
+        "ai",
+        "fundamental"
+      ],
+      "summary": "eClerx revenue grew 18% in the September quarter but profit fell as margin slipped from 27% to 24%. At 21x earnings with net cash and 28.6% ROE the price is reasonable, but the stock is still below its 200-day average and deal wins have slowed. Wait for confirmation.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 22 Dec 2026",
       "ticker": "ONGC:OIL:IOC:BPCL:HINDPETRO:INDIGO:ASIANPAINT:XOM:CVX:OXY:DAL:UAL",
       "file": "policy-pulse-global-22-dec-2026.md",

@@ -1,6 +1,25 @@
 {
   "watchlist": [
     {
+      "slug": "eclerx-services-deep-dive-analysis",
+      "ticker": "ECLERX:NSE",
+      "title": "eClerx Services — Deep Dive Analysis: Cheap, But Not Yet a Buy",
+      "date": "2026-12-23",
+      "yahooSymbol": "ECLERX.NS",
+      "priceAtAnalysis": 1636.7,
+      "support": 1558,
+      "resistance": 1679,
+      "supports": [
+        1505,
+        1437
+      ],
+      "resistances": [
+        1723,
+        2050
+      ],
+      "verdict": "CAUTION — WAIT FOR CONFIRMATION"
+    },
+    {
       "slug": "meesho-value-commerce-deep-dive-dec10",
       "ticker": "MEESHO",
       "title": "Meesho: The Value-Commerce Machine Is Working, The Price Already Knows",
