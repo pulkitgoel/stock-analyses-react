@@ -2989,6 +2989,245 @@ OHLCV_SOURCE = {
 }
 
 
+
+# ---------------------------------------------------------------------------
+# Daily-bar freshness: per-date reasons a symbol has no bar on a session.
+# A scanner must be able to tell "the stock did not trade" from "our feed is
+# missing". Each reason is derived from stored evidence, never guessed:
+#   not_listed          the session is before the security's NSE listing date
+#   renamed             the company traded that day under its previous symbol
+#   suspended           no exchange bar for 20+ consecutive sessions, resumed later
+#   confirmed_no_trade  listed, not suspended, and NSE published no row that day
+#   unknown             ingest not complete for the session, or the symbol is
+#                       not in the instrument master
+# ---------------------------------------------------------------------------
+IDENTITIES_PATH = os.path.join(BASE_DIR, 'data', 'symbol_identities.json')
+_identities_cache = {'doc': None, 'mtime': 0}
+SUSPEND_MIN_SESSIONS = 20
+_ohlcv_sessions_has_table = {'v': None}
+
+
+def load_identities():
+    """Symbol identity history (rename chains) kept apart from price adjustments."""
+    try:
+        mtime = os.path.getmtime(IDENTITIES_PATH)
+    except OSError:
+        return None
+    if _identities_cache['doc'] is None or _identities_cache['mtime'] != mtime:
+        try:
+            with open(IDENTITIES_PATH) as fh:
+                _identities_cache['doc'] = json.load(fh)
+            _identities_cache['mtime'] = mtime
+        except (OSError, ValueError) as exc:
+            log.warning("identities: cannot read %s: %s", IDENTITIES_PATH, exc)
+            return None
+    return _identities_cache['doc']
+
+
+def identity_for(symbol):
+    """Records where symbol is the current or the previous name, oldest first."""
+    doc = load_identities() or {}
+    sym = (symbol or "").upper()
+    return [r for r in doc.get('identities', [])
+            if r.get('symbol') == sym or r.get('previous_symbol') == sym]
+
+
+def previous_symbol(symbol):
+    for r in identity_for(symbol):
+        if r.get('symbol') == (symbol or "").upper():
+            return r.get('previous_symbol')
+    return None
+
+
+def _instrument_meta(symbol):
+    doc = load_instruments() or {}
+    for it in doc.get('instruments', []):
+        if it.get('symbol') == symbol:
+            return it
+    return None
+
+
+def _iso_listing(symbol):
+    it = _instrument_meta(symbol)
+    if not it:
+        return None, None
+    ld = (it.get('listing_date') or '').strip()
+    iso = None
+    if ld:
+        try:
+            iso = dt.datetime.strptime(ld, '%d-%b-%Y').date().isoformat()
+        except ValueError:
+            iso = None
+    return it, iso
+
+
+def _ohlcv_sessions(lo, hi):
+    """Ingested sessions in a range, newest last, with their ingest audit row."""
+    import sqlite3 as _sq
+    out = []
+    con = _sq.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True, timeout=10)
+    try:
+        try:
+            cur = con.execute(
+                "SELECT date, rows, file_bytes, ingested_at, origin, status, source"
+                " FROM sessions WHERE date BETWEEN ? AND ? ORDER BY date", (lo, hi))
+            for d, n, fb, at, origin, status, src in cur.fetchall():
+                out.append({'date': d, 'rows': n, 'file_bytes': fb, 'ingested_at': at,
+                            'origin': origin, 'status': status, 'source': src})
+        except _sq.Error:
+            cur = con.execute("SELECT DISTINCT date FROM ohlcv WHERE date BETWEEN ? AND ? ORDER BY date",
+                              (lo, hi))
+            for (d,) in cur.fetchall():
+                out.append({'date': d, 'rows': None, 'file_bytes': None, 'ingested_at': None,
+                            'origin': 'unknown', 'status': 'unknown', 'source': None})
+    finally:
+        con.close()
+    return out
+
+
+def _expected_sessions(lo, hi):
+    """Exchange trading days in a range (weekdays minus NSE holidays + special sessions)."""
+    import datetime as _dt
+    try:
+        with open(os.path.join(BASE_DIR, 'data', 'market_calendar.json')) as fh:
+            cal = json.load(fh)
+    except (OSError, ValueError):
+        return None
+    holidays = set()
+    for h in (cal.get('segments', {}).get('CM') or []):
+        try:
+            holidays.add(_dt.datetime.strptime(h.get('date', ''), '%d-%b-%Y').date().isoformat())
+        except ValueError:
+            pass
+    specials = {s.get('date') for s in (cal.get('special_sessions') or []) if s.get('date')}
+    try:
+        a = _dt.date.fromisoformat(lo)
+        b = _dt.date.fromisoformat(hi)
+    except (TypeError, ValueError):
+        return None
+    out = []
+    d = a
+    while d <= b:
+        iso = d.isoformat()
+        if iso in specials or (d.weekday() < 5 and iso not in holidays):
+            out.append(iso)
+        d += _dt.timedelta(days=1)
+    return out
+
+
+def _prev_symbol_dates(sym, lo, hi):
+    prev = previous_symbol(sym)
+    if not prev:
+        return set(), None
+    import sqlite3 as _sq
+    con = _sq.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True, timeout=10)
+    try:
+        dates = {r[0] for r in con.execute(
+            "SELECT DISTINCT date FROM ohlcv WHERE symbol=? AND date BETWEEN ? AND ?", (prev, lo, hi))}
+    except _sq.Error:
+        dates = set()
+    finally:
+        con.close()
+    return dates, prev
+
+
+def _absence_runs(sess_dates, have, listed_from):
+    """Runs of 20+ sessions with no bar, restricted to on/after the listing date."""
+    runs = []
+    i = 0
+    while i < len(sess_dates) and listed_from and sess_dates[i] < listed_from:
+        i += 1
+    while i < len(sess_dates):
+        if sess_dates[i] in have:
+            i += 1
+            continue
+        j = i
+        while j < len(sess_dates) and sess_dates[j] not in have:
+            j += 1
+        if j - i >= SUSPEND_MIN_SESSIONS and j < len(sess_dates):
+            runs.append((sess_dates[i], sess_dates[j - 1]))
+        i = j
+    return runs
+
+
+def ohlcv_freshness(symbols, bars_by_symbol, lo, hi):
+    """Sessions block + per-symbol missing-bar reasons for the requested range."""
+    sess_rows = _ohlcv_sessions(lo, hi)
+    sess_dates = [r['date'] for r in sess_rows]
+    ingested = {r['date']: r for r in sess_rows if r.get('status') == 'complete'}
+
+    expected = _expected_sessions(lo, hi)
+    last = sess_rows[-1] if sess_rows else None
+    # A session can only be "pending" after the newest ingested one: anything
+    # older in the expected calendar is a holiday the calendar file does not
+    # carry (it only holds the current year), not a missing ingest.
+    today = dt.datetime.now(IST).date().isoformat()
+    pending = []
+    if expected and last:
+        pending = [d for d in expected if d > last['date'] and d <= today][:60]
+    elif expected and not last:
+        pending = [d for d in expected if d <= today][:60]
+
+    status = 'complete' if sess_rows and not pending else ('pending' if pending else 'unknown')
+
+    sessions_block = {
+        'from': lo, 'to': hi,
+        'ingested_sessions': len(sess_dates),
+        'expected_sessions': len(expected) if expected is not None else None,
+        'first_ingested': sess_dates[0] if sess_dates else None,
+        'last_ingested': sess_dates[-1] if sess_dates else None,
+        'ingest_status': status,
+        'pending_sessions': pending,
+        'last_session': ({'date': last['date'], 'rows': last['rows'], 'file_bytes': last['file_bytes'],
+                          'ingested_at': last['ingested_at'], 'origin': last['origin'],
+                          'status': last['status'], 'source': last['source']} if last else None),
+        'ingested_at_meaning': "UTC when the bhavcopy file was ingested; null for sessions "
+                               "backfilled before ingest timestamps were recorded",
+        'source': 'NSE bhavcopy (sec_bhavdata_full)',
+        'as_of': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+    }
+
+    missing = {}
+    for sym in symbols:
+        bars = bars_by_symbol.get(sym) or []
+        have = {b['date'] for b in bars}
+        _it, listed_from = _iso_listing(sym)
+        prev_dates, prev_sym = _prev_symbol_dates(sym, lo, hi)
+        runs = _absence_runs(sess_dates, have, listed_from) if listed_from else []
+        reasons = {'not_listed': [], 'renamed': [], 'suspended': [],
+                   'confirmed_no_trade': [], 'unknown': []}
+        for d in pending:
+            if d not in have:
+                reasons['unknown'].append(d)
+        for d in sess_dates:
+            if d in have:
+                continue
+            if _it is None:
+                reasons['unknown'].append(d)
+            elif d in prev_dates:
+                reasons['renamed'].append(d)
+            elif listed_from and d < listed_from:
+                reasons['not_listed'].append(d)
+            elif any(a <= d <= b for a, b in runs):
+                reasons['suspended'].append(d)
+            else:
+                reasons['confirmed_no_trade'].append(d)
+        missing[sym] = {
+            'listed_on': listed_from,
+            'previous_symbol': prev_sym,
+            'bar_count': len(bars),
+            'first_bar': bars[0]['date'] if bars else None,
+            'last_bar': bars[-1]['date'] if bars else None,
+            'sessions_without_bar': sum(len(v) for v in reasons.values()),
+            'counts': {k: len(v) for k, v in reasons.items()},
+            'reasons': reasons,
+            'suspension_windows': [{'from': a, 'to': b} for a, b in runs],
+            'status': ('no_bar_on_last_session' if (sess_dates and sess_dates[-1] not in have)
+                       else ('current' if bars else 'no_bars_in_range')),
+        }
+    return {'sessions': sessions_block, 'missing': missing}
+
+
 def ohlcv_query(symbol, start=None, end=None, limit=None, series=None):
     """Bars for one symbol, newest last. Returns [] when the db has nothing."""
     import sqlite3
@@ -3385,6 +3624,39 @@ class Handler(BaseHTTPRequestHandler):
                 pass                                  # reader closed the tab
             return
 
+        # GET /api/instruments/history — symbol identity history (renames), kept
+        # separate from corporate-action price adjustments (/api/actions).
+        #   /api/instruments/history            every recorded identity change
+        #   /api/instruments/history/ICICILIFE  one symbol's chain
+        if path == '/api/instruments/history' or path.startswith('/api/instruments/history/'):
+            doc = load_identities() or {'identities': []}
+            recs = doc.get('identities', [])
+            sym = unquote(path[len('/api/instruments/history'):].strip('/')).upper() if path != '/api/instruments/history' else None
+            if sym:
+                chain = identity_for(sym)
+                if not chain:
+                    self._json_response(404, {'error': 'no identity history for that symbol',
+                                              'symbol': sym,
+                                              'note': 'no rename recorded; identity unknown, not confirmed unchanged'})
+                    return
+                prev = [r.get('previous_symbol') for r in chain if r.get('symbol') == sym]
+                self._json_response(200, {
+                    'symbol': sym,
+                    'previous_symbol': prev[0] if prev else None,
+                    'identities': chain,
+                    'dataset': {'as_of': doc.get('as_of'), 'source': doc.get('source'),
+                                'note': doc.get('note')},
+                    'corporate_actions': '/api/actions/%s' % sym,
+                })
+                return
+            self._json_response(200, {
+                'count': len(recs),
+                'identities': recs,
+                'dataset': {'as_of': doc.get('as_of'), 'source': doc.get('source'),
+                            'note': doc.get('note')},
+            })
+            return
+
         # GET /api/instruments — NSE instrument master
         #   /api/instruments                 the whole list
         #   /api/instruments/RELIANCE        one record
@@ -3515,20 +3787,16 @@ class Handler(BaseHTTPRequestHandler):
                 # Sessions in the window where bhavcopy has no row for this
                 # symbol: the stock did not trade that day. Listing them lets a
                 # scanner tell "no trade" apart from "our data is missing".
-                no_trade = []
+                lo = start or bars[0]['date']
+                hi = end or bars[-1]['date']
                 try:
-                    import sqlite3 as _sq
-                    con = _sq.connect("file:%s?mode=ro" % OHLCV_PATH, uri=True)
-                    lo = start or bars[0]['date']
-                    hi = end or bars[-1]['date']
-                    sess = [r[0] for r in con.execute(
-                        "SELECT DISTINCT date FROM ohlcv WHERE date BETWEEN ? AND ?",
-                        (lo, hi))]
-                    con.close()
-                    have = {b['date'] for b in bars}
-                    no_trade = [d for d in sess if d not in have]
-                except Exception:                            # noqa: BLE001
-                    pass
+                    fr = ohlcv_freshness([symbols[0]], {symbols[0]: bars}, lo, hi)
+                except Exception as exc:                     # noqa: BLE001
+                    log.warning("ohlcv freshness failed for %s: %s", symbols[0], exc)
+                    fr = {'sessions': None, 'missing': {}}
+                miss = fr['missing'].get(symbols[0]) or {}
+                no_trade = sorted(d for k, v in (miss.get('reasons') or {}).items()
+                                  if k != 'not_listed' for d in v)
                 self._json_response(200, {
                     'symbol': symbols[0],
                     'source': 'NSE bhavcopy (sec_bhavdata_full)',
@@ -3540,13 +3808,28 @@ class Handler(BaseHTTPRequestHandler):
                     'no_trade_count': len(no_trade),
                     'no_trade_note': ("dates where NSE bhavcopy has no row for this "
                                       "symbol: the stock did not trade, not a data gap"),
+                    'sessions': fr['sessions'],
+                    'missing': miss,
                     'bars': bars,
                 })
                 return
+            los = [start] if start else [v[0]['date'] for v in out.values() if v]
+            his = [end] if end else [v[-1]['date'] for v in out.values() if v]
+            lo = min(los) if los else None
+            hi = max(his) if his else None
+            try:
+                fr = ohlcv_freshness(symbols, out, lo, hi) if lo and hi else {'sessions': None, 'missing': {}}
+            except Exception as exc:                         # noqa: BLE001
+                log.warning("ohlcv freshness failed: %s", exc)
+                fr = {'sessions': None, 'missing': {}}
             self._json_response(200, {
                 'source': 'NSE bhavcopy (sec_bhavdata_full)',
                 'sources': OHLCV_SOURCE,
                 'count': sum(len(v) for v in out.values()),
+                'sessions': fr['sessions'],
+                'missing': fr['missing'],
+                'missing_note': ("per-session missing-bar reasons: not_listed, renamed, "
+                                 "suspended, confirmed_no_trade, unknown"),
                 'data': out,
             })
             return
