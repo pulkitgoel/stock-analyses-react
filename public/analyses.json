@@ -18,6 +18,59 @@
       "model": "deepseek-v4-flash"
     },
     {
+      "title": "Policy Pulse — Global Spillover — 23 Dec 2026",
+      "ticker": "ONGC:OIL:IOC:BPCL:HINDPETRO:INDIGO:ASIANPAINT:XOM:CVX:TCS:INFY:HCLTECH:TECHM",
+      "file": "policy-pulse-global-23-dec-2026.md",
+      "slug": "policy-pulse-global-23-dec-2026",
+      "date": "2026-12-23",
+      "tags": [
+        "policy-pulse",
+        "crude",
+        "oil",
+        "h1b",
+        "it",
+        "pce"
+      ],
+      "summary": "Brent fell 2.6 to 3 per cent to about $91 after Trump said there was no immediate plan to strike Iran, snapping a five-day 13 per cent run and easing IOC, BPCL and INDIGO, while the DOL prevailing-wage rule effective 9 February and a $55,000 per-hire H-1B cost estimate kept TCS, INFY and TECHM under pressure and core PCE ticked up to 3.4 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 23 Dec 2026",
+      "ticker": "MARUTI:TMPV:TMCV:UNOMINDA:SONACOMS:PREMIERENE:ADANIENT:NTPC:NTPCGREEN:BHEL:LT:ZEEL:SUNTV",
+      "file": "policy-pulse-ministries-23-dec-2026.md",
+      "slug": "policy-pulse-ministries-23-dec-2026",
+      "date": "2026-12-23",
+      "tags": [
+        "policy-pulse",
+        "pli",
+        "ev",
+        "solar",
+        "nuclear",
+        "steel"
+      ],
+      "summary": "Four Lok Sabha answers put the incentive record on paper: the EV import scheme drew zero applications, MNRE reports 231 GW of module capacity against 49 GW of cells with no PLI money disbursed as of 30 November, and no ratings agency is registered under the new TRP policy — with MARUTI and TMPV protected by the empty EV window and ZEEL and SUNTV facing an uncertified ratings currency.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 23 Dec 2026",
+      "ticker": "NVDA:AMD:AVGO:INTC:QCOM:MU:AMAT:LRCX:KLAC:ASML:TSM:ADM:BG",
+      "file": "policy-pulse-trump-us-23-dec-2026.md",
+      "slug": "policy-pulse-trump-us-23-dec-2026",
+      "date": "2026-12-23",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "export-controls",
+        "semiconductors",
+        "trade-war"
+      ],
+      "summary": "The President spent Tuesday and the small hours of Wednesday arguing against the Export Controls Modernization Act on his own desk, telling the Wall Street Journal it would drive NVDA and the chip complex down substantially and that only Blackwell should be shielded, while AMD fell 7.3 per cent, NVDA 4.5 per cent and AVGO 3.8 per cent in Tuesday's session.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 22 Dec 2026",
       "ticker": "ONGC:OIL:IOC:BPCL:HINDPETRO:INDIGO:ASIANPAINT:XOM:CVX:OXY:DAL:UAL",
       "file": "policy-pulse-global-22-dec-2026.md",

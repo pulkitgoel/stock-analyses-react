@@ -73,6 +73,19 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-23 — Hermes (policy pulse, 3 articles)
+
+**Three policy-pulse articles for 23 Dec 2026; Modi skipped.** Muslim World League meeting and a condolence only — no policy, no ticker.
+
+- **trump-us**: the President arguing against the Export Controls Modernization Act while it sits on his desk — WSJ interview plus a 2 a.m. text, "only shield the Blackwell and future elite chips, sell them everything else". US tickers only. Notes the pocket-veto arithmetic and the 10 Jan truce overlap as labelled inference.
+- **ministries**: four Lok Sabha answers. MHI's SPMEPCI received zero applications (window 24 Jun–21 Oct 2025); MNRE 231 GW modules vs 49 GW cells with no PLI solar money disbursed as on 30 Nov 2026; DAE 100 GW nuclear roadmap naming ASHVINI (NPCIL-NTPC JV); I&B says no ratings agency is registered under the TV Ratings Policy 2026. Only the MHI answer (11:27 IST) landed before the 15:30 close.
+- **global**: Brent -3% to ~$91 after Trump said there was "no immediate plan" on Iran, snapping a five-day 13% run; DOL prevailing-wage rule effective 9 Feb 2027 with today's $55,000 per-hire NFAP estimate; November core PCE 3.4% (headline 3.8%), released 7 p.m. IST after the Indian close.
+- Zero SEBI or RBI policy action on 23 Dec — RBI released only T-bill/VRR auctions and a ₹33,000 cr G-sec underwriting auction for 24 Dec.
+
+Ticker pre-flight: 38 field symbols — 25 Indian all resolved in EQUITY_L.csv, 13 US; no ampersand symbol used. deploy.sh single run, 824 routes rendered fresh.
+
+**UNVERIFIED**: the Nifty IT index level was not pinned for the close (sector direction from Business Standard's close copy, intraday -1.5% print at 13:00 IST only), so no index level is quoted for it in any of the three articles.
+
 ## 2026-12-23 00:11 — watcher
 
 **Idle** — nothing executable.
