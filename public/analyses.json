@@ -1,6 +1,77 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global Spillover — 24 Dec 2026",
+      "ticker": "TSM:NVDA:MU:XOM:CVX:IOC:BPCL:HINDPETRO:ONGC:OIL:INDIGO:ASIANPAINT:TCS:INFY:HCLTECH:TECHM",
+      "file": "policy-pulse-global-24-dec-2026.md",
+      "slug": "policy-pulse-global-24-dec-2026",
+      "date": "2026-12-24",
+      "tags": [
+        "policy-pulse",
+        "trade-truce",
+        "crude",
+        "semiconductors",
+        "japan",
+        "rates"
+      ],
+      "summary": "The Busan truce was extended six months to 10 July 2027 and Asia bought it — Nikkei 0.7 per cent, Taiex 2.1 per cent, TSMC 2.7 per cent — while Brent fell below 90 dollars for a second day after an 828,000-barrel US crude build, and India did not buy any of it: the Nifty fell 0.96 per cent with Nifty IT down 2.4 per cent as TCS, INFY and TECHM traded 5 per cent US yields rather than the chip cycle, and Japan put a 235 billion dollar five-year spending plan on the table.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 24 Dec 2026",
+      "ticker": "ANGELONE:MOTILALOFS:IIFL:NUVAMA:BSE:CDSL:KFINTECH:CAMS",
+      "file": "policy-pulse-ministries-24-dec-2026.md",
+      "slug": "policy-pulse-ministries-24-dec-2026",
+      "date": "2026-12-24",
+      "tags": [
+        "policy-pulse",
+        "sebi",
+        "kyc",
+        "capital-markets",
+        "ipo"
+      ],
+      "summary": "SEBI's revised KYC framework took effect on 24 December, 30 days after the 25 November circular — common records reusable across brokers, no repeat mobile verification where Aadhaar-linked, five-day delinking and six-month dormant-folio relief — and with no announcement on the day, ANGELONE closed 0.88 per cent lower and KFINTECH 2.88 per cent lower on a Sensex that fell 786 points on US yields and Fed expectations, not on Indian policy.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 24 Dec 2026",
+      "ticker": "IRB:PNCINFRA:KNRCON:GRINFRA:HGINFRA:NCC:DBL:IRCON:RVNL:RITES:COALINDIA",
+      "file": "policy-pulse-modi-24-dec-2026.md",
+      "slug": "policy-pulse-modi-24-dec-2026",
+      "date": "2026-12-24",
+      "tags": [
+        "policy-pulse",
+        "infra",
+        "railways",
+        "roads",
+        "hybrid-annuity",
+        "cabinet"
+      ],
+      "summary": "The CCEA cleared 21,507 crore of transport projects at 3:22 and 3:25 p.m., five to eight minutes before the close: the first two Indian Railways projects ever awarded under PPP hybrid annuity, 163 km of Talcher coal-evacuation lines for 11,220 crore, and six-laning of NH-65 Hyderabad-Vijayawada on BOT toll for 10,287 crore, so IRCON, RVNL, IRB and HGINFRA had no tick to trade and the first session to price it is Monday.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 24 Dec 2026",
+      "ticker": "ADM:GPRE:ALTO:DE:AGCO:CNH:CF:NTR:TSN:HRL:PPC:DG:DLTR:KR:WMT:AGM:NVDA:USAR:MP:FEAM:BG",
+      "file": "policy-pulse-trump-us-24-dec-2026.md",
+      "slug": "policy-pulse-trump-us-24-dec-2026",
+      "date": "2026-12-24",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "farm-bill",
+        "ethanol",
+        "trade-truce",
+        "semiconductors"
+      ],
+      "summary": "The five-year, nearly 1.4 trillion dollar farm bill was signed at Mar-a-Lago on Wednesday evening — year-round E15, country-of-origin meat labels, higher farm loan caps and a delayed SNAP cut — and the first session able to price it was Thursday's half day, where ADM rose 0.9 per cent and CF 1.1 per cent, in line with the index rather than on the bill, while the chip bill stayed unsigned and USAR fell 1.7 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "eClerx Services — Deep Dive Analysis: Cheap, But Not Yet a Buy",
       "ticker": "ECLERX:NSE",
       "file": "eclerx-services-deep-dive-analysis.md",

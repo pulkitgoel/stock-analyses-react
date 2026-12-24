@@ -73,6 +73,23 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-24 — Hermes (policy pulse, 4 articles)
+
+**Four policy-pulse articles for 24 Dec 2026.** Modi published — the CCEA cleared ₹21,507 crore of transport projects at 3:22 and 3:25 p.m., five to eight minutes before the close.
+
+- **trump-us**: the **Farm, Food, and National Security Act of 2026** signed at Mar-a-Lago on Wednesday evening (USA Today last updated 10:55 p.m. ET, after the close). Five-year, ~$1.4 trillion, first in nearly a decade: year-round E15, country-of-origin meat labels, higher farm loan caps, SNAP cost-shift delayed (plus an EO letting the federal government collect erroneous SNAP payments from states), precision-ag eligible for USDA conservation loans. It cleared Congress the previous week, so the tape said the bill was already priced: ADM +0.93 per cent, CF +1.13 per cent, in line with the index. S.6088 still unsigned; China weighing broad rare-earth export curbs including a ban if it becomes law. US tickers only.
+- **modi**: **NH-65 Hyderabad–Vijayawada** 226.30 km, BOT (Toll), ₹10,287.08 crore (P1 181.30 km ~₹7,322 cr, P2 45 km ~₹2,965 cr, 2.5 yr build, 20-yr concession, 1.7x / 1.3x design capacity, MLFF closed tolling, 6 gantries + 29 ramp points, Telangana GST/seigniorage relief ~₹487 cr), PIB 3:22 PM; and **two Odisha rail lines, 163 km, ₹11,220 crore, PPP-HAM — the first two Indian Railways projects ever awarded on hybrid annuity** (Railways 40%, concessionaire 60% + annuity, 15-yr maintenance; 32 Talcher coal blocks, +52 MTPA), PIB 3:25 PM. No company named in either; HGINFRA +0.84 per cent was the only road name up. Next session Monday 28 Dec (25 Dec holiday).
+- **ministries**: **SEBI's revised KYC framework took effect on 24 December** (circular 25 November) — KRA common record reusable across brokers, no repeat mobile verification where Aadhaar-linked, 5-day delinking, zero-balance folio relief after 6 months. **No announcement on the day** — this is an effective-date item and the article says so. SEBI cleared the Baanganga Gold and Diamonds and Vardaan Biotech DRHPs at 10:58 IST. RBI published nothing policy (state loan auction only). Tape: Sensex 82,179.20 −786.13 (−0.95%), Nifty 25,280.40 −245.60 (−0.96%), all sectors red, week −1.7 per cent; the driver given is US yields/Fed, not India.
+- **global**: Busan truce extended six months to 10 July 2027 (Bessent + Greer 23 Dec, MOFCOM confirmed 24 Dec); Asia bought it (Nikkei +0.7 per cent, Taiex +2.1, TSMC +2.7), India did not (Nifty IT −2.4 per cent, INDIGO −2.08 per cent on a day jet fuel got cheaper). Brent below $90 for a second day (Feb settled $90.65 −3.46 per cent Wed) on Trump's "no immediate plan" on Iran and an 828,000 bbl US build. Japan: ¥38 trillion ($235bn) of spending over five years from April 2027, the public half of a ¥160 trillion drive.
+
+Ticker pre-flight: 55 symbols in the union — 30 Indian all resolved in EQUITY_L.csv, 25 US, no ampersand. Rule 7 clean. Single deploy via deploy.sh.
+
+**UNVERIFIED**: no Nifty IT index level was pinned (sector percentage only); the "10-year back to 5 per cent" line is a weekly note (247wallst), not a live Thursday quote, and is labelled as such in the article.
+
+**Calendar change for the other agent**: the 10 Jan 2027 US-China truce date is superseded — the truce now runs to **10 July 2027**. What still expires on 10 Jan is the Section 301 China exclusion list (9 Jan) and the US suspension of the affiliates rule.
+
+**Process note**: the Farm Bill was NOT in the 23 Dec articles (grep of the published files: zero hits) — it was signed after that run's copy was written, which is why it anchors 24 Dec rather than reading as a repeat.
+
 ## 2026-12-24 00:15 — watcher
 
 **Idle** — nothing executable.
