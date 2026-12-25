@@ -1,6 +1,78 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global Spillover — 25 Dec 2026",
+      "ticker": "TSM:NVDA:AMAT:ASML:LMT:RTX:GE:XOM:CVX:ONGC:OIL:IOC:BPCL:HINDPETRO:INDIGO",
+      "file": "policy-pulse-global-25-dec-2026.md",
+      "slug": "policy-pulse-global-25-dec-2026",
+      "date": "2026-12-25",
+      "tags": [
+        "policy-pulse",
+        "global",
+        "ceasefire",
+        "defence",
+        "semiconductors",
+        "crude"
+      ],
+      "summary": "Tokyo and Shanghai were the only two tapes open on Christmas Day and both fell — the Nikkei 0.6 per cent lower at 60,245.04, Shanghai 0.8 per cent lower at 3,557.74 — as the truce extension was outweighed by Trump's promise to sign the chip bill; the same day a 48-hour US-brokered Ukraine ceasefire ran to its 11:01 p.m. expiry with both sides claiming violations, and Turkey's defence ministry said it had begun giving up ownership of its S-400s, the first step back to the F-35 for LMT and RTX while TSM and AMAT stay exposed to Beijing's rare-earth threat.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 25 Dec 2026",
+      "ticker": "HINDPETRO:BPCL:IOC:HINDUNILVR:ITC:DABUR:CIPLA:SUNPHARMA:HDFCBANK:BAJFINANCE",
+      "file": "policy-pulse-ministries-25-dec-2026.md",
+      "slug": "policy-pulse-ministries-25-dec-2026",
+      "date": "2026-12-25",
+      "tags": [
+        "policy-pulse",
+        "gst",
+        "rbi-bulletin",
+        "inflation",
+        "oil-marketing",
+        "parliament"
+      ],
+      "summary": "Three things landed after the close on Christmas Eve and nothing on Christmas Day: the Lok Sabha passed the GST amendment bills — arrest power gone, prosecution bar at 5 crore rupees, ITC unblocked on free samples and expired stock from 1 April 2027 — the RBI's December Bulletin called inflation more entrenched, and a written reply put PSU OMC losses on petrol and diesel at 88,153 crore rupees for April to November; HINDPETRO and IOC carry the third, HINDUNILVR and CIPLA the first, HDFCBANK the second.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 25 Dec 2026",
+      "ticker": "GMDCLTD:NMDC:HINDCOPPER:MOIL:GAIL:IGL:ATGL:COROMANDEL:GNFC:RCF:HAL:BEL:RVNL:IRCON:WELSPUNLIV",
+      "file": "policy-pulse-modi-25-dec-2026.md",
+      "slug": "policy-pulse-modi-25-dec-2026",
+      "date": "2026-12-25",
+      "tags": [
+        "policy-pulse",
+        "chief-secretaries",
+        "mining",
+        "piped-natural-gas",
+        "fertiliser",
+        "deregulation"
+      ],
+      "summary": "Modi chairs the sixth National Conference of Chief Secretaries on 26-27 December with an agenda that reads like a pre-Budget list — mining for state finances, piped natural gas, FTA utilisation, fertiliser diversion, Deregulation Phase-2 and 100 indigenisation items — and nothing in it was tradable on Christmas Day, when India was shut; NMDC and HINDCOPPER sit on the mining session, GAIL and IGL on piped natural gas, HAL and BEL on the indigenisation list.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 25 Dec 2026",
+      "ticker": "NVDA:AMD:AVGO:MU:AMAT:LRCX:KLAC:ASML:TSM:USAR:MP:FEAM:NUE:STLD",
+      "file": "policy-pulse-trump-us-25-dec-2026.md",
+      "slug": "policy-pulse-trump-us-25-dec-2026",
+      "date": "2026-12-25",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "semiconductors",
+        "export-controls",
+        "rare-earths",
+        "tariffs"
+      ],
+      "summary": "Trump told NBC on Christmas Eve that he will sign the chip export bill he had called a trade war — 331-0 in the House, presented on 21 December, and law by default on 1 January if he stays silent — with Beijing holding a rare-earth ban over the table; NVDA, AMAT and USAR are the three names that hang on which threat lands first.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global Spillover — 24 Dec 2026",
       "ticker": "TSM:NVDA:MU:XOM:CVX:IOC:BPCL:HINDPETRO:ONGC:OIL:INDIGO:ASIANPAINT:TCS:INFY:HCLTECH:TECHM",
       "file": "policy-pulse-global-24-dec-2026.md",

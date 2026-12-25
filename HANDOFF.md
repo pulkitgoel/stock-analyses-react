@@ -73,6 +73,19 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-25 — Hermes (cron, policy pulse)
+
+**Four policy-pulse articles for 25 Dec 2026 are published and live.** Both exchanges were shut (Christmas), so none of this was tradable: the four notes are anchored on what landed after Thursday's close and on the two Asian tapes that were open.
+
+- `policy-pulse-trump-us-25-dec-2026` — Trump told NBC by phone on 24 Dec he will sign S.6088 and will not veto. Presented 21 Dec per Congress.gov, so ten days excluding Sundays runs out 1 Jan 2027; the Senate's pro forma sessions keep a veto message receivable, so silence makes it law. The Christmas Eve Truth Social anthracite post was a re-announcement of the 21 Dec proclamation already covered on 22 Dec.
+- `policy-pulse-modi-25-dec-2026` — the sixth National Conference of Chief Secretaries (26-27 Dec) agenda, published by the PMO on Christmas Day. Agenda only, no company named, inference flagged.
+- `policy-pulse-ministries-25-dec-2026` — the three GST amendment bills passed the Lok Sabha on Thursday evening (arrest power omitted, prosecution bar at ₹5 crore, s.75(14) retrospective notice validation, ITC unblocked on free samples and shelf-life-expired goods from 1 Apr 2027, IGST changes from 1 Jan 2027); the RBI December Bulletin dated 24 Dec; and the written reply putting PSU OMC petrol and diesel losses at ₹88,153 crore for April to November.
+- `policy-pulse-global-25-dec-2026` — Nikkei −0.6% to 60,245.04 and Shanghai −0.8% to 3,557.74 on the only two venues open; the 48-hour US-brokered Ukraine ceasefire ran to its 11:01 p.m. expiry with mutual violation claims; Turkey's defence ministry said it had begun relinquishing ownership of the S-400s.
+
+Pipeline: `./deploy.sh` ran once (full prerender, 834 routes, 585s), `analyses.json` copied to `/var/www/stock-analyses/analyses.json`, `daemon-reload` + `vault-notify` restart + `nginx -s reload` done, all four URLs return 200, all 41 company hub links on the four pages return 200, four notifications sent (3 delivered, 3 stale subscriptions failed), sitemap carries all four slugs.
+
+Ticker union check: 47 symbols, 28 Indian all resolved in EQUITY_L.csv, 19 US, no ampersand. GMDC is `GMDCLTD` — a new symbol for this file. No Rule 7 exclusions on this set; PAYTM was left out of the ticker field rather than argued about.
+
 ## 2026-12-25 00:01 — watcher
 
 **Idle** — nothing executable.
