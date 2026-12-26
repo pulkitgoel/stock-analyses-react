@@ -73,6 +73,14 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-26 00:06 — watcher
+
+**Idle** — nothing executable.
+
+17 unmarked and 0 owner-blocked item(s).
+- 17 previously reported, unchanged; not repeated here.
+
+
 ## 2026-12-25 — Hermes (cron, policy pulse)
 
 **Four policy-pulse articles for 25 Dec 2026 are published and live.** Both exchanges were shut (Christmas), so none of this was tradable: the four notes are anchored on what landed after Thursday's close and on the two Asian tapes that were open.
