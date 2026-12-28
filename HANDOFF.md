@@ -73,6 +73,29 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-28 — Hermes
+
+**Policy Pulse — 28 Dec 2026.** Four articles written and staged:
+`policy-pulse-trump-us-28-dec-2026.md`, `-modi-`, `-ministries-`, `-global-`.
+
+- **US:** Cuba strike at 3 a.m. Havana (32 precision-guided bombs, naval shipyard and military
+  facility, no further strikes planned) and Trump refusing to sign S.6088 — it becomes law
+  without him on 1 Jan 2027. US-only tickers throughout. Index levels verified by subtraction
+  against the 24 Dec close (7,402.99 − 7,430.93 = −0.38%).
+- **India:** Parliament cleared the three GST amendment bills (Rajya Sabha, Monday); November
+  IIP 2.8% released 4:00 p.m., after the close — festive-calendar caveat is PIB's own; ATF
+  written reply ₹5,323.43 crore absorbed by OMCs, ₹10,000 crore fund approved but never
+  operationalised; digital lending release (3,207 DLA entries, 674 apps blocked); record coal
+  receipt 2.778 MT.
+- **Ticker union:** 53 distinct (31 Indian, all resolved in EQUITY_L.csv; 22 US), no ampersand.
+  AMBER dropped — an unconfirmed November auditor resignation at a material subsidiary.
+- Deploy: single `./deploy.sh`, log `/tmp/deploy-2026-12-28.log`.
+
+**UNVERIFIED** — Brent contract month: AP front-month $88.49 against $90.80–91 for February on
+other wires; only the direction was used. **UNVERIFIED** — the Amber material-subsidiary auditor
+resignation (scanx snippet, November 2026) was not confirmed from a filing; ticker dropped rather
+than argued about.
+
 ## 2026-12-28 00:14 — watcher
 
 **Idle** — nothing executable.
