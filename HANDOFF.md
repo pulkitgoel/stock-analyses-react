@@ -73,6 +73,19 @@ live site) and `CONTENT-PLAYBOOK.md` (titles, headings, keyword targeting).
 ---
 
 
+## 2026-12-29 — Hermes (cron, policy pulse, 3 articles)
+
+**Policy Pulse — 29 Dec 2026.** Three articles written, deployed and verified:
+`policy-pulse-trump-us-29-dec-2026.md`, `-ministries-`, `-global-`. **Modi skipped** (PMO's day was a book, a chess congratulation and a Sanskrit subhashitam; the EAC-PM meeting read was posted 28 Dec and left alone rather than published a day late).
+
+- **US:** the White House fact sheet on the Cuba strike (attack drones, two Florida nuclear plants, SOUTHCOM/CENTCOM installations, Venezuela's ~26,500 bpd, 32 Cuban personnel killed in the Maduro capture), Trump saying the US "may go further", Congress asking for evidence; the S.6088 law date of 1 Jan with China's undecided rare-earth review (USAR +11.24%, MP +5.75%, MU −2.24%); the Pentagon's same-morning delisting of CXMT from the 1260H list; Trump calling the Fed the country's "biggest and most dangerous enemy" with the 10-year at 5.058%; the Somalia remittance ban (WU, RELY). Index ribbon is a live open-session print at 10:35 a.m. ET, verified by subtraction to 28 Dec.
+- **Ministries:** MHI's five REPM letters of intent (5,400 MTPA, ₹7,280 crore, two-year gestation, no beneficiary named) at 5:42 p.m.; BSE/NSE Clearing 15% additional exposure margin on 22 F&O names from 1 Jan; electronics exports ₹4,24,086 crore FY26; sugar stockholding extended to Jan-Mar 2027 with the imported-sugar relaxation; Finance Ministry cyber directive after ten lenders disclosed incidents in a fortnight; DRDO Pinaka LRGR test at 8:35 p.m.
+- **Global:** China's solar "capacity adjustment" (Korea's solar names +18-27%) against a flat Indian solar complex; Asia's chip rebound with the CXMT delisting; two more Hormuz tankers, February Brent ~$91 with the March roll flagged, rupee at 93.5725.
+- **Ticker union:** 74 distinct — 47 Indian all resolved in EQUITY_L.csv, 27 US, no ampersand; Rule 7 clean. New symbols: IDFCFIRSTB, LICI, PREMIERENE. AMBER left out again (unconfirmed November auditor resignation).
+- Deploy: single `./deploy.sh`, log `/tmp/deploy-2026-12-29.log`; full prerender (844 routes, 594s, 0 reused) because the new hubs changed the sitemap. All three pages 200; `/company/waareener` still 404 (known coverage gap), `/company/bse` 404 by design.
+
+**UNVERIFIED** — gold: MCX print ₹1,25,380/10g (+0.63%) used for India; the COMEX front month printed about $3,576 (−0.75%). **UNVERIFIED** — the NSE side of the 22-name F&O margin list comes from Zerodha's Trading Q&A as reported by Kotak Neo, not from the exchange circular; the article says so. **SKILL.md** is at 97.5k characters after moving the Dec 28 entry out and adding today's — the next run must migrate before adding (the static sections, not the history, are now the bulk).
+
 ## 2026-12-29 00:19 — watcher
 
 **Idle** — nothing executable.

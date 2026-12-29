@@ -1,6 +1,60 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 29 Dec 2026",
+      "ticker": "WAAREEENER:VIKRAMSOLR:PREMIERENE:ACMESOLAR:TATAPOWER:NTPC:ADANIGREEN:SUZLON:INFY:TCS:BPCL:IOC:HINDPETRO:ONGC:OIL:MU:NVDA:AMD:ARM",
+      "file": "policy-pulse-global-29-dec-2026.md",
+      "slug": "policy-pulse-global-29-dec-2026",
+      "date": "2026-12-29",
+      "tags": [
+        "policy-pulse",
+        "solar",
+        "semiconductors",
+        "crude",
+        "rupee"
+      ],
+      "summary": "China said it will adjust solar production capacity and Korea's solar names rose 18 to 27 per cent while WAAREEENER and VIKRAMSOLR in India fell 2 per cent each; the Pentagon delisted China's CXMT from the 1260H list on the day MU fell 2.24 per cent; two more tankers were struck in Hormuz with February Brent near 91 dollars and the rupee at 93.5725, a negative for BPCL and IOC and a positive for ONGC.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 29 Dec 2026",
+      "ticker": "UNOMINDA:SUZLON:HAL:BEL:DIXON:KAYNES:SYRMA:MARUTI:BSE:ANGELONE:ADANIENSOL:AMBUJACEM:APLAPOLLO:BIOCON:GODREJPROP:IDEA:IDFCFIRSTB:LICI:NMDC:PFC:SAIL:RENUKA:BALRAMCHIN:DALMIASUG:SBIN:PNB:CANBK:INDIANB:BANKBARODA:BANDHANBNK:SOLARINDS:LT:BDL",
+      "file": "policy-pulse-ministries-29-dec-2026.md",
+      "slug": "policy-pulse-ministries-29-dec-2026",
+      "date": "2026-12-29",
+      "tags": [
+        "policy-pulse",
+        "rare-earth-magnets",
+        "fno-margin",
+        "electronics",
+        "sugar",
+        "cyber-security",
+        "defence"
+      ],
+      "summary": "Heavy Industries issued letters of intent to five unnamed beneficiaries for 5,400 MTPA of rare-earth magnet capacity at 5:42 p.m. under the 7,280 crore scheme, so UNOMINDA and SUZLON have a two-year-gestation positive nobody traded; BSE and NSE put a 15 per cent additional exposure margin on 22 F&O names from 1 January (ADANIENSOL, AMBUJACEM, APLAPOLLO on the list); electronics exports printed 4.24 lakh crore; and ten lenders reporting cyber incidents in a fortnight took Nifty PSU Bank down 1.49 per cent with SBIN and PNB lower.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 29 Dec 2026",
+      "ticker": "LMT:NOC:GD:HII:RTX:AVAV:KTOS:CCL:RCL:NCLH:USAR:MP:AREC:FEAM:MU:AMD:ARM:INTC:MRVL:NVDA:AVGO:GOOGL:MSFT:JPM:GS:WU:RELY",
+      "file": "policy-pulse-trump-us-29-dec-2026.md",
+      "slug": "policy-pulse-trump-us-29-dec-2026",
+      "date": "2026-12-29",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "cuba",
+        "chip-export-bill",
+        "rare-earths",
+        "fed"
+      ],
+      "summary": "Trump said the US may go further on Cuba as the White House fact sheet named two Florida nuclear plants and Southern Command installations as the threatened assets — LMT rose 0.62 per cent, NCLH fell 2.43; the chip bill becomes law on 1 January and the rare-earth retaliation trade paid again with USAR +11.24 per cent and MP +5.75 while MU fell 2.24; and he called the Federal Reserve the country's biggest and most dangerous enemy with the 10-year at 5.06 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global Spillover — 28 Dec 2026",
       "ticker": "NVDA:AMD:MU:TSM:ASML:AMAT:INFY:TCS:TECHM:HCLTECH:HINDPETRO:IOC:BPCL:XOM:CVX:LMT:RTX",
       "file": "policy-pulse-global-28-dec-2026.md",
