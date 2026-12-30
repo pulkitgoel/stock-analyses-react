@@ -1,6 +1,6 @@
 {
- "week": "2026-W52",
- "generated": "2026-12-21",
+ "week": "2026-W53",
+ "generated": "2026-12-28",
  "picks": [],
  "rejected": [
   {
@@ -17,13 +17,13 @@
     "management"
    ],
    "detail": {
-    "headroom": "market cap \u20b910,744 Cr",
+    "headroom": "market cap \u20b911,023 Cr",
     "reinvestment": "ROCE 10.7%",
     "durability": "5y sales CAGR 12.5%, margin stable",
     "quality": "CFO/PAT 1.02x, debtors 117d",
     "balance": "debt/equity 0.40",
     "management": "promoter 39.7% (falling)",
-    "valuation": "P/E 41 vs industry 33"
+    "valuation": "P/E 42 vs industry 32"
    },
    "price": 1240.0,
    "rs6m": 72.1
@@ -119,13 +119,13 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b931,155 Cr",
+    "headroom": "market cap \u20b929,138 Cr",
     "reinvestment": "ROCE 11.5%",
     "durability": "5y sales CAGR 12.1%, margin stable",
     "quality": "CFO/PAT 0.92x, debtors 37d",
     "balance": "debt/equity 0.54",
     "management": "promoter 51.6% (falling)",
-    "valuation": "P/E 56 vs industry 27"
+    "valuation": "P/E 52 vs industry 26"
    },
    "price": 1167.2,
    "rs6m": 30.8
@@ -143,13 +143,13 @@
     "management"
    ],
    "detail": {
-    "headroom": "market cap \u20b914,173 Cr",
+    "headroom": "market cap \u20b915,122 Cr",
     "reinvestment": "ROCE 14.9%",
     "durability": "5y sales CAGR 5.6%, margin stable",
     "quality": "CFO/PAT 3.24x, debtors 67d",
     "balance": "debt/equity 0.03",
     "management": "promoter 75.3% (falling)",
-    "valuation": "P/E 38 vs industry 33"
+    "valuation": "P/E 40 vs industry 32"
    },
    "price": 937.55,
    "rs6m": 47.9
@@ -290,13 +290,13 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b942,818 Cr",
+    "headroom": "market cap \u20b947,843 Cr",
     "reinvestment": "ROCE 19.6%",
     "durability": "5y sales CAGR 22.2%, margin stable",
     "quality": "CFO/PAT 1.35x, debtors 62d",
     "balance": "debt/equity 0.23",
     "management": "promoter 34.5% (falling)",
-    "valuation": "P/E 112 vs industry 33"
+    "valuation": "P/E 125 vs industry 32"
    },
    "price": 2112.3,
    "rs6m": 66.5
@@ -388,13 +388,13 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b959,548 Cr",
+    "headroom": "market cap \u20b954,506 Cr",
     "reinvestment": "ROCE 33.9%",
     "durability": "5y sales CAGR 28.3%, margin stable",
     "quality": "CFO/PAT 0.27x, debtors 103d",
     "balance": "debt/equity 0.20",
     "management": "promoter 47.7% (stable)",
-    "valuation": "P/E 351 vs industry 34"
+    "valuation": "P/E 322 vs industry 32"
    },
    "price": 442.85,
    "rs6m": 143.2
@@ -587,13 +587,13 @@
     "valuation"
    ],
    "detail": {
-    "headroom": "market cap \u20b935,586 Cr",
+    "headroom": "market cap \u20b934,676 Cr",
     "reinvestment": "ROCE 13.9%",
     "durability": "5y sales CAGR 34.2%, margin compressing",
     "quality": "CFO/PAT 0.99x, debtors 50d",
     "balance": "debt/equity 0.71",
     "management": "promoter 42.4% (falling)",
-    "valuation": "P/E 67 vs industry 27"
+    "valuation": "P/E 65 vs industry 26"
    },
    "price": 13348.0,
    "rs6m": 29.0
@@ -935,13 +935,13 @@
     "management"
    ],
    "detail": {
-    "headroom": "market cap \u20b954,793 Cr",
+    "headroom": "market cap \u20b955,480 Cr",
     "reinvestment": "ROCE 15.1%",
     "durability": "5y sales CAGR 10.0%, margin stable",
     "quality": "CFO/PAT 0.83x, debtors 107d",
     "balance": "debt/equity 0.02",
     "management": "promoter 45.8% (falling)",
-    "valuation": "P/E 44 vs industry 33"
+    "valuation": "P/E 44 vs industry 32"
    },
    "price": 3349.5,
    "rs6m": 45.2

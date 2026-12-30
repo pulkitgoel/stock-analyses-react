@@ -1,6 +1,77 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 30 Dec 2026",
+      "ticker": "BPCL:HINDPETRO:IOC:INDIGO:ONGC:OIL:TCS:INFY:HCLTECH:NVDA:MU",
+      "file": "policy-pulse-global-30-dec-2026.md",
+      "slug": "policy-pulse-global-30-dec-2026",
+      "date": "2026-12-30",
+      "tags": [
+        "policy-pulse",
+        "crude",
+        "oil",
+        "asia",
+        "chips"
+      ],
+      "summary": "Brent's expiring February contract fell 2.2 per cent to 87.43 dollars on an 8.5 million barrel US inventory build that outweighed four Houthi attacks on Saudi energy infrastructure — BPCL rose 0.92 per cent and INDIGO 1.19 while ONGC rose 1.64 per cent, the one move in the table that does not fit; and South Korea's Kospi fell 1.6 per cent to 5,153.39 on its last session of 2026 with SK Hynix down 3.8 per cent, but Nifty IT closed flat at 31,749.55 so TCS (−1.55 per cent) and INFY saw no reverse-AI bid.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries & Regulators — 30 Dec 2026",
+      "ticker": "HDFCBANK:ICICIBANK:KOTAKBANK:SBIN:AXISBANK:BANDHANBNK:QUICKHEAL:TCS:TRIDENT:WELSPUNLIV:KPRMILL:VTL:PAGEIND:HINDCOPPER:VEDL:JSL:RVNL:IRFC:IRCON:RITES:TITAGARH",
+      "file": "policy-pulse-ministries-30-dec-2026.md",
+      "slug": "policy-pulse-ministries-30-dec-2026",
+      "date": "2026-12-30",
+      "tags": [
+        "policy-pulse",
+        "rbi",
+        "cyber-security",
+        "gst",
+        "rodtep",
+        "critical-minerals",
+        "railways"
+      ],
+      "summary": "The RBI's seven digital-banking amendment directions dated 29 December took effect on issue and a mandatory stress test of more than two dozen attack scenarios was reported with results due in 10 days, after 384 cyber incidents in 2026 against 181 in 2025 — HDFCBANK fell 2.23 per cent and KOTAKBANK 1.88; RoDTEP and RoSCTL expire at midnight with no successor notified, a live risk for TRIDENT (−2.30 per cent) and VTL (−2.34 per cent); 2,814 crore of critical-mineral capex support is still at guideline stage with HINDCOPPER down 6.22 per cent; and the Winter Session closed with seven Bills including the GST amendments, IGST changes reported from 1 January 2027.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Modi / India Govt — 30 Dec 2026",
+      "ticker": "HAL:MTARTECH:AXISCADES:DATAPATTNS:PARAS:BEL:KPRMILL:WELSPUNLIV:PAGEIND:TRIDENT",
+      "file": "policy-pulse-modi-30-dec-2026.md",
+      "slug": "policy-pulse-modi-30-dec-2026",
+      "date": "2026-12-30",
+      "tags": [
+        "policy-pulse",
+        "space",
+        "trade-deals",
+        "exports",
+        "defence"
+      ],
+      "summary": "The Department of Space told the Lok Sabha at 2:28 p.m. that 21 launches are planned for 2027 against five in 2026, with the space economy at US$9 billion heading for an estimated $45 billion and SSLV technology transferred to HAL — HAL fell 3.75 per cent on the day while AXISCADES rose 9.44 per cent; and the Council of Ministers met on the EU, US and Canada trade deals with no readout published, leaving KPRMILL and WELSPUNLIV higher on an inference and TRIDENT 2.30 per cent lower.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 30 Dec 2026",
+      "ticker": "LMT:NOC:LHX:RTX:BA:HII:GD:LDOS:KTOS:RKLB:PLTR:NCLH:CCL:RCL:NVDA:MU:AVGO:GOOGL:MSFT:JPM:GS",
+      "file": "policy-pulse-trump-us-30-dec-2026.md",
+      "slug": "policy-pulse-trump-us-30-dec-2026",
+      "date": "2026-12-30",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "space",
+        "cuba",
+        "defence",
+        "fed"
+      ],
+      "summary": "The White House's 2026 National Space Security Strategy, published Tuesday, is the first to require space forces to 'suppress and destroy' threats and pushes missions to cislunar space with 90 days for agency plans — PLTR rose 2.90 per cent and LMT 0.93 per cent while launch pure-play RKLB fell 0.58; Trump signed a Shield of the Americas declaration on Cuba at Mar-a-Lago with the cruise names flat for a second session; and the December FOMC minutes land at 2:00 p.m. ET with a January hike about 85 per cent priced and the 10-year at 5.07 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 29 Dec 2026",
       "ticker": "WAAREEENER:VIKRAMSOLR:PREMIERENE:ACMESOLAR:TATAPOWER:NTPC:ADANIGREEN:SUZLON:INFY:TCS:BPCL:IOC:HINDPETRO:ONGC:OIL:MU:NVDA:AMD:ARM",
       "file": "policy-pulse-global-29-dec-2026.md",

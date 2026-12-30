@@ -1,6 +1,6 @@
 # Multibagger radar — mid, small and micro caps
 
-Generated 21 December 2026. Universe 635 companies (Nifty Midcap 150, Smallcap 250, Microcap 250), 635 priced, 151 in a confirmed uptrend, 59 scored after hygiene.
+Generated 28 December 2026. Universe 635 companies (Nifty Midcap 150, Smallcap 250, Microcap 250), 635 priced, 151 in a confirmed uptrend, 59 scored after hygiene.
 
 Scores are 0-100: momentum 40, sector rotation 20, trend 25, catalyst 15 (catalyst not yet scored in v1).
 
