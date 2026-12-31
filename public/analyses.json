@@ -1,6 +1,62 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 31 Dec 2026",
+      "ticker": "PETRONET:GAIL:IOC:BPCL:ONGC:OIL:HINDPETRO:HINDCOPPER:VEDL:HINDALCO:JSL:NVDA:MSFT:GOOGL:AVGO:AMD:TSM:MU:BABA",
+      "file": "policy-pulse-global-31-dec-2026.md",
+      "slug": "policy-pulse-global-31-dec-2026",
+      "date": "2026-12-31",
+      "tags": [
+        "policy-pulse",
+        "fed",
+        "crude",
+        "lng",
+        "copper",
+        "asia"
+      ],
+      "summary": "The December FOMC minutes, read in Asia at 00:30 IST, said almost all participants expect further rate increases — NVDA fell 1.12 per cent to $135.14 and AMD 2.14 as the US 10-year went to 5.171 per cent; Brent rose 6.1 per cent to $89.46 on the Iran strike report and Petronet LNG declared force majeure to GAIL, IOC and BPCL at 6:16 p.m.; HINDCOPPER rose 6.91 per cent and Nifty Metal 2.15 per cent on the copper tariff, while the Hang Seng closed 2026 down 11.1 per cent.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries — 31 Dec 2026",
+      "ticker": "TRIDENT:WELSPUNLIV:KPRMILL:PAGEIND:VTL:GOKEX:ARVIND:CRISIL:ICRA:CARERATING:CDSL:HDFCBANK:ICICIBANK:SBIN:MAXHEALTH:MEDANTA:NH",
+      "file": "policy-pulse-ministries-31-dec-2026.md",
+      "slug": "policy-pulse-ministries-31-dec-2026",
+      "date": "2026-12-31",
+      "tags": [
+        "policy-pulse",
+        "rodtep",
+        "rosctl",
+        "sebi",
+        "rbi",
+        "textiles",
+        "exports"
+      ],
+      "summary": "RoDTEP and RoSCTL expire at midnight with no extension on the DGFT register, and the exporters did not price it — ARVIND rose 4.57 per cent and GOKEX 2.54 on the day the rebate lapsed; SEBI's LODR fourth amendment puts the issue-proceeds monitoring report in the agency's hands and bars changing the agency while non-cooperation is flagged; the RBI raised the states' WMA ceiling 11.2 per cent to ₹67,839 crore and the SDF limit to 75 per cent; and small savings rates were frozen for an eleventh quarter with retail inflation at 6.17 per cent.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 31 Dec 2026",
+      "ticker": "FCX:SCCO:TECK:HBM:ERO:TGB:IE:RIO:BHP:VALE:NEM:LII:CARR:ETN:VRT:HUBB:NVT:POWL:XOM:OXY:CVX:DAL:UAL:CCL:RCL:NCLH",
+      "file": "policy-pulse-trump-us-31-dec-2026.md",
+      "slug": "policy-pulse-trump-us-31-dec-2026",
+      "date": "2026-12-31",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "copper",
+        "section-232",
+        "tariffs",
+        "oil",
+        "iran"
+      ],
+      "summary": "Trump signed a Section 232 proclamation putting 15 per cent on refined copper imports from 1 January 2027 and 30 per cent from 2028, stacking on the 1 per cent MFN rate — FCX rose 13.97 per cent to $57.02, TGB 25.04 and SCCO 6.15, while copper consumers LII fell 3.63 and CARR 2.82; and a New York Times report that he is weighing new strikes on Iran, with no order signed, lifted Brent 6.1 per cent to $89.46 while UAL fell 3.83 and NCLH 4.31.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 30 Dec 2026",
       "ticker": "BPCL:HINDPETRO:IOC:INDIGO:ONGC:OIL:TCS:INFY:HCLTECH:NVDA:MU",
       "file": "policy-pulse-global-30-dec-2026.md",
