@@ -1,6 +1,62 @@
 {
   "analyses": [
     {
+      "title": "Policy Pulse — Global — 01 Jan 2027",
+      "ticker": "HINDCOPPER:VEDL:HINDALCO:FCX:SCCO:BPCL:HINDPETRO:IOC:PETRONET:GAIL:OIL:ONGC:ADANIPORTS:INDIGO:XOM:CVX:UAL:DAL:NCLH:SPY:QQQ:IWM",
+      "file": "policy-pulse-global-01-jan-2027.md",
+      "slug": "policy-pulse-global-01-jan-2027",
+      "date": "2027-01-01",
+      "tags": [
+        "policy-pulse",
+        "copper",
+        "oil",
+        "iran",
+        "section-232",
+        "markets"
+      ],
+      "summary": "The 15 per cent Section 232 duty on refined copper began charging at 12:01 a.m. ET with Comex, the LME and Shanghai all shut, so FCX ($56.30, +12.53 on Thursday) and SCCO ($145.92, +4.53) wait for Monday while HINDCOPPER held at ₹373.95 and VEDL gave back 1.72 per cent; Brent's $90.33 settle priced India's fuel buyers on Friday — BPCL −2.10, HINDPETRO −2.27, PETRONET −2.75 — while US producers XOM and CVX were the only bid.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Ministries — 01 Jan 2027",
+      "ticker": "ARVIND:WELSPUNLIV:PAGEIND:GOKEX:VTL:KPRMILL:TRIDENT:BSE:ANGELONE:CDSL:HDFCBANK:ICICIBANK:NESTLEIND:ITC:HINDUNILVR:MARUTI:SBIN:AXISBANK:BAJFINANCE:TATASTEEL:JSWSTEEL",
+      "file": "policy-pulse-ministries-01-jan-2027.md",
+      "slug": "policy-pulse-ministries-01-jan-2027",
+      "date": "2027-01-01",
+      "tags": [
+        "policy-pulse",
+        "rodtep",
+        "sebi",
+        "fpi",
+        "gst",
+        "rbi",
+        "customs"
+      ],
+      "summary": "RoDTEP and RoSCTL lapsed at midnight with no extension notified and the exporters did not sell it — ARVIND fell only 0.59 per cent and VTL rose 1.99; SEBI withdrew the FPI additional disclosure framework, easing BSE (₹4,170, +0.48) and ANGELONE (₹394.60, +1.49); December GST gross rose 24 per cent to ₹2.16 lakh crore with imports up 38.3 per cent; and the RBI's recovery-agent and device-locking rules began charging, with ₹250 an hour owed for a wrongly locked phone.",
+      "market": "india",
+      "model": "deepseek-v4-flash"
+    },
+    {
+      "title": "Policy Pulse — Trump / US — 01 Jan 2027",
+      "ticker": "GM:F:TSLA:STLA:APTV:LEA:BWA:MGA:XOM:CVX:OXY:UAL:DAL:CCL:RCL:NCLH:DJT:GOOGL:AAPL:NVDA",
+      "file": "policy-pulse-trump-us-01-jan-2027.md",
+      "slug": "policy-pulse-trump-us-01-jan-2027",
+      "date": "2027-01-01",
+      "tags": [
+        "policy-pulse",
+        "us-only",
+        "tariffs",
+        "section-232",
+        "autos",
+        "iran",
+        "oil"
+      ],
+      "summary": "Trump signed two Section 232 proclamations on 31 December — a 10 per cent duty for carmakers that add US capacity (GM $90.31, F $12.39) and 35 per cent on Canadian passenger vehicles and core parts, which hits STLA $3.00 and MGA $60.27 — and said on Friday that an Iran strike is 'nothing imminent'; TSLA rose 0.63 per cent while UAL fell 4.21 and NCLH 5.06 on a $90.33 Brent settle.",
+      "market": "global",
+      "model": "deepseek-v4-flash"
+    },
+    {
       "title": "Policy Pulse — Global — 31 Dec 2026",
       "ticker": "PETRONET:GAIL:IOC:BPCL:ONGC:OIL:HINDPETRO:HINDCOPPER:VEDL:HINDALCO:JSL:NVDA:MSFT:GOOGL:AVGO:AMD:TSM:MU:BABA",
       "file": "policy-pulse-global-31-dec-2026.md",
